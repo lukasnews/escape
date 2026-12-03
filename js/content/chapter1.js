@@ -626,7 +626,7 @@ const room4 = {
 // Raum 5: Das Observatorium
 // ---------------------------------------------------------------------------
 const PL = { merkur: 'Merkur', venus: 'Venus', mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', sonne: 'Sonne', mond: 'Mond' };
-const planetAlphabet = ['sonne', 'mond', 'merkur', 'venus', 'mars', 'jupiter', 'saturn'].map((id) => ({ id, label: PL[id], svg: symSvg(planetSym(id, 6, 6, 52, '#f0dfa0')) }));
+const planetAlphabet = ['sonne', 'mond', 'merkur', 'venus', 'mars', 'jupiter', 'saturn'].map((id) => ({ id, label: PL[id], svg: symSvg(planetSym(id, 6, 6, 52, '#3a2508')) }));
 const moonAlphabet = [
   { id: 'neu', label: 'Neumond' },
   { id: 'zu', label: 'zunehmender Halbmond' },

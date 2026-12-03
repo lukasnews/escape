@@ -72,9 +72,10 @@ export class Scene3D {
     const wallW = Math.max(W, D);
     const dist = Math.max(W, D) / 2 + this.back;
     // Horizontales Sichtfeld so wählen, dass die Wand fast ganz sichtbar ist
-    const hfov = 2 * Math.atan((wallW * 0.5 * 1.1) / dist);
+    const portrait = this.camera.aspect < 1;
+    const hfov = 2 * Math.atan((wallW * 0.5 * (portrait ? 0.82 : 1.1)) / dist);
     let vfov = 2 * Math.atan(Math.tan(hfov / 2) / this.camera.aspect);
-    vfov = THREE.MathUtils.clamp(vfov, THREE.MathUtils.degToRad(42), THREE.MathUtils.degToRad(78));
+    vfov = THREE.MathUtils.clamp(vfov, THREE.MathUtils.degToRad(42), THREE.MathUtils.degToRad(portrait ? 104 : 78));
     this.camera.fov = THREE.MathUtils.radToDeg(vfov);
   }
 

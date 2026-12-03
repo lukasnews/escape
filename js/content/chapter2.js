@@ -324,7 +324,7 @@ const roomC = {
       { if: '!ok:kuehlschrank', do: [['lock', 'kuehlschrank']] },
       { do: [['say', 'Nur noch Proben, die du lieber nicht anfasst.']] },
     ] },
-    { id: 'kuehlzettel', name: 'Notiz', prop: 'paper', at: { wall: 2, x: -1.15, y: 1.45, z: 0.62 }, p: { w: 0.16, h: 0.16, art: 'kuehlzettel' }, rules: [{ do: [['view', 'kuehlzettel']] }] },
+    { id: 'kuehlzettel', name: 'Notiz', prop: 'paper', at: { wall: 2, x: -1.15, y: 1.45, z: 0.69 }, p: { w: 0.16, h: 0.16, art: 'kuehlzettel' }, show: '!ok:kuehlschrank', rules: [{ do: [['view', 'kuehlzettel']] }] },
     { id: 'pse', name: 'Periodensystem', prop: 'panel', at: { wall: 2, x: 1.1, y: 1.3 }, p: { w: 2.0, h: 0.92, art: 'pse', frame: 'metal' }, rules: [{ do: [['view', 'pse']] }] },
     { prop: 'labbench', at: { wall: 3, x: 0, z: 0.02 }, p: { sink: true } },
     { prop: 'shelfchem', at: { wall: 3, x: 0, y: 1.5 } },

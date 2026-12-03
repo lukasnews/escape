@@ -133,7 +133,10 @@ function renderInventory(newItem = null) {
       v.className = 'small-btn';
       v.id = 'btn-inspect';
       v.textContent = 'Ansehen';
-      v.onclick = () => run([['view', it.view]]);
+      v.onclick = () => {
+        S.sel = null;
+        run([['view', it.view]]);
+      };
       info.appendChild(v);
     }
   } else {
