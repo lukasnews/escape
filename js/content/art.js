@@ -165,7 +165,7 @@ function flip(x, s, dir, g) {
 }
 
 // ---------- Inventar-Icons ----------
-const I = (inner, defs = '') => svg(64, 64, inner, defs);
+export const I = (inner, defs = '') => svg(64, 64, inner, defs);
 export const icons = {
   lampe: I(`<rect x="10" y="26" width="30" height="14" rx="3" fill="#3a3f47" stroke="#111" stroke-width="2"/><path d="M40 22 L54 16 L54 50 L40 44 Z" fill="#7d8792" stroke="#111" stroke-width="2"/><ellipse cx="54" cy="33" rx="3" ry="17" fill="#fff6b0"/><rect x="18" y="29" width="6" height="8" rx="2" fill="#c23"/>`),
   zettel: I(`<path d="M14 8 H44 L52 16 V56 H14 Z" fill="#f4ead0" stroke="#7a6640" stroke-width="2"/><path d="M44 8 V16 H52" fill="#e0d2a8" stroke="#7a6640" stroke-width="2"/><path d="M20 24 H44 M20 31 H46 M20 38 H40 M20 45 H44" stroke="#5a4a30" stroke-width="2"/>`),

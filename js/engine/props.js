@@ -497,7 +497,7 @@ export const PROPS = {
 
   bookshelf(p) {
     const g = new THREE.Group();
-    const { w, h, d } = p;
+    const { w = 1.4, h = 2.2, d = 0.35 } = p;
     const wm = MAT.wood('#3a2210', 0.55);
     box(g, w, h, 0.03, wm, 0, 0, 0.015);
     box(g, 0.05, h, d, wm, -w / 2 + 0.025, 0, d / 2);

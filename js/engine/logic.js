@@ -20,7 +20,7 @@ export function check(cond, st) {
     if (!t) return true;
     const neg = t.startsWith('!');
     if (neg) t = t.slice(1);
-    const v = t.startsWith('has:') ? st.inv.includes(t.slice(4)) : st.flags.has(t);
+    const v = t.startsWith('has:') ? st.inv.includes(t.slice(4)) : t.startsWith('seen:') ? st.seen.has(t) : st.flags.has(t);
     return neg ? !v : v;
   });
 }
@@ -94,6 +94,12 @@ export function applyEffects(room, effects, st, hooks = {}) {
       case 'sound':
         hooks.sound && hooks.sound(a);
         break;
+      case 'if': {
+        // ['if', bedingung, [effekte], [sonst-effekte]]
+        const branch = check(a, st) ? eff[2] : eff[3];
+        if (branch && applyEffects(room, branch, st, { ...hooks, changed: null })) exited = true;
+        break;
+      }
       default:
         throw new Error('Unbekannter Effekt: ' + op);
     }

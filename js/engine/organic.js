@@ -1301,7 +1301,10 @@ export const ORGANIC = {
     const st = group(g, 0, 0.6, 0);
     emitter(st, c, { count: 14, color: col, size: 0.1, rise: 0.25, spread: 0.2, life: 3, opacity: 0.18, grow: 2 });
     lampLight(g, c, 0, 0.8, 0, col, 1.6, 4, 2);
-    if (p.fire !== false) flame(g, c, 0, 0.0, 0, { size: 0.16, intensity: 1.2, dist: 3 });
+    if (p.fire !== false) {
+      const fl = flame(g, c, 0, 0.0, 0, { size: 0.16, intensity: 1.2, dist: 3 });
+      if (typeof p.fire === 'string') c.update(() => fl.userData.setOn(c.cond(p.fire)));
+    }
     return g;
   },
 
@@ -1393,7 +1396,7 @@ export const ORGANIC = {
     if (p.fireflies) {
       flyers(group(L, 0, 0.08, 0), c, { count: 6, glow: true, color: '#d8ff6a', radius: 0.04, size: 0.007, speed: 2 });
       lampLight(L, c, 0, 0.12, 0, '#c8ff6a', 0.8, 3, 2);
-    } else flame(L, c, 0, 0.05, 0, { size: 0.04, intensity: p.intensity || 1.4, dist: 5 });
+    } else if (p.lit !== false) flame(L, c, 0, 0.05, 0, { size: 0.04, intensity: p.intensity || 1.4, dist: 5 });
     return g;
   },
 
@@ -1454,3 +1457,5 @@ export function roughenPlane(mesh, amp, freq, seed = 1, inward = new THREE.Vecto
   geo.computeVertexNormals();
   void inward;
 }
+
+export { blobGeo, tube, taperTube, leafGeo, leafMat, leafRosette, foliageCloud, sway, pot, hangingCloth, emitter, flyers, fishMesh, eye, fur, rng, nextSeed };

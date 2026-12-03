@@ -27,20 +27,21 @@ const KNOWN_PROPS = new Set(); // wird aus props.js gelesen, falls vorhanden
 for (const f of ['props.js', 'organic.js', 'props2.js']) {
   try {
     const src = (await import('node:fs')).readFileSync(new URL('../js/engine/' + f, import.meta.url), 'utf8');
-    for (const m of src.matchAll(/^\s{2}([a-z0-9_]+)\s*\(/gm)) KNOWN_PROPS.add(m[1]);
+    for (const m of src.matchAll(/^\s{2}([a-z0-9_]+)\s*\(|^P2\.([a-z0-9_]+)\s*=/gm)) KNOWN_PROPS.add(m[1] || m[2]);
   } catch {
     /* Datei fehlt */
   }
 }
 
-const EFFECTS = new Set(['give', 'take', 'set', 'unset', 'say', 'view', 'lock', 'exit', 'sound']);
+const EFFECTS = new Set(['give', 'take', 'set', 'unset', 'say', 'view', 'lock', 'exit', 'sound', 'if']);
+const flatEffects = (effs) => (effs || []).flatMap((e) => (e[0] === 'if' ? [e, ...flatEffects(e[2]), ...flatEffects(e[3])] : [e]));
 const iconExists = (name) => !!icons[name] || /^gewicht\d+$/.test(name);
 
 function allRuleEffects(room) {
   const out = [];
-  for (const o of room.objects) for (const r of o.rules || []) out.push({ where: `Objekt ${o.id}`, r, effects: r.do || [] });
-  for (const c of room.combos || []) out.push({ where: `Kombination ${c.a}+${c.b}`, r: c, effects: c.do || [] });
-  for (const [id, L] of Object.entries(room.locks || {})) out.push({ where: `Schloss ${id}`, r: L, effects: L.solve || [] });
+  for (const o of room.objects) for (const r of o.rules || []) out.push({ where: `Objekt ${o.id}`, r, effects: flatEffects(r.do) });
+  for (const c of room.combos || []) out.push({ where: `Kombination ${c.a}+${c.b}`, r: c, effects: flatEffects(c.do) });
+  for (const [id, L] of Object.entries(room.locks || {})) out.push({ where: `Schloss ${id}`, r: L, effects: flatEffects(L.solve) });
   return out;
 }
 
@@ -78,12 +79,14 @@ function staticChecks(room) {
     for (const f of condFlags(cond)) {
       if (f.startsWith('has:')) {
         if (!room.items[f.slice(4)]) err(room, `${where}: Bedingung mit unbekanntem Gegenstand ${f}`);
+      } else if (f.startsWith('seen:')) {
+        if (!room.views[f.slice(5).replace(/\+$/, '')]) err(room, `${where}: Bedingung mit unbekannter Ansicht ${f}`);
       } else if (!flagsSet.has(f)) err(room, `${where}: Flag "${f}" wird nirgends gesetzt`);
     }
   };
   for (const o of room.objects) {
     checkCond(o.show, `Objekt ${o.id || o.prop} (show)`);
-    for (const k of ['open', 'running', 'lit', 'on', 'lens', 'frost', 'slide', 'lever', 'keyIn', 'webs', 'full', 'beam', 'scarab', 'frontOpen', 'gift', 'straps', 'lid', 'done']) {
+    for (const k of ['open', 'running', 'lit', 'on', 'lens', 'frost', 'slide', 'lever', 'keyIn', 'webs', 'full', 'beam', 'scarab', 'frontOpen', 'gift', 'straps', 'lid', 'done', 'fire', 'chain', 'eyesOn', 'awake', 'glowOn']) {
       const v = o.p && o.p[k];
       if (typeof v === 'string') checkCond(v, `Objekt ${o.id || o.prop} (p.${k})`);
     }
@@ -91,6 +94,7 @@ function staticChecks(room) {
   }
   for (const l of room.env.lights || []) if (l.when) checkCond(l.when, 'Licht');
   for (const h of room.hints || []) checkCond(h.until, 'Tipp');
+  for (const { where, effects } of allRuleEffects(room)) for (const e of effects) if (e[0] === 'if') checkCond(e[1], where + ' (if)');
   if (!room.hints || room.hints.length === 0) warn(room, 'keine Tipps');
   for (const h of room.hints || []) if (!h.text || h.text.length !== 3) err(room, 'Tipps brauchen genau 3 Stufen');
   // Gegenstände
@@ -305,7 +309,8 @@ function playSolution(room) {
       if (!st.inv.includes(v.reveal.item)) return fail('Enthüllungs-Gegenstand fehlt');
       // Ansicht muss erreichbar sein: über ein sichtbares Objekt
       const o = room.objects.find((x) => x.id && isVisible(x, st) && (findRule(x, st, null)?.do || []).some((e) => e[0] === 'view' && e[1] === a));
-      if (!o) return fail('Ansicht über kein Objekt erreichbar');
+      const viaItem = Object.keys(room.items).some((k) => room.items[k].view === a && st.inv.includes(k));
+      if (!o && !viaItem) return fail('Ansicht über kein Objekt erreichbar');
       for (const k of viewKnowledge(room, a, st)) st.seen.add(k);
     } else if (op === 'code') {
       if (openLock !== a) return fail(`Schloss ${a} ist nicht geöffnet (offen: ${openLock})`);
@@ -344,7 +349,7 @@ for (const ch of CHAPTERS) {
     }
     for (const l of Object.keys(room.locks || {})) if (!solvedLocks.has(l)) err(room, `Schloss ${l} kann nie gelöst werden`);
     for (const it of Object.keys(room.items)) {
-      const usedInRule = room.objects.some((o) => (o.rules || []).some((r) => r.use === it)) || (room.combos || []).some((c) => c.a === it || c.b === it) || Object.values(room.locks).some((L) => (L.needItems || []).includes(it) || (L.weights || []).some((w) => w.item === it) || (L.clues || []).some((c) => room.views[c.replace('+', '')]?.reveal?.item === it)) || room.items[it].view;
+      const usedInRule = room.objects.some((o) => (o.rules || []).some((r) => r.use === it || (r.if || '').includes('has:' + it))) || (room.combos || []).some((c) => c.a === it || c.b === it) || Object.values(room.locks).some((L) => (L.needItems || []).includes(it) || (L.weights || []).some((w) => w.item === it) || (L.clues || []).some((c) => room.views[c.replace('+', '')]?.reveal?.item === it)) || room.items[it].view;
       if (!usedInRule) warn(room, `Gegenstand ${it} wird nirgends benutzt`);
       void usedItems;
     }

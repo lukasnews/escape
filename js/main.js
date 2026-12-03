@@ -78,6 +78,7 @@ const quality = params.get('q') || store.get('quality', 'high');
 let scene = null;
 try {
   scene = new Scene3D($('#view'), { quality });
+  scene.noSway = TEST;
 } catch (e) {
   console.error(e);
 }
@@ -539,7 +540,7 @@ function clearScreen() {
   $('#screen').innerHTML = '';
 }
 function setTheme(theme) {
-  document.body.classList.remove('theme-villa', 'theme-station', 'theme-tomb');
+  [...document.body.classList].filter((k) => k.startsWith('theme-')).forEach((k) => document.body.classList.remove(k));
   if (theme) document.body.classList.add('theme-' + theme);
 }
 
@@ -565,7 +566,7 @@ function mainMenu() {
   const cards = CHAPTERS.map((ch, i) => {
     const n = chapterDone(ch);
     return `<button class="ch-card" data-ch="${i}">
-      <div class="ch-art">${CH_ART[ch.theme] || ''}</div>
+      <div class="ch-art">${CH_ART[ch.theme] || ch.art || ''}</div>
       <div class="ch-info"><small>${esc(ch.subtitle)}</small><h3>${esc(ch.title)}</h3>
       <div class="ch-meta">${ch.rooms.length} Räume · ${n ? `${n} gelöst` : 'neu'}</div>
       <div class="progress"><i style="width:${(n / ch.rooms.length) * 100}%"></i></div></div></button>`;
@@ -789,8 +790,11 @@ if (TEST) {
         const nx = x0 + ((x1 - x0) * i) / N;
         const ny = y0 + ((y1 - y0) * j) / N;
         if (Math.abs(nx) > 0.86 || ny > 0.62 || ny < -0.75) continue; // HUD-Bereiche meiden
-        const g = scene.pick(nx, ny);
-        if (g && g.userData.def.id === id) return { nx, ny };
+        const hit = (dx, dy) => {
+          const g = scene.pick(nx + dx, ny + dy);
+          return g && g.userData.def.id === id;
+        };
+        if (hit(0, 0) && hit(0.006, 0) && hit(-0.006, 0) && hit(0, 0.006) && hit(0, -0.006)) return { nx, ny };
       }
       return null;
     },
@@ -804,7 +808,7 @@ if (!scene) {
 }
 const startId = params.get('room');
 if (params.has('dev')) {
-  import('./content/dev.js').then((m) => {
+  import(params.get('dev') === '2' ? './content/dev2.js' : './content/dev.js').then((m) => {
     const ch = { id: 'dev', title: 'Test', subtitle: 'Test', theme: 'villa', rooms: [m.default], prolog: [], epilog: '' };
     CHAPTERS.push(ch);
     startRoom('dev');

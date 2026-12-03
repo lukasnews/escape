@@ -167,7 +167,13 @@ async function runRoom(room) {
       } else if (op === 'reveal') {
         await closeModals();
         const obj = room.objects.find((o) => o.id && (o.rules || []).some((r) => !r.use && (r.do || []).some((e) => e[0] === 'view' && e[1] === a)));
-        await clickObject(obj.id);
+        let itemId = null;
+        if (!obj) for (const k of Object.keys(room.items)) if (room.items[k].view === a && (await page.$(`#inv-slots .slot[data-item="${k}"]`))) itemId = k;
+        if (obj) await clickObject(obj.id);
+        else {
+          await clickSlot(itemId);
+          await page.click('#btn-inspect');
+        }
         await page.waitForSelector('#btn-reveal', { timeout: 3000 });
         await page.click('#btn-reveal');
         const art = await page.locator('.view-art').boundingBox();
@@ -190,6 +196,7 @@ async function runRoom(room) {
   } catch (e) {
     failed++;
     console.log(`\x1b[31m✗\x1b[0m ${room.id} ${room.title} – Schritt ${JSON.stringify(step)}: ${e.message}`);
+    console.log('   Letzte Meldung:', await page.textContent('#toast').catch(() => '?'));
     if (errors.length) console.log('   Konsole:', errors.slice(0, 5).join(' | '));
     await page.screenshot({ path: `e2e-fail-${room.id}.png` }).catch(() => {});
   }

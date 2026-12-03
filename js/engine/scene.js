@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from '../../vendor/three/RoomEnvironment.js';
 import { PROPS } from './props.js';
 import { roughenPlane } from './organic.js';
+import './props2.js';
 import { wallTexture, floorTexture, glowTexture, setAnisotropy } from './textures.js';
 import { check } from './logic.js';
 import { clockFace } from '../content/art.js';
@@ -388,8 +389,10 @@ export class Scene3D {
     const yaw = this.yaw - this.parallax.x * 0.06;
     const pitch = this.parallax.y * 0.04 - 0.06;
     const dir = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    this.camera.position.set(-dir.x * this.back, 1.6, -dir.z * this.back);
-    this.camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    const sw = this.room && this.room.env.sway && !this.noSway ? this.room.env.sway : 0;
+    const t = this.elapsed || 0;
+    this.camera.position.set(-dir.x * this.back, 1.6 + Math.sin(t * 0.9) * sw * 2, -dir.z * this.back);
+    this.camera.rotation.set(pitch + Math.sin(t * 0.45 + 1) * sw * 0.4, yaw, Math.sin(t * 0.6) * sw, 'YXZ');
     this.camera.updateMatrixWorld();
   }
 
