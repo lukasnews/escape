@@ -103,6 +103,7 @@ const roomA = {
       { do: [['say', 'Im Sicherungskasten fehlt die Hauptsicherung. Ein leerer Steckplatz mit der Aufschrift „16A“.']] },
     ] },
     { prop: 'tubelight', at: { ceiling: true }, p: { on: 'strom' } },
+    { prop: 'steam', at: { wall: 1, x: 1.6, y: 2.55, z: 0.15 }, p: { n: 14 } },
   ],
   hints: [
     { until: 'ok:spind', text: ['Einer der Spinde ist verschlossen. Lies die Notiz daran.', 'Auf dem Spind steht seine Nummer.', '418 rückwärts gelesen: 814.'] },
@@ -209,6 +210,8 @@ const roomB = {
     ] },
     { prop: 'locker2', at: { wall: 3, x: -2.2, z: 0 } },
     { prop: 'tubelight', at: { ceiling: true }, p: { on: true } },
+    { prop: 'monstera', at: { wall: 0, x: 2.5, z: 0.4 }, p: { potColor: '#c84a2a' } },
+    { prop: 'steam', at: { wall: 2, x: 1.6, y: 0.86, z: 0.3 }, p: { n: 8, size: 0.03, rise: 0.08, opacity: 0.18 } },
   ],
   hints: [
     { until: 'uv_genommen', text: ['Durchsuche die Möbel.', 'Im Schreibtisch liegt etwas.', 'Klicke auf den Schreibtisch.'] },
@@ -329,6 +332,7 @@ const roomC = {
     { prop: 'labbench', at: { wall: 3, x: 0, z: 0.02 }, p: { sink: true } },
     { prop: 'shelfchem', at: { wall: 3, x: 0, y: 1.5 } },
     { prop: 'tubelight', at: { ceiling: true }, p: { on: true } },
+    { prop: 'aquarium', at: { wall: 0, x: -2.35 }, p: { w: 0.8, colors: ['#e0e0e0', '#ff8a40'] } },
   ],
   hints: [
     { until: 'ok:kuehlschrank', text: ['Am Kühlschrank klebt eine Notiz mit Buchstaben.', 'C, O und N sind chemische Elemente. Das Periodensystem verrät ihre Ordnungszahlen.', 'C = 6, O = 8, N = 7 → 687.'] },
@@ -463,6 +467,8 @@ const roomD = {
     { prop: 'antenna', at: { wall: 1, x: -1.3, y: 1.2 } },
     { prop: 'map', at: { wall: 3, x: 0.3, y: 1.6 }, p: { w: 1.4, h: 0.9 } },
     { prop: 'tubelight', at: { ceiling: true }, p: { on: true } },
+    { prop: 'steam', at: { wall: 1, x: 0.75, y: 0.88, z: 0.3 }, p: { n: 8, size: 0.03, rise: 0.08, opacity: 0.18 } },
+    { prop: 'fern', at: { wall: 3, x: -2.5, z: 0.4 } },
   ],
   hints: [
     { until: 'zange_genommen', text: ['Werkzeug könnte nützlich sein.', 'Schau in den Werkzeugkasten.', 'Klicke auf den Werkzeugkasten.'] },
@@ -592,6 +598,8 @@ const roomE = {
     { prop: 'barrel', at: { wall: 0, x: 2.4, z: 0.4 } },
     { prop: 'barrel', at: { wall: 0, x: 1.8, z: 0.35 }, p: { color: '#2a4a8a' } },
     { prop: 'cagelamp', at: { ceiling: true } },
+    { prop: 'steam', at: { wall: 1, x: 1.4, y: 2.75, z: 0.2 } },
+    { prop: 'steam', at: { wall: 0, x: -2.2, y: 2.9, z: 0.15 }, p: { n: 12 } },
   ],
   hints: [
     { until: 'ok:spind', text: ['Der Spind des Chefingenieurs hat ein Zahlenschloss. Wer schreibt hier Dinge auf?', 'Das Wartungsbuch verrät die Regel. Welche Wartung war die letzte im Jahr?', 'Die letzte Wartung war am 17.11. → 1711.'] },
@@ -716,6 +724,8 @@ const roomF = {
     { prop: 'pinboard', at: { wall: 3, x: 1.0, y: 1.3 } },
     { prop: 'coffee', at: { wall: 3, x: 1.0, y: 0, z: 0.3 } },
     { prop: 'tubelight', at: { ceiling: true }, p: { on: true } },
+    { prop: 'steam', at: { wall: 3, x: 1.0, y: 1.0, z: 0.35 }, p: { n: 8, size: 0.03, rise: 0.08, opacity: 0.18 } },
+    { prop: 'monstera', at: { wall: 1, x: -2.9, z: 0.4 } },
   ],
   hints: [
     { until: 'ok:login', text: ['Das Terminal will ein Passwort. Am Monitor klebt eine Notiz.', 'Die Chiffrierscheibe übersetzt: Suche jeden Buchstaben im inneren Ring und lies den äußeren ab.', 'DXURUD wird zu AURORA.'] },

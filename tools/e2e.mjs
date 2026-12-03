@@ -17,15 +17,17 @@ const codeList = (c) => (Array.isArray(c) ? c.map(String) : String(c).split(''))
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 let failed = 0;
 
-for (const room of rooms) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 760 } });
+const W = +(process.env.WORKERS || 3);
+const QUALITY = process.env.Q || 'low';
+async function runRoom(room) {
+  const page = await browser.newPage({ viewport: { width: 1100, height: 660 } });
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   const t0 = Date.now();
   let step = null;
   try {
-    await page.goto(`${BASE}?test=1&room=${room.id}`);
+    await page.goto(`${BASE}?test=1&q=${QUALITY}&room=${room.id}`);
     await page.waitForSelector('#btn-start', { timeout: 30000 });
     await page.click('#btn-start');
     await page.waitForTimeout(300);
@@ -104,6 +106,15 @@ for (const room of rooms) {
           break;
         case 'subset':
           for (const it of L.code) await page.click(`.weight-btn[data-key="${it}"]`);
+          break;
+        case 'switches':
+          for (let i = 0; i < L.code.length; i++) if (L.code[i] === '1') await page.click(`.sw-cell[data-i="${i}"]`);
+          break;
+        case 'connect':
+          for (let i = 0; i < L.left.length; i++) {
+            await page.click(`.cn-left[data-id="${L.left[i].id}"]`);
+            await page.click(`.cn-right[data-id="${L.code[i]}"]`);
+          }
           break;
         case 'beam': {
           const sol = beamSolutions(L.level)[0];
@@ -184,6 +195,10 @@ for (const room of rooms) {
   }
   await page.close();
 }
+const queue = [...rooms];
+await Promise.all(Array.from({ length: W }, async () => {
+  while (queue.length) await runRoom(queue.shift());
+}));
 await browser.close();
 console.log(failed ? `\n${failed} Raum/Räume fehlgeschlagen.` : `\nAlle ${rooms.length} Räume im Browser durchgespielt.`);
 process.exit(failed ? 1 : 0);

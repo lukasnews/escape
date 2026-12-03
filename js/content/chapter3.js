@@ -12,6 +12,7 @@ const TOMB_ENV = (extra = {}) => ({
   ambient: 0.16,
   exposure: 1.1,
   particles: 'dust',
+  rough: 0.18,
   ...extra,
 });
 
@@ -108,6 +109,9 @@ const vorraum = {
     { prop: 'urn', at: { wall: 3, x: -1.6, z: 0.4 }, p: { h: 0.7 } },
     { prop: 'urn', at: { wall: 3, x: 2.2, z: 0.4 }, p: { h: 0.55, color: '#6a3a1a' } },
     { prop: 'torch', at: { wall: 2, x: -2.3, y: 1.5 }, p: { lit: true } },
+    { prop: 'snake', at: { wall: 3, x: -0.6, z: 0.9 } },
+    { prop: 'cobweb', at: { wall: 1, x: -3.25, y: 3.58 } },
+    { prop: 'boulders', at: { wall: 1, x: 2.4, z: 0.3 }, p: { n: 4, r: 0.15, color: '#b08a5a' } },
   ],
   hints: [
     { until: 'fackel_genommen', text: ['Hier ist es sehr dunkel. Was spendet Licht?', 'An der Wand steckt eine Fackel in einer Halterung.', 'Klicke auf die Fackel neben dem Relief.'] },
@@ -237,6 +241,9 @@ const halle = {
     ] },
     { prop: 'pillar', at: { wall: 3, x: 0, z: 0.4 }, p: { style: 'egypt' } },
     { prop: 'torch', at: { wall: 3, x: -2.6, y: 1.6 }, p: { lit: true } },
+    { prop: 'incense', at: { wall: 3, x: 0.6, z: 0.5 } },
+    { prop: 'cobweb', at: { wall: 2, x: 3.45, y: 3.98 }, p: { mirror: true } },
+    { prop: 'palm', at: { wall: 1, x: -2.2, z: 0.5 }, p: { potColor: '#b06a3a', h: 1.5 } },
   ],
   hints: [
     { until: 'notizen_genommen', text: ['Auf dem Boden liegt etwas Weißes.', 'Die losen Blätter vor der Truhe.', 'Klicke auf die Blätter am Boden.'] },
@@ -358,6 +365,9 @@ const waage = {
     { prop: 'torch', at: { wall: 3, x: -2.4, y: 1.6 }, p: { lit: true } },
     { prop: 'torch', at: { wall: 0, x: 2.8, y: 1.6 }, p: { lit: true } },
     { prop: 'pillar', at: { wall: 3, x: 2.4, z: 0.3 }, p: { style: 'egypt' } },
+    { prop: 'cobweb', at: { wall: 2, x: -3.25, y: 3.58 } },
+    { prop: 'boulders', at: { wall: 1, x: 2.5, z: 0.3 }, p: { n: 5, r: 0.14, color: '#b08a5a' } },
+    { prop: 'skull', at: { wall: 3, x: -1.4, z: 0.5 }, p: { ry: 0.6 } },
   ],
   hints: [
     { until: 'ok:truhe', text: ['Die Truhe hat vier Symbolringe. Die Wandmalerei zeigt einen Weg.', 'Folge den Fußspuren vom Eingang zur Waage. Welche Symbole liegen auf dem Weg?', 'Ankh – Schlange – Auge – Skarabäus.'] },
@@ -484,6 +494,9 @@ const sargkammer = {
     { prop: 'pillar', at: { wall: 0, x: 2.6, z: 0.4 }, p: { style: 'egypt' } },
     { prop: 'treasure', at: { wall: 1, x: 1.6, z: 0.4 } },
     { prop: 'lightshaft', at: { ceiling: true }, p: { x: -2.4, z: 0.3, on: 'licht' } },
+    { prop: 'incense', at: { wall: 1, x: 0.95, z: 0.5 } },
+    { prop: 'cobweb', at: { wall: 3, x: 3.45, y: 4.18 }, p: { mirror: true } },
+    { prop: 'candles', at: { wall: 0, x: -1.4, z: 0.4 }, p: { n: 6, color: '#e8d8a0' } },
   ],
   hints: [
     { until: 'ok:kanopen', text: ['In der Nische stehen vier Krüge mit Köpfen. Die Notizen der Professorin helfen.', 'Jeder Horussohn bewacht eine Himmelsrichtung. Die Nische ist mit N, O, S, W beschriftet.', 'Norden: Pavian, Osten: Schakal, Süden: Mensch, Westen: Falke.'] },

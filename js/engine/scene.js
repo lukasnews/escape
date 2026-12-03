@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from '../../vendor/three/RoomEnvironment.js';
 import { PROPS } from './props.js';
+import { roughenPlane } from './organic.js';
 import { wallTexture, floorTexture, glowTexture, setAnisotropy } from './textures.js';
 import { check } from './logic.js';
 import { clockFace } from '../content/art.js';
@@ -10,6 +11,8 @@ const FACE12 = clockFace(12, 0, { size: 512 });
 // Richtungen der vier Wände (0 = vorne/Norden, dann im Uhrzeigersinn)
 const DIRS = [new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0)];
 const RIGHTS = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, -1)];
+
+const PASS_THROUGH = new Set(['vines', 'cobweb', 'moths', 'steam', 'birdsky', 'jellyfish', 'stalactites', 'incense', 'net']);
 
 export class Scene3D {
   constructor(canvas, { quality = 'high' } = {}) {
@@ -129,12 +132,29 @@ export class Scene3D {
     for (let i = 0; i < 4; i++) {
       const len = i % 2 ? D : W;
       const dist = i % 2 ? W / 2 : D / 2;
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(len, H), wallMat(len));
+      const rough = env.rough || 0;
+      const m = new THREE.Mesh(rough ? new THREE.PlaneGeometry(len, H, Math.ceil(len * 10), Math.ceil(H * 10)) : new THREE.PlaneGeometry(len, H), wallMat(len));
+      if (rough) roughenPlane(m, rough, 1.4, i + 1);
       m.position.copy(DIRS[i]).multiplyScalar(dist);
       m.position.y = H / 2;
       m.rotation.y = -i * (Math.PI / 2);
       m.receiveShadow = true;
       root.add(m);
+    }
+    if (env.trim) {
+      const tm = new THREE.MeshStandardMaterial({ color: env.trim === true ? '#2a1a10' : env.trim, roughness: 0.5 });
+      for (let i = 0; i < 4; i++) {
+        const len = i % 2 ? D : W;
+        const dist = i % 2 ? W / 2 : D / 2;
+        for (const [hh, dd, yy] of [[0.12, 0.03, 0.06], [0.14, 0.08, H - 0.07], [0.03, 0.1, H - 0.16]]) {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(len, hh, dd), tm);
+          b.position.copy(DIRS[i]).multiplyScalar(dist - dd / 2);
+          b.position.y = yy;
+          b.rotation.y = -i * (Math.PI / 2);
+          b.receiveShadow = true;
+          root.add(b);
+        }
+      }
     }
     const ft = floorTexture(env.floor, W, D);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: ft.map, bumpMap: ft.bump, bumpScale: 1.2, roughness: env.floor.type === 'parquet' ? 0.45 : 0.8, metalness: env.floor.type === 'grating' ? 0.4 : 0 }));
@@ -157,7 +177,9 @@ export class Scene3D {
       ring.scale.set(1, 1, 1);
       void ring;
     } else {
-      const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: ct.map, bumpMap: ct.bump, bumpScale: 1, roughness: 0.95, emissive: env.ceiling.type === 'stars' ? '#ffffff' : '#000000', emissiveMap: env.ceiling.type === 'stars' ? ct.map : null, emissiveIntensity: 0.12 }));
+      const rough = env.rough || 0;
+      const ceil = new THREE.Mesh(rough ? new THREE.PlaneGeometry(W, D, Math.ceil(W * 8), Math.ceil(D * 8)) : new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: ct.map, bumpMap: ct.bump, bumpScale: 1, roughness: 0.95, emissive: env.ceiling.type === 'stars' ? '#ffffff' : '#000000', emissiveMap: env.ceiling.type === 'stars' ? ct.map : null, emissiveIntensity: 0.12 }));
+      if (rough) roughenPlane(ceil, rough * 1.8, 1.1, 9);
       ceil.rotation.x = Math.PI / 2;
       ceil.position.y = H;
       root.add(ceil);
@@ -220,6 +242,7 @@ export class Scene3D {
         continue;
       }
       this.place(g, o.at);
+      if (!o.id && PASS_THROUGH.has(o.prop)) g.traverse((m) => (m.userData.noPick = true));
       g.traverse((m) => {
         if (m.isMesh) {
           m.castShadow = !g.userData.noShadowCast && !(o.at && o.at.ceiling) && !(m.material && m.material.transparent);
@@ -355,7 +378,19 @@ export class Scene3D {
     while (t - this.yaw > Math.PI) t -= Math.PI * 2;
     while (t - this.yaw < -Math.PI) t += Math.PI * 2;
     this.targetYaw = t;
-    if (instant) this.yaw = t;
+    if (instant) {
+      this.yaw = t;
+      this.updateCamera();
+    }
+  }
+
+  updateCamera() {
+    const yaw = this.yaw - this.parallax.x * 0.06;
+    const pitch = this.parallax.y * 0.04 - 0.06;
+    const dir = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    this.camera.position.set(-dir.x * this.back, 1.6, -dir.z * this.back);
+    this.camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    this.camera.updateMatrixWorld();
   }
 
   turn(d) {
@@ -443,11 +478,7 @@ export class Scene3D {
     }
     this.yaw += (this.targetYaw - this.yaw) * Math.min(1, dt * 6);
     this.parallax.lerp(this.mouse, Math.min(1, dt * 3));
-    const yaw = this.yaw - this.parallax.x * 0.06;
-    const pitch = this.parallax.y * 0.04 - 0.06;
-    const dir = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    this.camera.position.set(-dir.x * this.back, 1.6, -dir.z * this.back);
-    this.camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    this.updateCamera();
     for (const fn of this.ticks) fn(t, dt);
     if (this.markers && this.markers.visible) {
       const s = 0.18 + Math.sin(t * 4) * 0.04;

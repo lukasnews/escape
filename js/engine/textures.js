@@ -677,6 +677,30 @@ export function fabricTex(color = '#6b1f1f', pattern = 'plain', border = null) {
     ctx.fillRect(0, i, 1024, 1);
     ctx.fillRect(i, 0, 1, 1024);
   }
+  if (pattern === 'velvet') {
+    for (let x = 0; x < 1024; x += 64) {
+      const g = ctx.createLinearGradient(x, 0, x + 64, 0);
+      g.addColorStop(0, 'rgba(0,0,0,0.25)');
+      g.addColorStop(0.5, 'rgba(255,255,255,0.10)');
+      g.addColorStop(1, 'rgba(0,0,0,0.25)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x, 0, 64, 1024);
+    }
+  } else if (pattern === 'damask') {
+    ctx.fillStyle = shade(color, 0.18);
+    ctx.globalAlpha = 0.5;
+    for (let y = 0; y < 1024; y += 128) for (let x = (y / 128) % 2 ? 64 : 0; x < 1024 + 64; x += 128) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + 10);
+      ctx.quadraticCurveTo(x + 40, y + 64, x, y + 118);
+      ctx.quadraticCurveTo(x - 40, y + 64, x, y + 10);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  } else if (pattern === 'stripes') {
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    for (let x = 0; x < 1024; x += 128) ctx.fillRect(x, 0, 40, 1024);
+  }
   if (border) {
     // Orientteppich-Muster
     ctx.strokeStyle = border;

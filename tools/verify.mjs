@@ -24,11 +24,13 @@ const warn = (room, msg) => {
 };
 
 const KNOWN_PROPS = new Set(); // wird aus props.js gelesen, falls vorhanden
-try {
-  const src = (await import('node:fs')).readFileSync(new URL('../js/engine/props.js', import.meta.url), 'utf8');
-  for (const m of src.matchAll(/^\s{2}([a-z0-9_]+)\s*\(/gm)) KNOWN_PROPS.add(m[1]);
-} catch {
-  /* props.js noch nicht vorhanden */
+for (const f of ['props.js', 'organic.js', 'props2.js']) {
+  try {
+    const src = (await import('node:fs')).readFileSync(new URL('../js/engine/' + f, import.meta.url), 'utf8');
+    for (const m of src.matchAll(/^\s{2}([a-z0-9_]+)\s*\(/gm)) KNOWN_PROPS.add(m[1]);
+  } catch {
+    /* Datei fehlt */
+  }
 }
 
 const EFFECTS = new Set(['give', 'take', 'set', 'unset', 'say', 'view', 'lock', 'exit', 'sound']);
@@ -113,11 +115,21 @@ function staticChecks(room) {
     if (L.type === 'dial') {
       const code = Array.isArray(L.code) ? L.code : L.code.split('');
       if (code.length !== L.wheels) err(room, `Schloss ${id}: Codelänge ${code.length} ≠ ${L.wheels} Räder`);
-      const alpha = L.alphabet.map(sym);
-      for (const c of code) if (!alpha.includes(c)) err(room, `Schloss ${id}: Codezeichen "${c}" nicht im Alphabet`);
+      code.forEach((c, i) => {
+        const alpha = (L.alphabets ? L.alphabets[i] : L.alphabet).map(sym);
+        if (!alpha.includes(c)) err(room, `Schloss ${id}: Codezeichen "${c}" nicht im Alphabet`);
+      });
       if (L.wheelLabels && L.wheelLabels.length !== L.wheels) err(room, `Schloss ${id}: wheelLabels passen nicht`);
     } else if (L.type === 'clock') {
       if (L.code.length !== 2 || !L.alphabets[0].includes(L.code[0]) || !L.alphabets[1].includes(L.code[1])) err(room, `Schloss ${id}: Uhrzeit ungültig`);
+    } else if (L.type === 'switches') {
+      if (!/^[01]+$/.test(L.code) || L.code.length !== L.rows * L.cols) err(room, `Schloss ${id}: Schaltermuster ungültig`);
+      if (!L.code.includes('1')) err(room, `Schloss ${id}: Muster darf nicht leer sein`);
+      if (L.cells && L.cells.length !== L.rows * L.cols) err(room, `Schloss ${id}: cells passen nicht`);
+    } else if (L.type === 'connect') {
+      const rid = L.right.map((r) => r.id);
+      if (L.code.length !== L.left.length) err(room, `Schloss ${id}: Verbindungsanzahl falsch`);
+      for (const c of L.code) if (!rid.includes(c)) err(room, `Schloss ${id}: rechtes Ziel ${c} fehlt`);
     } else if (L.type === 'keypad') {
       if (!/^\d+$/.test(L.code) || L.code.length !== L.length) err(room, `Schloss ${id}: Keypad-Code ungültig`);
     } else if (L.type === 'sequence') {

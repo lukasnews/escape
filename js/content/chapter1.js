@@ -18,6 +18,7 @@ const VILLA_ENV = (extra = {}) => ({
   ambient: 0.32,
   exposure: 1.05,
   particles: 'dust',
+  trim: '#2e1c10',
   ...extra,
 });
 
@@ -175,6 +176,9 @@ const room1 = {
     { prop: 'plant', at: { wall: 3, x: 2.3, z: 0.4 } },
     { prop: 'chandelier', at: { ceiling: true } },
     { prop: 'rug', at: { floor: true }, p: { w: 3.2, d: 2.2, color: '#6b1f1f', border: '#c9a23a' } },
+    { prop: 'cat', at: { wall: 3, x: 0.6, z: 0.75 }, p: { color: '#c8803a' } },
+    { prop: 'cobweb', at: { wall: 0, x: -3.15, y: 3.38 } },
+    { prop: 'flowers', at: { wall: 1, x: 0.5, y: 0.95, z: 0.25 } },
   ],
   hints: [
     { until: 'mantel_leer', text: ['Schau dich um – manche Dinge in der Halle wurden lange nicht mehr benutzt.', 'An der Garderobe hängt noch ein Mantel.', 'Klicke auf die Garderobe: Im Mantel steckt eine Taschenlampe.'] },
@@ -375,6 +379,10 @@ const room2 = {
     { prop: 'books', at: { wall: 3, x: 0.55, y: 0.78, z: 0.3 } },
     { prop: 'chair', at: { wall: 3, x: 0, z: 1.05 }, p: { color: '#3d2414' } },
     { prop: 'rug', at: { floor: true }, p: { w: 3.0, d: 2.0, color: '#1f3a4a', border: '#b08a3a' } },
+    { prop: 'fern', at: { wall: 0, x: -2.6, z: 0.4 } },
+    { prop: 'bookpile', at: { wall: 3, x: 1.9, z: 0.45 } },
+    { prop: 'cobweb', at: { wall: 1, x: 3.15, y: 3.38 }, p: { mirror: true } },
+    { prop: 'candles', at: { wall: 2, x: 2.6, z: 0.35 }, p: { n: 4 } },
   ],
   hints: [
     { until: 'tagebuch_genommen', text: ['Wo würde ein Bücherfreund ein persönliches Buch liegen lassen?', 'Schau dir den Lesesessel am Kamin an.', 'Klicke auf den Sessel – dort steckt das Tagebuch.'] },
@@ -472,6 +480,9 @@ const room3 = {
     { prop: 'cabinet', at: { wall: 3, x: -1.9, z: 0.02 }, p: { w: 1.0, h: 2.0, d: 0.45, color: '#4a3020' } },
     { prop: 'stool', at: { wall: 1, x: 0.6, z: 1.1 } },
     { prop: 'hanglamp', at: { ceiling: true } },
+    { prop: 'cat', at: { wall: 3, x: 1.4, z: 0.55 }, p: { color: '#2a2a2c' } },
+    { prop: 'cobweb', at: { wall: 3, x: -3.15, y: 3.38 } },
+    { prop: 'rope', at: { wall: 2, x: 0.3, z: 0.45 } },
   ],
   hints: [
     { until: 'zahnrad_genommen', text: ['Wo arbeitet ein Uhrmacher?', 'Auf der Werkbank liegt allerlei Kleinkram.', 'Klicke auf die Werkbank, um das Zahnrad zu nehmen.'] },
@@ -610,6 +621,10 @@ const room4 = {
     { prop: 'window', at: { wall: 3, x: 1.9, y: 0.9 }, p: { w: 1.0, h: 1.6, night: true, curtains: '#4a1a22' } },
     { prop: 'chandelier', at: { ceiling: true }, p: { dim: true } },
     { prop: 'rug', at: { floor: true }, p: { w: 3.4, d: 2.4, color: '#3a1830', border: '#b08a3a' } },
+    { prop: 'curtains', at: { wall: 3, x: -1.9, y: 0 }, p: { w: 1.5, h: 2.5, tied: true, color: '#6a1a2a' } },
+    { prop: 'curtains', at: { wall: 3, x: 1.9, y: 0 }, p: { w: 1.5, h: 2.5, tied: true, color: '#6a1a2a' } },
+    { prop: 'flowers', at: { wall: 3, x: 0.48, y: 0.76, z: 0.3 }, p: { colors: ['#f0f0f0', '#e8c0d0'] } },
+    { prop: 'monstera', at: { wall: 1, x: 2.5, z: 0.4 } },
   ],
   hints: [
     { until: 'blatt_genommen', text: ['Auf dem Klavier liegt etwas.', 'Das Notenblatt auf dem Klavier kannst du mitnehmen.', 'Klicke auf das Notenblatt über den Tasten.'] },
@@ -833,6 +848,9 @@ const room5 = {
       { do: [['say', 'Die Truhe ist leer.']] },
     ] },
     { prop: 'rug', at: { floor: true }, p: { w: 3.0, d: 3.0, color: '#1a2448', border: '#c9a23a', round: true } },
+    { prop: 'owl', at: { wall: 0, x: -2.4, y: 3.05, z: 0.25 } },
+    { prop: 'fern', at: { wall: 1, x: -2.5, z: 0.4 } },
+    { prop: 'cobweb', at: { wall: 2, x: 3.25, y: 3.78 }, p: { mirror: true } },
   ],
   hints: [
     { until: 'ok:truhe', text: ['Die Truhe hat ein Schloss mit Planetensymbolen. Welche Planeten gehören zum Modell?', 'Auf dem Tablett liegen vier Planeten. Die Tafel verrät, wie weit sie von der Sonne entfernt sind.', 'Merkur – Venus – Mars – Saturn.'] },

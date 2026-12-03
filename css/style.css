@@ -191,6 +191,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .beam-view { width: min(640px, 90vw); }
 .beam-view svg { display: block; border-radius: 10px; }
 
+/* Schalterfeld */
+.sw-grid { display: grid; gap: 10px; padding: 18px; border-radius: 16px; background: linear-gradient(180deg, #3a3228, #1e1a14); box-shadow: 0 14px 40px rgba(0,0,0,.6); }
+.sw-cell { width: 78px; height: 78px; border-radius: 12px; border: 2px solid rgba(255,255,255,.15); background: radial-gradient(circle at 40% 30%, #6a5a44, #2a2218); display: grid; place-items: center; font-family: var(--title); font-size: 28px; color: #e8d8b0; transition: transform .12s, box-shadow .2s, background .2s; }
+.sw-cell .sym-svg svg { width: 56px; height: 56px; display: block; }
+.sw-cell.on { background: radial-gradient(circle at 40% 30%, #ffe8a0, #c9a23a); color: #2a1a08; box-shadow: 0 0 18px var(--accent); transform: translateY(2px); }
+.sw-lever .sw-cell { border-radius: 40px 40px 12px 12px; background: linear-gradient(180deg, #555, #222); }
+.sw-lever .sw-cell.on { background: linear-gradient(0deg, #6a6, #2a4a2a); box-shadow: 0 0 14px #7f7; }
+.sw-rune .sw-cell { border-radius: 50%; background: radial-gradient(circle, #5a6a7a, #20262c); color: #b8e8ff; }
+.sw-rune .sw-cell.on { background: radial-gradient(circle, #a8f0ff, #2a8aa8); color: #062030; box-shadow: 0 0 22px #6ae0ff; }
+/* Steckbrett */
+.cn-board { position: relative; display: flex; justify-content: space-between; gap: 120px; padding: 18px 24px; border-radius: 16px; background: linear-gradient(180deg, #2a2620, #15120e); min-width: min(560px, 90vw); }
+.cn-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cn-col { display: flex; flex-direction: column; gap: 12px; z-index: 1; }
+.cn-item { min-width: 120px; min-height: 52px; padding: 6px 12px; border-radius: 12px; border: 3px solid rgba(255,255,255,.18); background: #f1e6cf; color: #2a1a08; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.cn-item .sym-svg svg { width: 44px; height: 44px; display: block; }
+.cn-item.sel { box-shadow: 0 0 0 3px var(--accent), 0 0 18px var(--accent); }
+
 /* ---------- Tipps ---------- */
 .hint-box { max-width: 680px; text-align: center; font-size: 20px; line-height: 1.5; }
 .hint-step { padding: 14px 18px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); margin: 8px 0; text-align: left; }

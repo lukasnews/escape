@@ -74,7 +74,7 @@ function findRoom(id) {
 
 // ---------------------------------------------------------------------------
 const audio = new Audio();
-const quality = store.get('quality', 'high');
+const quality = params.get('q') || store.get('quality', 'high');
 let scene = null;
 try {
   scene = new Scene3D($('#view'), { quality });
@@ -777,6 +777,7 @@ if (TEST) {
     hint: () => currentHint(S.room, S.st),
     // Sucht einen Bildschirmpunkt, an dem ein Klick wirklich dieses Objekt trifft
     findClickPoint: (id) => {
+      scene.scene.updateMatrixWorld(true);
       const pts = scene.screenRect(id);
       if (!pts) return null;
       const { x0, x1, y0, y1 } = pts;
@@ -802,5 +803,11 @@ if (!scene) {
   toast('Dein Browser unterstützt kein WebGL – die 3D-Ansicht ist nicht verfügbar.');
 }
 const startId = params.get('room');
-if (startId && findRoom(startId)) startRoom(startId);
+if (params.has('dev')) {
+  import('./content/dev.js').then((m) => {
+    const ch = { id: 'dev', title: 'Test', subtitle: 'Test', theme: 'villa', rooms: [m.default], prolog: [], epilog: '' };
+    CHAPTERS.push(ch);
+    startRoom('dev');
+  });
+} else if (startId && findRoom(startId)) startRoom(startId);
 else mainMenu();

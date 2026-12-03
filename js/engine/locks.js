@@ -15,7 +15,7 @@ const symView = (s) => (typeof s === 'string' ? `<span class="sym-text">${s}</sp
 export function buildLock(L, ctx) {
   const wrap = el('div', `lock lock-${L.type} style-${L.style || 'brass'}`);
   if (L.note) wrap.appendChild(el('div', 'lock-note', L.note));
-  const builders = { dial, clock, keypad, sequence, text, subset, beam };
+  const builders = { dial, clock, keypad, sequence, text, subset, beam, switches, connect };
   const b = builders[L.type];
   if (!b) throw new Error('Unbekannter Schlosstyp ' + L.type);
   b(L, ctx, wrap);
@@ -395,4 +395,97 @@ function beam(L, ctx, wrap) {
   render();
   wrap.append(box, el('div', 'lock-hint', 'Klicke auf einen Spiegel, um ihn zu drehen. Lenke das Sonnenlicht auf die goldene Scheibe.'));
   wrap._test = { orient, render, cells };
+}
+
+// ---------------------------------------------------------------------------
+// Schalterfeld: richtige Felder/Hebel/Platten aktivieren
+function switches(L, ctx, wrap) {
+  const n = L.rows * L.cols;
+  const state = Array(n).fill(0);
+  const grid = el('div', 'sw-grid sw-' + (L.look || 'tile'));
+  grid.style.gridTemplateColumns = `repeat(${L.cols}, 1fr)`;
+  const btns = [];
+  for (let i = 0; i < n; i++) {
+    const cell = L.cells ? L.cells[i] : null;
+    const b = el('button', 'sw-cell', cell ? symView(cell) : '');
+    b.dataset.i = i;
+    b.onclick = () => {
+      if (wrap.dataset.done) return;
+      state[i] = state[i] ? 0 : 1;
+      b.classList.toggle('on', !!state[i]);
+      ctx.audio.play(L.look === 'lever' ? 'mech' : 'tick');
+      if (state.join('') === L.code) solved(ctx, wrap, 800);
+    };
+    btns.push(b);
+    grid.appendChild(b);
+  }
+  wrap.append(grid, el('div', 'lock-hint', L.hint || 'Aktiviere die richtigen Felder. Ein zweiter Klick setzt ein Feld zurück.'));
+  wrap._test = { state };
+}
+
+// Steckbrett: links mit rechts verbinden
+const cnView = (it) => (it.svg ? `<span class="sym-svg">${it.svg}</span>` : '') + (it.label ? `<span>${it.label}</span>` : '');
+function connect(L, ctx, wrap) {
+  const links = Array(L.left.length).fill(null);
+  let pick = null;
+  const box = el('div', 'cn-board');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const lines = document.createElementNS(svgNS, 'svg');
+  lines.setAttribute('class', 'cn-lines');
+  const colL = el('div', 'cn-col');
+  const colR = el('div', 'cn-col');
+  const palette = ['#e0504a', '#4aa0e0', '#e8c03a', '#5ac06a', '#b06ae0', '#e8883a', '#3ad0c0', '#e06ab0'];
+  const lb = L.left.map((it, i) => {
+    const b = el('button', 'cn-item cn-left', cnView(it));
+    b.dataset.id = it.id;
+    b.onclick = () => {
+      if (wrap.dataset.done) return;
+      pick = i;
+      ctx.audio.play('click');
+      render();
+    };
+    colL.appendChild(b);
+    return b;
+  });
+  const rb = L.right.map((it) => {
+    const b = el('button', 'cn-item cn-right', cnView(it));
+    b.dataset.id = it.id;
+    b.onclick = () => {
+      if (wrap.dataset.done || pick === null) return;
+      for (let k = 0; k < links.length; k++) if (links[k] === it.id && !L.multi) links[k] = null;
+      links[pick] = it.id;
+      pick = null;
+      ctx.audio.play('tick');
+      render();
+      if (links.every(Boolean) && codeMatches(L, links)) solved(ctx, wrap, 900);
+    };
+    colR.appendChild(b);
+    return b;
+  });
+  const render = () => {
+    lb.forEach((b, i) => {
+      b.classList.toggle('sel', pick === i);
+      b.style.borderColor = links[i] ? palette[i % palette.length] : '';
+    });
+    rb.forEach((b) => {
+      const k = links.indexOf(b.dataset.id);
+      b.style.borderColor = k >= 0 ? palette[k % palette.length] : '';
+    });
+    requestAnimationFrame(() => {
+      const r0 = box.getBoundingClientRect();
+      lines.setAttribute('viewBox', `0 0 ${r0.width} ${r0.height}`);
+      lines.innerHTML = links.map((id, i) => {
+        if (!id) return '';
+        const a = lb[i].getBoundingClientRect();
+        const b = rb.find((x) => x.dataset.id === id).getBoundingClientRect();
+        const x1 = a.right - r0.left, y1 = a.top + a.height / 2 - r0.top, x2 = b.left - r0.left, y2 = b.top + b.height / 2 - r0.top;
+        const mx = (x1 + x2) / 2;
+        return `<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" stroke="${palette[i % palette.length]}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+      }).join('');
+    });
+  };
+  box.append(colL, lines, colR);
+  wrap.append(box, el('div', 'lock-hint', L.hint || 'Wähle links ein Element und dann rechts sein Gegenstück.'));
+  render();
+  wrap._test = { links };
 }
