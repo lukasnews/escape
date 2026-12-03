@@ -1,0 +1,12 @@
+{
+  "name": "escape-rooms",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-Escape-Room-Spiel mit mehreren Kapiteln (statisch, läuft auf GitHub Pages oder einem Raspberry Pi)",
+  "scripts": {
+    "verify": "node tools/verify.mjs",
+    "test": "node tools/verify.mjs && node tools/e2e.mjs",
+    "serve": "python3 -m http.server 8080"
+  }
+}
