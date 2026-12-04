@@ -16,7 +16,7 @@ Nach jedem Kapitel: `npm run verify`, `node tools/e2e.mjs <ids>`, Commit.
 | 8 | Zirkus Fantastico | circus | 5 | fertig |
 | 9 | Der Nachtexpress | train | 6 | fertig |
 | 10 | Das Gewächshaus der Botanikerin | garden | 4 | fertig |
-| 11 | Raumfrachter Kassiopeia | space | 7 | |
+| 11 | Raumfrachter Kassiopeia | space | 7 | fertig |
 | 12 | Die Hexe vom Moorwald | forest | 5 | |
 | 13 | Das Kloster im Nebel | temple | 5 | |
 | 14 | Die Runenhalle | norse | 5 | |
