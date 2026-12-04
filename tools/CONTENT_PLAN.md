@@ -9,8 +9,8 @@ Nach jedem Kapitel: `npm run verify`, `node tools/e2e.mjs <ids>`, Commit.
 | 1 | Das Vermächtnis des Uhrmachers | villa | 5 | fertig |
 | 2 | Station Nordlicht | station | 6 | fertig |
 | 3 | Das Grab der Sonnenkönigin | tomb | 4 | fertig |
-| 4 | Die Schwarze Möwe (Piratenschiff) | ship | 7 | |
-| 5 | Der Turm des Alchemisten | tower | 6 | |
+| 4 | Die Schwarze Möwe (Piratenschiff) | ship | 7 | fertig |
+| 5 | Der Turm des Alchemisten | tower | 6 | fertig |
 | 6 | Tiefseestation Abyssos | deep | 5 | |
 | 7 | Der Dschungeltempel | jungle | 7 | |
 | 8 | Zirkus Fantastico | circus | 5 | |

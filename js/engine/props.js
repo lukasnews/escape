@@ -1309,10 +1309,12 @@ export const PROPS = {
     return o;
   },
 
-  bench() {
+  bench(p = {}) {
     const g = new THREE.Group();
-    box(g, 1.6, 0.05, 0.4, MAT.paint('#5b7a8c', 0.5), 0, 0.42, 0.2);
-    for (const sx of [-0.7, 0.7]) box(g, 0.05, 0.42, 0.35, MAT.steel('#555'), sx, 0, 0.2);
+    const top = p.color ? MAT.wood(p.color, 0.5) : MAT.paint('#5b7a8c', 0.5);
+    const leg = p.color ? MAT.wood(p.color, 0.5) : MAT.steel('#555');
+    box(g, 1.6, 0.05, 0.4, top, 0, 0.42, 0.2);
+    for (const sx of [-0.7, 0.7]) box(g, 0.05, 0.42, 0.35, leg, sx, 0, 0.2);
     return g;
   },
 

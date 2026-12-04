@@ -1700,6 +1700,131 @@ P2.flagline = (p, c) => {
   return g;
 };
 
+
+// Apothekerglas mit Etikett (svg) und farbigem Inhalt
+P2.jar = (p, c) => {
+  const g = new THREE.Group();
+  const h = p.h || 0.26;
+  const r = p.r || 0.08;
+  lathe(g, [[0, 0], [r, 0], [r * 1.05, h * 0.1], [r * 1.05, h * 0.8], [r * 0.7, h * 0.9], [r * 0.7, h]], std('#e8f0f0', 0.05, 0.1, { transparent: true, opacity: 0.35 }), 0, 0, 0, 24);
+  cyl(g, r * 0.95, r * 0.95, h * 0.6, std(p.color || '#8a6a3a', 0.8), 0, 0.01, 0, 20);
+  lathe(g, [[0, 0], [r * 0.8, 0], [r * 0.85, 0.03], [r * 0.4, 0.06], [0, 0.07]], MAT.wood('#5a3a1a'), 0, h, 0, 16);
+  if (p.svg || p.art) {
+    const tex = svgTexture(p.svg || c.viewSvg(p.art), 256);
+    const lab = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.07, r * 1.07, h * 0.42, 24, 1, true, -0.9, 1.8), std('#ffffff', 0.8, 0, { map: tex }));
+    lab.position.y = h * 0.45;
+    g.add(lab);
+  }
+  return g;
+};
+
+// Großer alchemistischer Ofen (Athanor) mit Glaskuppel
+P2.athanor = (p, c) => {
+  const g = new THREE.Group();
+  const brick = std('#ffffff', 0.9, 0, { map: noiseTex('#8a4a32', 0.25) });
+  const base = lathe(g, [[0, 0], [0.75, 0], [0.7, 0.2], [0.6, 1.0], [0.62, 1.1], [0.5, 1.15], [0, 1.15]], brick, 0, 0, 0, 24);
+  void base;
+  const fireCol = p.calm ? '#ff9a40' : '#ff5a20';
+  const win = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20), std(fireCol, 0.4, 0, { emissive: new THREE.Color(fireCol), emissiveIntensity: 2.5 }));
+  win.position.set(0, 0.45, 0.7);
+  win.rotation.x = -0.1;
+  g.add(win);
+  torus(g, 0.17, 0.03, MAT.iron(), 0, 0.45, 0.69, 20);
+  const L = lampLight(g, c, 0, 0.6, 1.0, '#ff6a20', 3, 6);
+  // Glaskuppel
+  const dome = sph(g, 0.45, std('#d8f0ff', 0.05, 0.2, { transparent: true, opacity: 0.25 }), 0, 1.15, 0, 32);
+  dome.scale.y = 1.2;
+  const liquid = sph(g, 0.4, std(p.color || '#40ff90', 0.2, 0, { emissive: new THREE.Color(p.color || '#40ff90'), emissiveIntensity: 0.8, transparent: true, opacity: 0.6 }), 0, 1.05, 0, 24);
+  liquid.scale.set(1, 0.45, 1);
+  const bub = emitter(g, c, { count: 16, color: p.color || '#a0ffc0', size: 0.05, rise: 0.12, spread: 0.5, life: 2.5, opacity: 0.5, additive: true });
+  bub.position.y = 1.05;
+  // Rohre
+  for (const d of [-1, 1]) tube(g, [V(d * 0.4, 1.4, 0), V(d * 0.8, 1.9, -0.1), V(d * 1.1, 2.6, -0.3)], 0.05, MAT.brass(), 16, 8);
+  const calm = p.calm;
+  c.tick((t) => {
+    const on = !condOrBool(c, calm);
+    L.intensity = on ? 3 + Math.sin(t * 13) * 1.2 + Math.sin(t * 7) * 0.8 : 1.6 + Math.sin(t * 2) * 0.2;
+    liquid.scale.y = 0.45 + (on ? Math.sin(t * 6) * 0.05 : 0);
+    win.material.emissiveIntensity = on ? 2.5 + Math.sin(t * 9) : 1.2;
+  });
+  return g;
+};
+
+// Himmelbett mit Vorhängen
+P2.bed = (p, c) => {
+  const g = new THREE.Group();
+  const w = p.w || 1.6;
+  const L = p.len || 2.0;
+  const wood = MAT.wood('#4a2412', 0.5);
+  box(g, w, 0.35, L, wood, 0, 0.1, L / 2);
+  const mat = new THREE.Mesh(blobGeo(0.5, 0.04, 2, nextSeed(), 24, 10), std('#f0e8d8', 0.9));
+  mat.scale.set(w * 0.95, 0.25, L * 0.95);
+  mat.position.set(0, 0.5, L / 2);
+  g.add(mat);
+  const blanket = new THREE.Mesh(blobGeo(0.5, 0.1, 3, nextSeed(), 24, 12), std('#ffffff', 0.95, 0, { map: fabricTex(p.color || '#2a3a6a', 'damask', '#c9a23a') }));
+  blanket.scale.set(w * 1.0, 0.22, L * 0.65);
+  blanket.position.set(0, 0.56, L * 0.62);
+  g.add(blanket);
+  for (const x of [-w * 0.25, w * 0.25]) {
+    const pil = new THREE.Mesh(blobGeo(0.2, 0.15, 3, nextSeed(), 16, 10), std('#f4f0e8', 0.9));
+    pil.scale.set(1.6, 0.5, 0.9);
+    pil.position.set(x, 0.66, 0.25);
+    g.add(pil);
+  }
+  box(g, w + 0.1, 1.1, 0.08, wood, 0, 0.1, 0.02);
+  for (const x of [-w / 2, w / 2]) for (const z of [0.04, L]) cyl(g, 0.04, 0.05, 2.3, wood, x, 0, z, 12);
+  box(g, w + 0.1, 0.12, 0.08, wood, 0, 2.25, L);
+  box(g, 0.08, 0.12, L, wood, -w / 2, 2.25, L / 2);
+  box(g, 0.08, 0.12, L, wood, w / 2, 2.25, L / 2);
+  const cm = std('#ffffff', 0.95, 0, { map: fabricTex(p.curtain || '#6a1a2a', 'velvet'), side: THREE.DoubleSide });
+  for (const x of [-w / 2 - 0.02, w / 2 + 0.02]) {
+    const cg = group(g, x, 2.25, L - 0.15);
+    cg.rotation.y = Math.PI / 2;
+    hangingCloth(cg, c, 0.5, 2.1, cm, { folds: 3, depth: 0.05, swing: 0.01, gather: 0.3 });
+  }
+  return g;
+};
+
+// Lesepult mit aufgeschlagenem Buch (svg)
+P2.lectern = (p, c) => {
+  const g = new THREE.Group();
+  const wood = MAT.wood('#5a3418', 0.5);
+  cyl(g, 0.22, 0.26, 0.05, wood, 0, 0, 0.25, 16);
+  lathe(g, [[0.05, 0], [0.07, 0.3], [0.05, 0.6], [0.07, 0.9]], wood, 0, 0.05, 0.25, 12);
+  const top = group(g, 0, 1.0, 0.25);
+  top.rotation.x = 0.45;
+  box(top, 0.6, 0.04, 0.42, wood, 0, -0.04, 0);
+  const tex = svgTexture(p.svg || c.viewSvg(p.art), 700);
+  const page = plane(top, 0.54, 0.38, std('#ffffff', 0.85, 0, { map: tex }), 0, 0.02, 0);
+  page.rotation.x = -Math.PI / 2;
+  return g;
+};
+
+// Spieluhr mit drehender Figur
+P2.musicbox = (p, c) => {
+  const g = new THREE.Group();
+  const wood = MAT.wood('#6a2a1a', 0.35);
+  box(g, 0.32, 0.14, 0.22, wood, 0, 0, 0);
+  box(g, 0.34, 0.02, 0.24, MAT.gold(), 0, 0.14, 0);
+  const fig = group(g, 0, 0.16, 0);
+  cyl(fig, 0.06, 0.07, 0.02, MAT.gold(), 0, 0, 0, 16);
+  const dress = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.12, 16), std(p.color || '#e0a0c0', 0.5));
+  dress.position.y = 0.08;
+  fig.add(dress);
+  sph(fig, 0.025, std('#f0d8c0', 0.5), 0, 0.17, 0, 10);
+  const key = group(g, 0.17, 0.07, 0);
+  cyl(key, 0.008, 0.008, 0.05, MAT.gold(), 0.02, 0, 0, 6).rotation.z = Math.PI / 2;
+  torus(key, 0.025, 0.006, MAT.gold(), 0.06, 0, 0, 10).rotation.y = Math.PI / 2;
+  const on = p.on;
+  c.tick((t, dt) => {
+    if (condOrBool(c, on)) {
+      fig.rotation.y += dt * 1.5;
+      key.rotation.x -= dt * 0.8;
+    }
+  });
+  return g;
+};
+
 // Gelegentlich gebrauchte Kleinteile
 P2.coins = (p) => {
   const g = new THREE.Group();
@@ -1709,6 +1834,52 @@ P2.coins = (p) => {
     const cn = cyl(g, 0.03, 0.03, 0.008, MAT.gold(), Math.cos(a) * r, (i % 4) * 0.008, Math.sin(a) * r, 16);
     cn.rotation.x = (i % 3) * 0.2;
   }
+  return g;
+};
+
+
+// Kleiner Öl-/Spiritusbrenner mit Dreifuß (p.lit: Bedingung)
+P2.burner = (p, c) => {
+  const g = new THREE.Group();
+  lathe(g, [[0, 0], [0.07, 0], [0.08, 0.02], [0.06, 0.07], [0.02, 0.09], [0.015, 0.11], [0, 0.11]], MAT.brass(), 0, 0, 0, 20);
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    const l = cyl(g, 0.006, 0.006, 0.28, MAT.iron(), Math.cos(a) * 0.1, 0, Math.sin(a) * 0.1, 6);
+    l.rotation.z = Math.cos(a) * -0.12;
+    l.rotation.x = Math.sin(a) * 0.12;
+  }
+  torus(g, 0.1, 0.008, MAT.iron(), 0, 0.27, 0, 20).rotation.x = Math.PI / 2;
+  const fl = flame(g, c, 0, 0.11, 0, { size: 0.07, intensity: 1.0, dist: 2.5, color: '#6aa0ff' });
+  c.update(() => fl.userData.setOn(condOrBool(c, p.lit)));
+  return g;
+};
+
+// Glutbecken mit glühenden Kohlen
+P2.brazier = (p, c) => {
+  const g = new THREE.Group();
+  const iron = MAT.iron();
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    const l = cyl(g, 0.02, 0.015, 0.5, iron, Math.cos(a) * 0.22, 0, Math.sin(a) * 0.22, 6);
+    l.rotation.z = Math.cos(a) * -0.2;
+    l.rotation.x = Math.sin(a) * 0.2;
+  }
+  lathe(g, [[0, 0.42], [0.2, 0.44], [0.32, 0.56], [0.34, 0.6], [0.31, 0.6]], std('#2a2624', 0.6, 0.6, { side: THREE.DoubleSide }), 0, 0, 0, 28);
+  const coalMat = std('#2a0a04', 0.8, 0, { emissive: new THREE.Color('#ff4a10'), emissiveIntensity: 1.2 });
+  for (let i = 0; i < 14; i++) {
+    const a = i * 2.4;
+    const r = 0.06 + (i % 5) * 0.045;
+    const m = new THREE.Mesh(blobGeo(0.05, 0.5, 8, nextSeed(), 10, 8), coalMat);
+    m.position.set(Math.cos(a) * r, 0.55 + (i % 3) * 0.015, Math.sin(a) * r);
+    g.add(m);
+  }
+  const L = lampLight(g, c, 0, 0.8, 0, '#ff6a20', 1.6, 4);
+  const em = group(g, 0, 0.62, 0);
+  flyers(em, c, { count: 8, glow: true, color: '#ff8a30', radius: 0.2, size: 0.008, speed: 2 });
+  c.tick((t) => {
+    coalMat.emissiveIntensity = 1.0 + Math.sin(t * 3) * 0.25 + Math.sin(t * 7.3) * 0.15;
+    L.intensity = 1.4 + Math.sin(t * 5) * 0.3;
+  });
   return g;
 };
 

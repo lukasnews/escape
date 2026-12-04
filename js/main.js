@@ -786,15 +786,20 @@ if (TEST) {
       const order = [];
       for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) order.push([i, j]);
       order.sort((a, b) => Math.hypot(a[0] - N / 2, a[1] - N / 2) - Math.hypot(b[0] - N / 2, b[1] - N / 2));
-      for (const [i, j] of order) {
-        const nx = x0 + ((x1 - x0) * i) / N;
-        const ny = y0 + ((y1 - y0) * j) / N;
-        if (Math.abs(nx) > 0.86 || ny > 0.62 || ny < -0.75) continue; // HUD-Bereiche meiden
-        const hit = (dx, dy) => {
-          const g = scene.pick(nx + dx, ny + dy);
-          return g && g.userData.def.id === id;
-        };
-        if (hit(0, 0) && hit(0.006, 0) && hit(-0.006, 0) && hit(0, 0.006) && hit(0, -0.006)) return { nx, ny };
+      // Erst Punkte mit sicherem Rand suchen, dann schmalere Ränder zulassen
+      for (const d of [0.006, 0.003, 0]) {
+        for (const [i, j] of order) {
+          const nx = x0 + ((x1 - x0) * i) / N;
+          const ny = y0 + ((y1 - y0) * j) / N;
+          if (Math.abs(nx) > 0.86 || ny > 0.62 || ny < -0.75) continue; // HUD-Bereiche meiden
+          const hit = (dx, dy) => {
+            const g = scene.pick(nx + dx, ny + dy);
+            return g && g.userData.def.id === id;
+          };
+          const r = canvas.getBoundingClientRect();
+          const free = document.elementFromPoint(r.left + ((nx + 1) / 2) * r.width, r.top + ((1 - ny) / 2) * r.height) === canvas;
+          if (free && hit(0, 0) && (!d || (hit(d, 0) && hit(-d, 0) && hit(0, d) && hit(0, -d)))) return { nx, ny };
+        }
       }
       return null;
     },

@@ -74,7 +74,7 @@ function staticChecks(room) {
   }
   for (const id of Object.keys(room.locks || {})) flagsSet.add('ok:' + id);
   // Bedingungen prüfen
-  const condFlags = (cond) => (cond || '').split('&').map((t) => t.trim().replace(/^!/, '')).filter(Boolean);
+  const condFlags = (cond) => (cond || '').split(/[&|]/).map((t) => t.trim().replace(/^!/, '')).filter(Boolean);
   const checkCond = (cond, where) => {
     for (const f of condFlags(cond)) {
       if (f.startsWith('has:')) {
@@ -86,7 +86,7 @@ function staticChecks(room) {
   };
   for (const o of room.objects) {
     checkCond(o.show, `Objekt ${o.id || o.prop} (show)`);
-    for (const k of ['open', 'running', 'lit', 'on', 'lens', 'frost', 'slide', 'lever', 'keyIn', 'webs', 'full', 'beam', 'scarab', 'frontOpen', 'gift', 'straps', 'lid', 'done', 'fire', 'chain', 'eyesOn', 'awake', 'glowOn']) {
+    for (const k of ['open', 'running', 'lit', 'on', 'lens', 'frost', 'slide', 'lever', 'keyIn', 'webs', 'full', 'beam', 'scarab', 'frontOpen', 'gift', 'straps', 'lid', 'done', 'fire', 'chain', 'eyesOn', 'awake', 'glowOn', 'calm']) {
       const v = o.p && o.p[k];
       if (typeof v === 'string') checkCond(v, `Objekt ${o.id || o.prop} (p.${k})`);
     }

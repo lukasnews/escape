@@ -15,14 +15,16 @@ export function stateKey(st) {
 // Bedingung: "a&!b&has:item&!has:x" (alle müssen zutreffen)
 export function check(cond, st) {
   if (!cond) return true;
-  return cond.split('&').every((raw) => {
+  if (typeof cond === 'boolean') return cond;
+  // '&' bindet stärker als '|': a&b|c = (a&b) oder c
+  return cond.split('|').some((alt) => alt.split('&').every((raw) => {
     let t = raw.trim();
     if (!t) return true;
     const neg = t.startsWith('!');
     if (neg) t = t.slice(1);
     const v = t.startsWith('has:') ? st.inv.includes(t.slice(4)) : t.startsWith('seen:') ? st.seen.has(t) : st.flags.has(t);
     return neg ? !v : v;
-  });
+  }));
 }
 
 export function isVisible(obj, st) {
