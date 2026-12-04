@@ -57,7 +57,7 @@ const fracht = {
   views: { flaggentafel: { title: 'Flaggentafel', svg: flaggentafel }, kiste: { title: 'Kistenaufdruck', svg: kistenaufdruck }, winde: { title: 'Schild', svg: winde } },
   locks: {
     werkzeug: { type: 'dial', title: 'Werkzeugkiste – Buchstabenschloss', wheels: 4, alphabet: Object.keys(FLAGGEN).map(flagSym), code: FLAG_WORT, clues: ['kiste', 'flaggentafel'],
-      solve: [['give', 'brecheisen'], ['sound', 'unlock'], ['say', 'Das Schloss springt auf. In der Kiste: ein schweres Brecheisen.']] },
+      solve: [['give', 'brecheisen'], ['sound', 'unlock'], ['say', 'Das Schloss springt auf. In der Kiste: ein schweres Brecheisen – damit bekommt man so manchen Deckel auf.']] },
   },
   objects: [
     { id: 'luke', name: 'Ladeluke', prop: 'door', at: { wall: 0, x: 0.6 }, p: { style: 'hatch', color: '#5a4a3a', open: 'raus' }, rules: [
@@ -72,7 +72,7 @@ const fracht = {
     locked('werkzeugkiste', 'Werkzeugkiste', 'crate', { wall: 2, x: -0.8, z: 0.4 }, 'werkzeug', 'Leer.', { s: 0.8, art: 'kiste' }),
     looker('aufdruck', 'Kistenaufdruck', 'paper', { wall: 2, x: -0.8, y: 0.85, z: 0.81 }, 'kiste', { w: 0.5, h: 0.25, svg: kistenaufdruck }),
     { id: 'ersatzteile', name: 'Ersatzteilkiste', prop: 'crate', at: { wall: 2, x: 1.2, z: 0.4 }, p: { s: 0.7 }, rules: [
-      { use: 'brecheisen', if: '!has:kurbel&!raus', do: [['give', 'kurbel'], ['sound', 'door'], ['say', 'Krach! Der Deckel splittert. Zwischen Holzwolle liegt eine Handkurbel.']] },
+      { use: 'brecheisen', if: '!has:kurbel&!raus', do: [['give', 'kurbel'], ['sound', 'door'], ['say', 'Krach! Der Deckel splittert. Zwischen Holzwolle liegt eine Handkurbel – genau das, was das Schild an der Luke verlangt.']] },
       { if: '!has:kurbel&!raus', do: [['say', 'Zugenagelt. Mit bloßen Händen keine Chance.']] },
       { do: [['say', 'Nur noch Holzwolle.']] },
     ] },
@@ -116,7 +116,7 @@ const salon = {
   views: { passagierliste: { title: 'Passagierliste', svg: passagierliste }, stewardzettel: { title: 'Zettel', svg: stewardzettel }, fernsicht: { title: 'Blick aus dem Fenster', svg: fernsicht(false), reveal: { item: 'fernglas', mode: 'lens', svg: fernsicht(true), label: 'Durch das Fernglas' } }, fensterzettel: { title: 'Hinweis', svg: fensterzettel } },
   locks: {
     brett: { type: 'connect', title: 'Schlüsselbrett – welcher Schlüssel an welchen Haken?', left: [1, 2, 3].map((n) => ({ id: 'k' + n, label: `Schlüssel Kabine ${n}` })), right: ['Ashford', 'Lind', 'Moreau'].map((n) => ({ id: 'p_' + n.toLowerCase(), label: n })), code: KABINE_CODE, clues: ['stewardzettel', 'passagierliste'],
-      solve: [['give', 'fernglas'], ['sound', 'unlock'], ['say', 'Klick! Der Schrank des Stewards öffnet sich. Darin hängt ein Messingfernglas.']] },
+      solve: [['give', 'fernglas'], ['sound', 'unlock'], ['say', 'Klick! Der Schrank des Stewards öffnet sich. Darin hängt ein Messingfernglas – damit rückt selbst Weitentferntes ganz nah.']] },
     treppe: { type: 'keypad', title: 'Brückentreppe', length: 3, code: TREPPE, clues: ['fensterzettel', 'fernsicht+'],
       solve: [['sound', 'unlock'], ...EXIT_FX('Das Schloss summt, die Gittertür gleitet zur Seite. Die Treppe führt hinab – ins Herz des Schiffs, den Maschinenraum. Von dort geht es weiter zur Brücke.', 'mech')] },
   },
@@ -171,9 +171,9 @@ const maschine = {
   views: { manometer: { title: 'Kesseldruck', svg: manometerTafel }, ventilschild: { title: 'Warnschild', svg: ventilschild }, maschinenlog: { title: 'Maschinenlog', svg: maschinenlog } },
   locks: {
     ventile: { type: 'switches', title: 'Ablassventile der Kessel', rows: 2, cols: 3, look: 'lever', cells: ['K1', 'K2', 'K3', 'K4', 'K5', 'K6'], code: VENTIL_CODE, clues: ['manometer', 'ventilschild'], hint: 'Lege die Hebel der Ventile um, die geöffnet werden sollen.',
-      solve: [['sound', 'hiss'], ['say', 'Fffffsssss! Dampf schießt aus den Ventilen, die Zeiger sinken. Die Kessel beruhigen sich.'], ['if', 'getriebe', EXIT_FX('Der Druck stimmt, das Getriebe greift – der Hauptpropeller dröhnt los! Das Schiff stabilisiert sich. Eine Leiter führt hinauf zum Kartenraum.', 'mech')]] },
+      solve: [['sound', 'hiss'], ['if', 'getriebe', [['say', 'Fffffsssss! Dampf schießt aus den Ventilen, die Zeiger sinken.'], ...EXIT_FX('Der Druck stimmt, das Getriebe greift – der Hauptpropeller dröhnt los! Das Schiff stabilisiert sich. Eine Leiter führt hinauf zum Kartenraum.', 'mech')], [['say', 'Fffffsssss! Dampf schießt aus den Ventilen, die Kessel beruhigen sich. Jetzt fehlt dem Getriebe nur noch sein Zahnrad.']]]] },
     schrank: { type: 'keypad', title: 'Werkzeugschrank', length: 3, code: DREHZAHL, clues: ['maschinenlog'],
-      solve: [['give', 'zahnrad'], ['sound', 'unlock'], ['say', 'Der Schrank springt auf. Zwischen Schraubenschlüsseln liegt ein Messingzahnrad.']] },
+      solve: [['give', 'zahnrad'], ['sound', 'unlock'], ['say', 'Der Schrank springt auf. Zwischen Schraubenschlüsseln liegt ein Messingzahnrad – es sieht aus, als passe es genau in die Lücke im Getriebe.']] },
   },
   objects: [
     { id: 'getriebe', name: 'Propellergetriebe', prop: 'gearwork', at: { wall: 0, x: 0, y: 0.9, z: 0.02 }, p: { running: 'getriebe' }, rules: [
@@ -236,9 +236,9 @@ const karten = {
   views: { seekarte: { title: 'Luftkarte', svg: seekarte }, logbuch: { title: 'Logbuch', svg: logbuch }, borduhr: { title: 'Bordzeit', svg: bordUhr } },
   locks: {
     ziel: { type: 'text', title: 'Kursrechner – Zielhafen', length: ZIEL.length, code: ZIEL, clues: ['logbuch', 'seekarte'],
-      solve: [['sound', 'tick'], ['say', 'Ratter, ratter – der Kursrechner nimmt den Zielhafen an.'], ['if', 'ok:ankunft', EXIT_FX('Der Autopilot klickt ein. Das Schiff dreht bei, weg vom Sturm. Die Tür zur Brücke entriegelt sich.', 'mech')]] },
+      solve: [['sound', 'tick'], ['if', 'ok:ankunft', [['say', 'Ratter, ratter – der Kursrechner nimmt den Zielhafen an.'], ...EXIT_FX('Der Autopilot klickt ein. Das Schiff dreht bei, weg vom Sturm. Die Tür zur Brücke entriegelt sich.', 'mech')], [['say', 'Ratter, ratter – der Kursrechner nimmt den Zielhafen an. Jetzt will er noch die Ankunftszeit wissen.']]]] },
     ankunft: { type: 'clock', title: 'Kursrechner – Ankunftszeit', wheels: 2, alphabets: ABC12, code: ANKUNFT, clues: ['logbuch', 'seekarte', 'borduhr'],
-      solve: [['sound', 'tick'], ['say', 'Die Ankunftszeit rastet ein.'], ['if', 'ok:ziel', EXIT_FX('Der Autopilot klickt ein. Das Schiff dreht bei, weg vom Sturm. Die Tür zur Brücke entriegelt sich.', 'mech')]] },
+      solve: [['sound', 'tick'], ['if', 'ok:ziel', [['say', 'Die Ankunftszeit rastet ein.'], ...EXIT_FX('Der Autopilot klickt ein. Das Schiff dreht bei, weg vom Sturm. Die Tür zur Brücke entriegelt sich.', 'mech')], [['say', 'Die Ankunftszeit rastet ein. Jetzt fehlt nur noch der Zielhafen.']]]] },
   },
   objects: [
     { prop: 'door', at: { wall: 0, x: 1.2 }, p: { style: 'wood', color: '#4a2a14', open: 'raus' } },
@@ -289,9 +289,9 @@ const bruecke = {
   views: { hoehe: { title: 'Höhenmesser', svg: hoehenmesser }, kompass: { title: 'Kompassrose', svg: kompassrose }, funkspruch: { title: 'Funkspruch', svg: funkspruch }, handbuch: { title: 'Handbuch', svg: landeHandbuch } },
   locks: {
     kurs: { type: 'dial', title: 'Steuerrad – Kurs in Grad', wheels: 3, alphabet: '0123456789'.split(''), code: KURS.split(''), clues: ['funkspruch', 'kompass'],
-      solve: [['sound', 'mech'], ['say', 'Das Steuerrad rastet ein. Die Aurora dreht langsam auf den Leuchtturm zu.'], ['if', 'ok:landung', EXIT_FX('Mit einem sanften Ruck setzt die Aurora auf. Die Halteseile spannen sich, der Anker greift. Draußen jubeln Menschen – und der Sturm zieht knapp an Bergen vorbei.', 'success')]] },
+      solve: [['sound', 'mech'], ['if', 'ok:landung', [['say', 'Das Steuerrad rastet ein. Die Aurora dreht langsam auf den Leuchtturm zu.'], ...EXIT_FX('Mit einem sanften Ruck setzt die Aurora auf. Die Halteseile spannen sich, der Anker greift. Draußen jubeln Menschen – und der Sturm zieht knapp an Bergen vorbei.', 'success')], [['say', 'Das Steuerrad rastet ein. Die Aurora dreht langsam auf den Leuchtturm zu – jetzt muss sie nur noch heil hinunter.']]]] },
     landung: { type: 'sequence', mode: 'buttons', title: 'Landehebel – in welcher Reihenfolge?', length: 5, buttons: ['gas', 'anker', 'motor', 'seile', 'licht'].map(hebelSym), code: LANDUNG, clues: ['handbuch'],
-      solve: [['sound', 'mech'], ['say', 'Hebel für Hebel – die Aurora sinkt kontrolliert.'], ['if', 'ok:kurs', EXIT_FX('Mit einem sanften Ruck setzt die Aurora auf. Die Halteseile spannen sich, der Anker greift. Draußen jubeln Menschen – und der Sturm zieht knapp an Bergen vorbei.', 'success')]] },
+      solve: [['sound', 'mech'], ['if', 'ok:kurs', [['say', 'Hebel für Hebel – die Aurora sinkt kontrolliert.'], ...EXIT_FX('Mit einem sanften Ruck setzt die Aurora auf. Die Halteseile spannen sich, der Anker greift. Draußen jubeln Menschen – und der Sturm zieht knapp an Bergen vorbei.', 'success')], [['say', 'Hebel für Hebel – die Aurora sinkt kontrolliert. Doch ohne richtigen Kurs verfehlt sie den Landeplatz.']]]] },
   },
   objects: [
     { prop: 'skywindow', at: { wall: 0, x: 0, y: 0.8 }, p: { w: 4.4, h: 1.6, birds: true } },
@@ -329,7 +329,7 @@ export default {
   prolog: [
     'Die Zeitungen nennen sie „die schönste Dame der Lüfte“: die Aurora, ein Luftschiff mit Salon, Kabinen und Panoramafenstern. Ein Ticket kannst du dir nicht leisten – also schleichst du dich in den Frachtraum.',
     'Mitten in der Nacht weckt dich ein Ruck. Die Motoren stottern. Durch ein Bullauge siehst du die Rettungsgondel davonschweben – mit der gesamten Mannschaft.',
-    'Du bist allein an Bord. Und vor dir braut sich ein Sturm zusammen.',
+    'Du bist allein an Bord. Und vor dir braut sich ein Sturm zusammen. Zuerst musst du raus aus dem dunklen Frachtraum.',
   ],
   epilog: 'Am nächsten Morgen steht es in allen Zeitungen: „Blinder Passagier landet die Aurora!“ Die Reederei schenkt dir ein Ticket auf Lebenszeit. Kapitän Vance, dessen Gondel sicher an der Küste landete, schüttelt dir die Hand: „Wenn du je einen Job suchst …“',
   rooms: [fracht, salon, maschine, karten, bruecke],
