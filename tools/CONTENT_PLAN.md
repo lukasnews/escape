@@ -21,7 +21,7 @@ Nach jedem Kapitel: `npm run verify`, `node tools/e2e.mjs <ids>`, Commit.
 | 13 | Das Kloster im Nebel | temple | 5 | fertig |
 | 14 | Die Runenhalle | norse | 5 | fertig |
 | 15 | Museum bei Nacht | museum | 8 | fertig |
-| 16 | Die Goldgräberstadt | west | 6 | |
+| 16 | Die Goldgräberstadt | west | 6 | fertig |
 | 17 | Die Kristallhöhle | cave | 4 | |
 | 18 | Das Luftschiff | airship | 5 | |
 

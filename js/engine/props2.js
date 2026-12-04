@@ -1423,6 +1423,55 @@ const P2 = {
     return g;
   },
 
+  // ------------------------------------------------------------------ Wilder Westen
+  jailbars(p, c) {
+    const g = new THREE.Group();
+    const w = p.w || 2.4;
+    const h = p.h || 2.6;
+    const iron = MAT.iron();
+    for (const y of [0.05, h * 0.5, h - 0.05]) box(g, w, 0.06, 0.06, iron, 0, y - 0.03, 0);
+    const n = Math.round(w / 0.16);
+    for (let i = 0; i <= n; i++) {
+      const x = -w / 2 + (i / n) * w;
+      cyl(g, 0.018, 0.018, h, iron, x, 0, 0, 8);
+    }
+    if (p.door !== undefined) {
+      const lock = box(g, 0.12, 0.16, 0.08, std('#3a3a40', 0.4, 0.8), p.door + 0.38, h * 0.45, 0.02);
+      void lock;
+    }
+    return g;
+  },
+
+  counter(p) {
+    const g = new THREE.Group();
+    const w = p.w || 2.4;
+    const wood = MAT.wood(p.color || '#5a3418', 0.45);
+    box(g, w, 1.0, 0.55, wood, 0, 0, 0);
+    box(g, w + 0.1, 0.06, 0.7, MAT.wood('#3a2010', 0.3), 0, 1.0, -0.05);
+    for (let i = 0; i < Math.floor(w / 0.6); i++) box(g, 0.5, 0.75, 0.02, MAT.wood('#4a2a14', 0.5), -w / 2 + 0.33 + i * 0.6, 0.12, 0.28);
+    const rail = cyl(g, 0.025, 0.025, w, MAT.brass(), 0, 0.15, 0.36, 10);
+    rail.rotation.z = Math.PI / 2;
+    rail.position.set(0, 0.15, 0.36);
+    return g;
+  },
+
+  rails(p) {
+    const g = new THREE.Group();
+    const L = p.len || 4;
+    const steel = MAT.steel('#6a6a70');
+    for (const z of [-0.3, 0.3]) box(g, L, 0.05, 0.05, steel, 0, 0.06, z);
+    for (let i = 0; i < Math.floor(L / 0.45); i++) box(g, 0.14, 0.05, 0.9, MAT.wood('#4a3420', 0.8), -L / 2 + 0.2 + i * 0.45, 0, 0);
+    return g;
+  },
+
+  cowboyhat(p) {
+    const g = new THREE.Group();
+    const m = std(p.color || '#6a4a2a', 0.8);
+    lathe(g, [[0, 0], [0.22, 0], [0.26, 0.03], [0.24, 0.04], [0.13, 0.03], [0.12, 0.13], [0.06, 0.15], [0, 0.12]], m, 0, 0, 0, 28);
+    torus(g, 0.125, 0.012, std('#2a1a10', 0.6), 0, 0.045, 0, 24).rotation.x = Math.PI / 2;
+    return g;
+  },
+
   morsekey(p, c) {
     const g = new THREE.Group();
     const wood = MAT.wood('#5a3418', 0.5);
