@@ -108,6 +108,9 @@ function staticChecks(room) {
     // grobe XML-Prüfung: unmaskierte & in Texten
     if (/&(?![a-zA-Z#][a-zA-Z0-9]*;)/.test(v.svg)) err(room, `Ansicht ${id}: unmaskiertes & im SVG`);
   }
+  // Geschichte: jeder Raum braucht Auftrag (Start) und Übergang (Ende)
+  if (!room.auftrag || !room.auftrag.trim()) err(room, 'Raum hat keinen Auftrag (auftrag)');
+  if (!room.outro || !room.outro.trim()) err(room, 'Raum hat keinen Übergangstext (outro)');
   // Tipps: jedes Rätsel mindestens zwei Tipps plus Lösung
   (room.hints || []).forEach((h, i) => {
     if (!Array.isArray(h.text) || h.text.length < 3 || h.text.some((t) => typeof t !== 'string' || !t.trim())) err(room, `Tipp ${i + 1}: braucht mindestens 2 Tipps und eine Lösung`);
