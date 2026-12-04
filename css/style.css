@@ -217,6 +217,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .sw-grid { display: grid; gap: 10px; padding: 18px; border-radius: 16px; background: linear-gradient(180deg, #3a3228, #1e1a14); box-shadow: 0 14px 40px rgba(0,0,0,.6); }
 .sw-cell { width: 78px; height: 78px; border-radius: 12px; border: 2px solid rgba(255,255,255,.15); background: radial-gradient(circle at 40% 30%, #6a5a44, #2a2218); display: grid; place-items: center; font-family: var(--title); font-size: 28px; color: #e8d8b0; transition: transform .12s, box-shadow .2s, background .2s; }
 .sw-cell .sym-svg svg { width: 56px; height: 56px; display: block; }
+.sw-cell { overflow: hidden; padding: 2px; }
+.sw-cell .sym-text { display: block; max-width: 100%; pointer-events: none; font-size: clamp(11px, calc(260px / var(--len, 4)), 28px); line-height: 1.05; overflow-wrap: anywhere; text-align: center; }
 .sw-cell.on { background: radial-gradient(circle at 40% 30%, #ffe8a0, #c9a23a); color: #2a1a08; box-shadow: 0 0 18px var(--accent); transform: translateY(2px); }
 .sw-lever .sw-cell { border-radius: 40px 40px 12px 12px; background: linear-gradient(180deg, #555, #222); }
 .sw-lever .sw-cell.on { background: linear-gradient(0deg, #6a6, #2a4a2a); box-shadow: 0 0 14px #7f7; }

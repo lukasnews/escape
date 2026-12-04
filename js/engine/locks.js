@@ -10,7 +10,7 @@ const el = (tag, cls, html) => {
   return e;
 };
 const symId = (s) => (typeof s === 'string' ? s : s.id);
-const symView = (s) => (typeof s === 'string' ? `<span class="sym-text">${s}</span>` : `<span class="sym-svg" title="${s.label || s.id}">${s.svg}</span>`);
+const symView = (s) => (typeof s === 'string' ? `<span class="sym-text" style="--len:${Math.max(4, s.length * 3)}">${s}</span>` : `<span class="sym-svg" title="${s.label || s.id}">${s.svg}</span>`);
 
 export function buildLock(L, ctx) {
   const wrap = el('div', `lock lock-${L.type} style-${L.style || 'brass'}`);

@@ -1098,6 +1098,182 @@ const P2 = {
     return g;
   },
 
+  // ------------------------------------------------------------------ Nordisch
+  anvil(p) {
+    const g = new THREE.Group();
+    const iron = std('#3a3a40', 0.45, 0.8);
+    cyl(g, 0.22, 0.26, 0.45, MAT.wood('#5a3a20'), 0, 0, 0, 14);
+    box(g, 0.22, 0.1, 0.18, iron, 0, 0.45, 0);
+    box(g, 0.16, 0.12, 0.14, iron, 0, 0.55, 0);
+    box(g, 0.42, 0.1, 0.16, iron, 0, 0.67, 0);
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.26, 14), iron);
+    horn.rotation.z = Math.PI / 2;
+    horn.position.set(0.33, 0.73, 0);
+    g.add(horn);
+    return g;
+  },
+
+  bellows(p, c) {
+    const g = new THREE.Group();
+    const wood = MAT.wood('#6a4424', 0.6);
+    const pump = group(g, 0, 0.5, 0);
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.3, -0.25);
+    shape.quadraticCurveTo(0.05, -0.32, 0.3, -0.06);
+    shape.lineTo(0.3, 0.06);
+    shape.quadraticCurveTo(0.05, 0.32, -0.3, 0.25);
+    shape.closePath();
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.03, bevelEnabled: false });
+    const top = new THREE.Mesh(geo, wood);
+    top.rotation.x = -Math.PI / 2;
+    top.position.y = 0.1;
+    const bot = new THREE.Mesh(geo, wood);
+    bot.rotation.x = -Math.PI / 2;
+    bot.position.y = -0.1;
+    pump.add(top, bot);
+    const leather = new THREE.Mesh(blobGeo(0.28, 0.12, 3, nextSeed(), 20, 12), std('#7a4a2a', 0.85));
+    leather.scale.set(1.1, 0.35, 0.9);
+    pump.add(leather);
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.06, 12), std('#1a0a04', 1));
+    hole.position.set(-0.05, 0, 0.255);
+    pump.add(hole);
+    showIf(c, hole, p.torn);
+    taperTube(pump, [V(0.3, 0, 0), V(0.6, -0.05, 0)], 0.03, 0.015, std('#8a6a3a', 0.4, 0.8), 6, 8);
+    box(pump, 0.08, 0.03, 0.06, wood, -0.38, 0.16, 0);
+    for (const y of [-0.5, -0.1]) box(g, 0.5, 0.05, 0.05, wood, 0, 0.5 + y * 0.6, 0.25);
+    cyl(g, 0.03, 0.03, 0.4, wood, -0.2, 0, 0.2, 6);
+    cyl(g, 0.03, 0.03, 0.4, wood, 0.2, 0, 0.2, 6);
+    c.tick((t) => {
+      const on = p.on ? c.cond(p.on) : false;
+      const k = on ? (Math.sin(t * 3) + 1) / 2 : 0.6;
+      top.position.y = 0.04 + k * 0.08;
+      leather.scale.y = 0.18 + k * 0.2;
+    });
+    return g;
+  },
+
+  longship(p, c) {
+    const g = new THREE.Group();
+    const L = p.len || 4.4;
+    const wood = MAT.wood(p.color || '#6a4424', 0.65);
+    const curve = (side, k) => {
+      const pts = [];
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16;
+        const x = (t - 0.5) * L;
+        const end = Math.pow(Math.abs(t - 0.5) * 2, 3);
+        const y = 0.12 + k * 0.14 + end * (0.7 + k * 0.25);
+        const z = side * (0.08 + (1 - end) * (0.18 + k * 0.17));
+        pts.push(V(x, y, z));
+      }
+      return new THREE.CatmullRomCurve3(pts);
+    };
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 5; k++) {
+        const geo = new THREE.TubeGeometry(curve(side, k), 48, 0.075, 4, false);
+        const m = new THREE.Mesh(geo, wood);
+        m.scale.y = 0.95;
+        g.add(m);
+      }
+    }
+    // Kiel und Steven
+    tube(g, [V(-L / 2, 0.82, 0), V(-L * 0.45, 0.3, 0), V(0, 0.05, 0), V(L * 0.45, 0.3, 0), V(L / 2, 0.82, 0)], 0.05, wood, 40, 6);
+    // Drachenkopf
+    const neck = [V(L / 2, 0.8, 0), V(L / 2 + 0.12, 1.15, 0), V(L / 2 + 0.06, 1.45, 0), V(L / 2 + 0.22, 1.58, 0)];
+    taperTube(g, neck, 0.08, 0.05, wood, 20, 8);
+    const head = new THREE.Mesh(blobGeo(0.1, 0.2, 3, nextSeed(), 14, 10), wood);
+    head.scale.set(1.8, 0.8, 0.8);
+    head.position.set(L / 2 + 0.3, 1.6, 0);
+    g.add(head);
+    eye(head, 0.04, 0.04, 0.06, 0.018, '#e8c040');
+    eye(head, 0.04, 0.04, -0.06, 0.018, '#e8c040');
+    // Heck-Spirale
+    taperTube(g, [V(-L / 2, 0.8, 0), V(-L / 2 - 0.15, 1.2, 0), V(-L / 2 + 0.05, 1.45, 0), V(-L / 2 + 0.15, 1.3, 0)], 0.07, 0.03, wood, 20, 8);
+    // Schilde an der Reling (Betrachterseite)
+    const cols = p.shields || ['#c82a1a', '#e8d8a0', '#2a5ab0', '#e8c030'];
+    const nS = Math.round(L * 2);
+    for (let i = 0; i < nS; i++) {
+      const x = (i / (nS - 1) - 0.5) * L * 0.7;
+      const sh = new THREE.Mesh(new THREE.CircleGeometry(0.17, 20), std(cols[i % cols.length], 0.6, 0, { side: THREE.DoubleSide }));
+      sh.position.set(x, 0.72, 0.44);
+      g.add(sh);
+      sph(g, 0.035, std('#a08040', 0.3, 0.9), x, 0.72, 0.45, 8);
+    }
+    // Mast und Segel
+    if (p.mast !== false) {
+      cyl(g, 0.05, 0.06, 3.0, wood, 0, 0.1, 0, 8);
+      cyl(g, 0.035, 0.035, 2.2, wood, 0, 2.6, 0, 6).rotation.x = Math.PI / 2;
+      const sc = document.createElement('canvas');
+      sc.width = 128;
+      sc.height = 128;
+      const x = sc.getContext('2d');
+      for (let i = 0; i < 8; i++) {
+        x.fillStyle = i % 2 ? '#e8dcc0' : '#b02a1a';
+        x.fillRect(i * 16, 0, 16, 128);
+      }
+      const tex = new THREE.CanvasTexture(sc);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const sail = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.5, 12, 8), std('#ffffff', 0.9, 0, { map: tex, side: THREE.DoubleSide }));
+      const sp = sail.geometry.attributes.position;
+      for (let i = 0; i < sp.count; i++) sp.setZ(i, Math.cos((sp.getX(i) / 2.1) * Math.PI) * 0.18);
+      sail.geometry.computeVertexNormals();
+      sail.rotation.y = Math.PI / 2;
+      sail.position.set(0.02, 1.85, 0);
+      g.add(sail);
+      const ph = nextSeed() * 5;
+      c.tick((t) => (sail.rotation.y = Math.PI / 2 + Math.sin(t * 0.5 + ph) * 0.05));
+    }
+    return g;
+  },
+
+  oar(p) {
+    const g = new THREE.Group();
+    const L = p.len || 2.2;
+    const wood = MAT.wood(p.color || '#8a6440', 0.6);
+    cyl(g, 0.025, 0.03, L, wood, 0, 0, 0, 8);
+    const blade = box(g, 0.16, 0.6, 0.025, wood, 0, L - 0.05, 0);
+    void blade;
+    if (p.svg) plane(g, 0.14, 0.14, svgMat(svgTexture(p.svg, 200)), 0, L + 0.25, 0.014);
+    return g;
+  },
+
+  rainbow(p, c) {
+    const g = new THREE.Group();
+    const r = p.r || 1.8;
+    const cols = p.colors || ['#e02020', '#f08020', '#f0d020', '#30b040', '#2a70e0', '#8a3ad0'];
+    const mats = [];
+    cols.forEach((col, i) => {
+      const m = std(col, 0.4, 0, { emissive: new THREE.Color(col), emissiveIntensity: 0.3, transparent: true, opacity: 0.8 });
+      mats.push(m);
+      const tor = new THREE.Mesh(new THREE.TorusGeometry(r - i * 0.09, 0.045, 8, 64, Math.PI), m);
+      g.add(tor);
+    });
+    c.update(() => {
+      const on = p.on ? c.cond(p.on) : true;
+      mats.forEach((m) => (m.emissiveIntensity = on ? 1.1 : 0.25));
+    });
+    return g;
+  },
+
+  mjolnir(p, c) {
+    const g = new THREE.Group();
+    const iron = std('#6a6a74', 0.35, 0.9);
+    const head = group(g, 0, 0.32, 0);
+    box(head, 0.3, 0.16, 0.16, iron, 0, 0, 0);
+    for (const d of [-1, 1]) box(head, 0.04, 0.18, 0.18, iron, d * 0.15, -0.01, 0);
+    const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.035, 0.008, 40, 6), std('#d0a040', 0.3, 0.9));
+    knot.position.set(0, 0.08, 0.085);
+    head.add(knot);
+    cyl(g, 0.025, 0.025, 0.24, MAT.wood('#4a2a14'), 0, 0.0, 0, 8);
+    torus(g, 0.03, 0.008, std('#7a4a2a', 0.8), 0, 0.02, 0, 10).rotation.x = Math.PI / 2;
+    head.rotation.z = 0;
+    const glow = glowSprite(g, '#80c0ff', 0.7, 0, 0.32, 0, 0.35);
+    c.tick((t) => {
+      if (glow) glow.material.opacity = 0.2 + Math.sin(t * 2) * 0.12;
+    });
+    return g;
+  },
+
   paperlantern(p, c) {
     const g = new THREE.Group();
     const col = p.color || '#e84a2a';
