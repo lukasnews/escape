@@ -364,6 +364,81 @@ export function wallTexture(spec, wM, hM) {
       }
       break;
     }
+    case 'forest':
+    case 'desert': {
+      // Außenkulisse: Himmel mit Sternen, gestaffelte Silhouetten, Bodennebel
+      const desert = spec.type === 'desert';
+      const sky = spec.sky || (desert ? '#2a3a6a' : '#0c1628');
+      const hor = spec.horizon || (desert ? '#e09060' : '#2a3a40');
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, shade(sky, -0.2));
+      g.addColorStop(0.55, sky);
+      g.addColorStop(0.85, hor);
+      g.addColorStop(1, base);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      if (spec.stars !== false) {
+        for (let i = 0; i < W * 0.12; i++) {
+          ctx.fillStyle = `rgba(255,250,230,${0.3 + rand() * 0.7})`;
+          const r = rand() < 0.08 ? 1.8 : 0.9;
+          ctx.beginPath();
+          ctx.arc(rand() * W, rand() * H * 0.55, r, 0, 7);
+          ctx.fill();
+        }
+      }
+      const layers = desert ? [[0.62, 0.35], [0.74, 0.6], [0.86, 0.85]] : [[0.38, 0.45], [0.5, 0.7], [0.62, 0.92]];
+      layers.forEach(([top, dark], li) => {
+        const col = shade(base, -dark * 0.6);
+        ctx.fillStyle = col;
+        const yb = H;
+        const yt = top * H;
+        if (desert) {
+          ctx.beginPath();
+          ctx.moveTo(0, yb);
+          for (let x = 0; x <= W; x += 12) ctx.lineTo(x, yt + Math.sin(x / (120 + li * 60) + li * 2) * 18 * (li + 1) + Math.sin(x / 37) * 4);
+          ctx.lineTo(W, yb);
+          ctx.fill();
+          return;
+        }
+        const n = Math.round(W / (70 - li * 15));
+        for (let i = 0; i < n; i++) {
+          const x = rand() * W;
+          const h = (H - yt) * (0.75 + rand() * 0.5);
+          const top0 = H - h;
+          const tw = 10 + li * 5;
+          ctx.fillRect(x - tw / 2, top0 + h * 0.3, tw, h);
+          if (rand() < 0.6) {
+            // Nadelbaum
+            const wB = h * (0.32 + rand() * 0.1);
+            for (let k = 0; k < 5; k++) {
+              const ky = top0 + (k / 5) * h * 0.85;
+              const kw = wB * (0.25 + k * 0.17);
+              ctx.beginPath();
+              ctx.moveTo(x, ky);
+              ctx.lineTo(x - kw, ky + h * 0.24);
+              ctx.lineTo(x + kw, ky + h * 0.24);
+              ctx.fill();
+            }
+          } else {
+            // Laubbaum: Kronenklumpen
+            for (let k = 0; k < 9; k++) {
+              ctx.beginPath();
+              ctx.arc(x + (rand() - 0.5) * h * 0.45, top0 + h * 0.08 + rand() * h * 0.32, h * (0.09 + rand() * 0.08), 0, 7);
+              ctx.fill();
+            }
+          }
+        }
+        // Nebel zwischen den Ebenen
+        const mg = ctx.createLinearGradient(0, H * (top + 0.1), 0, H);
+        mg.addColorStop(0, 'rgba(160,190,200,0)');
+        mg.addColorStop(1, `rgba(160,190,200,${spec.mist ?? 0.12})`);
+        ctx.fillStyle = mg;
+        ctx.fillRect(0, H * (top + 0.1), W, H);
+      });
+      bctx.fillStyle = '#808080';
+      bctx.fillRect(0, 0, W, H);
+      break;
+    }
     default: {
       ctx.fillStyle = base;
       ctx.fillRect(0, 0, W, H);

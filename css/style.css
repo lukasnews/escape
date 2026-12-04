@@ -191,6 +191,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .seq-pad { display: grid; grid-template-columns: repeat(3, 110px); gap: 14px; padding: 20px; border-radius: 16px; background: #1e2226; }
 .seq-btn { height: 80px; border-radius: 16px; border: none; background: radial-gradient(circle at 40% 30%, color-mix(in srgb, var(--c) 70%, white), var(--c)); box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 60%, black); color: #fff; text-shadow: 0 1px 3px #000; font-size: 17px; font-family: sans-serif; text-transform: capitalize; }
 .seq-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 60%, black); }
+.seq-btn.seq-svg { padding: 4px; height: 92px; }
+.seq-btn.seq-svg span, .seq-btn.seq-svg svg { display: block; width: 100%; height: 100%; }
+.seq-btn.seq-svg svg { max-width: 84px; margin: 0 auto; }
+.seq-slot svg { width: 100%; height: 100%; border-radius: 50%; }
 
 .lock-text { background: #020a06; border-radius: 12px; padding: 20px; font-family: var(--mono); color: #36f0a0; }
 .term-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }

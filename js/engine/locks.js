@@ -232,14 +232,15 @@ function sequence(L, ctx, wrap) {
     for (let i = 0; i < L.length; i++) {
       const b = L.buttons.find((x) => x.id === seq[i]);
       const s = el('div', 'seq-slot');
-      if (b) s.style.background = b.color;
+      if (b && b.svg) s.innerHTML = b.label;
+      else if (b) s.style.background = b.color;
       slots.appendChild(s);
     }
   };
   const pad = el('div', 'seq-pad');
   L.buttons.forEach((b) => {
-    const k = el('button', 'seq-btn', `<span>${b.label}</span>`);
-    k.style.setProperty('--c', b.color);
+    const k = el('button', 'seq-btn' + (b.svg ? ' seq-svg' : ''), `<span>${b.label}</span>`);
+    k.style.setProperty('--c', b.color || '#3a3a3a');
     k.dataset.key = b.id;
     k.onclick = () => {
       if (wrap.dataset.done || slots.classList.contains('err')) return;

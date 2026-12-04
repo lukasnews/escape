@@ -2138,5 +2138,90 @@ P2.sundial = (p, c) => {
   return g;
 };
 
+// Frosch (p.color, p.s Größe) – atmet mit der Kehle
+P2.frog = (p, c) => {
+  const g = new THREE.Group();
+  const m = std(p.color || '#4a8a3a', 0.5, 0.05);
+  const body = new THREE.Mesh(blobGeo(0.08, 0.06, 3, nextSeed(), 16, 10), m);
+  body.scale.set(1.2, 0.75, 1.0);
+  body.position.y = 0.06;
+  g.add(body);
+  const throat = sph(g, 0.035, std('#e8e0a0', 0.5), 0.07, 0.04, 0, 10);
+  for (const sz of [-1, 1]) {
+    const eye = sph(g, 0.024, m, 0.05, 0.11, sz * 0.04, 10);
+    void eye;
+    sph(g, 0.014, std('#111', 0.2), 0.065, 0.118, sz * 0.045, 8);
+    const leg = new THREE.Mesh(blobGeo(0.04, 0.05, 3, nextSeed(), 10, 8), m);
+    leg.scale.set(1.6, 0.6, 0.8);
+    leg.position.set(-0.05, 0.03, sz * 0.07);
+    g.add(leg);
+  }
+  if (p.pad !== false) {
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20, 0.3, Math.PI * 1.85), std('#2a6a2a', 0.6, 0, { side: THREE.DoubleSide }));
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.y = 0.005;
+    g.add(pad);
+  }
+  g.scale.setScalar(p.s || 1);
+  const ph = nextSeed() * 6;
+  c.tick((t) => throat.scale.setScalar(1 + Math.max(0, Math.sin(t * 3 + ph)) * 0.6));
+  return g;
+};
+
+// Ziehbrunnen aus Feldsteinen mit Dach und Seilwinde
+P2.well = (p, c) => {
+  const g = new THREE.Group();
+  const st = MAT.stone(p.color || '#7a7468');
+  const r = p.r || 0.5;
+  const ring = lathe(g, [[r - 0.12, 0], [r, 0], [r + 0.03, 0.5], [r - 0.02, 0.75], [r - 0.12, 0.75], [r - 0.12, 0]], st, 0, 0, 0, 28);
+  void ring;
+  const water = new THREE.Mesh(new THREE.CircleGeometry(r - 0.12, 28), std('#0a1a1a', 0.1, 0.2));
+  water.rotation.x = -Math.PI / 2;
+  water.position.y = 0.3;
+  g.add(water);
+  const wood = MAT.wood('#4a3018', 0.8);
+  for (const sx of [-1, 1]) box(g, 0.08, 1.5, 0.08, wood, sx * (r + 0.02), 0.5, 0);
+  const axle = cyl(g, 0.04, 0.04, r * 2 + 0.1, wood, 0, 1.55, 0, 10);
+  axle.rotation.z = Math.PI / 2;
+  axle.position.set(0, 1.55, 0);
+  cyl(g, 0.005, 0.005, 1.2, std('#a08060', 0.9), 0, 0.35, 0, 4);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(r + 0.35, 0.5, 4), MAT.wood('#5a3a1a', 0.85));
+  roof.rotation.y = Math.PI / 4;
+  roof.position.y = 2.2;
+  roof.scale.z = 0.6;
+  g.add(roof);
+  return g;
+};
+
+// Vogelscheuche aus Stroh und Stoff
+P2.scarecrow = (p, c) => {
+  const g = new THREE.Group();
+  const wood = MAT.wood('#5a3a1a', 0.85);
+  box(g, 0.06, 1.8, 0.06, wood, 0, 0, 0);
+  box(g, 1.0, 0.05, 0.05, wood, 0, 1.3, 0);
+  const coat = std('#ffffff', 0.95, 0, { map: fabricTex(p.color || '#6a4a7a', 'plain') });
+  const body = lathe(g, [[0.01, 0], [0.24, 0], [0.2, 0.45], [0.16, 0.6], [0.05, 0.62]], coat, 0, 0.75, 0, 16);
+  body.scale.z = 0.6;
+  for (const sx of [-1, 1]) {
+    const arm = cyl(g, 0.06, 0.05, 0.42, coat, sx * 0.3, 1.3, 0, 10);
+    arm.rotation.z = Math.PI / 2;
+    arm.position.set(sx * 0.3, 1.3, 0);
+  }
+  const straw = std('#d8b860', 0.95);
+  const head = new THREE.Mesh(blobGeo(0.14, 0.12, 3, nextSeed(), 14, 10), std('#e8d8a8', 0.9));
+  head.position.y = 1.55;
+  g.add(head);
+  for (let i = 0; i < 10; i++) box(g, 0.01, 0.12, 0.01, straw, Math.sin(i) * 0.18 * (i % 2 ? 1 : -1), 1.2, Math.cos(i) * 0.05);
+  const hat = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.3, 14), std('#3a2a1a', 0.9));
+  hat.position.y = 1.78;
+  hat.rotation.z = 0.15;
+  g.add(hat);
+  cyl(g, 0.24, 0.24, 0.01, std('#3a2a1a', 0.9), 0, 1.64, 0, 18);
+  for (const sx of [-1, 1]) sph(g, 0.018, std('#111', 0.3), sx * 0.05, 1.57, 0.12, 8);
+  const ph = nextSeed() * 6;
+  c.tick((t) => (g.rotation.z = Math.sin(t * 0.7 + ph) * 0.015));
+  return g;
+};
+
 Object.assign(PROPS, P2);
 export default P2;

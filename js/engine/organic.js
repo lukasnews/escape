@@ -879,12 +879,16 @@ export const ORGANIC = {
   parrot(p, c) {
     const g = new THREE.Group();
     // Ständer
-    cyl(g, 0.12, 0.15, 0.04, MAT.wood('#3a2414'));
-    cyl(g, 0.015, 0.015, 1.25, MAT.wood('#5a3a20'));
-    const bar = cyl(g, 0.012, 0.012, 0.4, MAT.wood('#5a3a20'), 0, 1.25, 0);
-    bar.rotation.z = Math.PI / 2;
-    bar.position.set(0, 1.27, 0);
-    const bird = group(g, 0, 1.29, 0);
+    const by = p.stand === false ? 0 : 1.29;
+    if (p.stand !== false) {
+      cyl(g, 0.12, 0.15, 0.04, MAT.wood('#3a2414'));
+      cyl(g, 0.015, 0.015, 1.25, MAT.wood('#5a3a20'));
+      const bar = cyl(g, 0.012, 0.012, 0.4, MAT.wood('#5a3a20'), 0, 1.25, 0);
+      bar.rotation.z = Math.PI / 2;
+      bar.position.set(0, 1.27, 0);
+    }
+    const bird = group(g, 0, by, 0);
+    if (p.s) bird.scale.setScalar(p.s);
     const col = p.color || '#d0282a';
     const bm = std(col, 0.6);
     const body = new THREE.Mesh(blobGeo(0.07, 0.1, 6, nextSeed(), 18, 12), bm);
@@ -915,7 +919,7 @@ export const ORGANIC = {
       const k = Math.sin(t * 0.9 + ph);
       head.rotation.y = Math.round(k * 2) * 0.35;
       head.rotation.z = Math.max(0, Math.sin(t * 2.7 + ph)) * 0.2;
-      bird.position.y = 1.29 + Math.abs(Math.sin(t * 0.6)) * 0.008;
+      bird.position.y = by + Math.abs(Math.sin(t * 0.6)) * 0.008;
     });
     return g;
   },
