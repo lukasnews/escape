@@ -1,5 +1,6 @@
 // Kapitel XI – Raumfrachter Kassiopeia
 import { F, svg, text, esc, I } from './art.js';
+import { beamWeg } from './beam.js';
 import { note, typed, addIcons, ico, pickup, search, looker, locked, useOn, gate, gateSolve, EXIT_FX, hint } from './kit.js';
 
 const SPACE_ENV = (extra = {}) => ({
@@ -178,7 +179,7 @@ const maschinenraum = {
   hints: [
     hint('seen:checkliste', 'Was braucht der Reaktor?', 'Am Reaktorkern klebt eine Checkliste.', 'Klicke auf den Reaktorkern.'),
     hint('ok:kuehlung', 'Lies die drei Anzeigen an der Wand.', 'Regler + Anzeige = 10.', 'A zeigt 3, B zeigt 7, C zeigt 4 → 7, 3, 6.'),
-    hint('ok:laser', 'Der Laser muss über die Spiegel den Kristall treffen.', 'Folge dem Strahl Spiegel für Spiegel und dreh, wo er falsch abbiegt.', 'Fast alle Spiegel werden gebraucht. Arbeite dich vom Laser aus vorwärts.'),
+    hint('ok:laser', 'Der Laser muss über die Spiegel den Kristall treffen.', 'Folge dem Strahl Spiegel für Spiegel und dreh, wo er falsch abbiegt.', beamWeg(LASER_LEVEL)),
     hint('raus', 'Kühlung und Laser laufen.', 'Die Tür zum Hydrodeck ist offen.', 'Klicke auf die Tür.'),
   ],
   solution: [['click', 'reaktor'], ['click', 'anzeigeA'], ['click', 'anzeigeB'], ['click', 'anzeigeC'], ['click', 'regler'], ['code', 'kuehlung', KUEHL_CODE], ['click', 'spiegelbank'], ['code', 'laser', 'BEAM']],

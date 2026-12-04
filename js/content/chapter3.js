@@ -1,5 +1,5 @@
 import { F, svg, text, paper, stone, glyph, symSvg } from './art.js';
-import { BEAM_LEVEL } from './beam.js';
+import { BEAM_LEVEL, beamWeg } from './beam.js';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
@@ -501,7 +501,7 @@ const sargkammer = {
   hints: [
     { until: 'ok:kanopen', text: ['In der Nische stehen vier Krüge mit Köpfen. Die Notizen der Professorin helfen.', 'Jeder Horussohn bewacht eine Himmelsrichtung. Die Nische ist mit N, O, S, W beschriftet.', 'Norden: Pavian, Osten: Schakal, Süden: Mensch, Westen: Falke.'] },
     { until: 'spiegel_drin', text: ['Wo fehlt ein Spiegel?', 'Am Spiegelgestell unter dem Lichtschacht ist eine Halterung leer.', 'Wähle den Bronzespiegel aus und klicke auf das Spiegelgestell.'] },
-    { until: 'licht', text: ['Lenke den Sonnenstrahl auf die goldene Scheibe.', 'Klicke auf die Spiegel, um sie zu drehen. Der Strahl wird an jedem Spiegel um 90° abgelenkt.', 'Probiere systematisch: Verfolge den Strahl vom Schacht aus und drehe jeden Spiegel, an dem er falsch abbiegt.'] },
+    { until: 'licht', text: ['Lenke den Sonnenstrahl auf die goldene Scheibe.', 'Klicke auf die Spiegel, um sie zu drehen. Der Strahl wird an jedem Spiegel um 90° abgelenkt.', beamWeg(BEAM_LEVEL)] },
     { until: 'ok:sarg', text: ['Die Kartusche im Licht enthält einen Namen. Die Zeichentafel übersetzt.', 'Von oben nach unten: Wasserlinie, Hornviper, Mund, Brot.', 'N – F – R – T.'] },
     { until: 'altar_an', text: ['Das Sonnenherz gehört an einen besonderen Ort.', 'Der Altar hat eine herzförmige Vertiefung.', 'Wähle das Sonnenherz aus und klicke auf den Altar.'] },
   ],

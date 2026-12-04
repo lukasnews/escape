@@ -1,5 +1,6 @@
 // Kapitel XIII – Das Kloster im Nebel
 import { F, svg, text, esc, I } from './art.js';
+import { beamWeg } from './beam.js';
 import { note, addIcons, ico, pickup, search, looker, locked, gate, gateSolve, EXIT_FX, hint } from './kit.js';
 
 const RED = '#7a1a10';
@@ -241,7 +242,7 @@ const skriptorium = {
   ],
   hints: [
     hint('ok:archiv', 'Das Verzeichnis nennt die Zahl des Archivschranks – in fremden Zeichen.', 'Die Zahlentafel erklärt: Punkt = 1, Balken = 5. Nicht jede Ziffer ist abgebildet.', 'Ein Balken + zwei Punkte, vier Punkte, ein Balken + vier Punkte: 749.'),
-    hint('has:schriftrolle|ok:losung', 'In der Wandnische liegt etwas.', 'Durchsuche die Nische.', 'Eine leere Schriftrolle – oder doch nicht?'),
+    hint('has:schriftrolle|ok:losung', 'In der Wandnische liegt etwas.', 'Durchsuche die Nische.', 'Klicke auf die Wandnische und nimm die Schriftrolle.'),
     hint('ok:losung', 'Geheimschrift mit Zitronensaft wird durch Wärme sichtbar.', 'Nimm die Butterlampe vom Pult und betrachte die Rolle.', 'Halte die Rolle gegen die Lampe: STILLE.'),
     hint('archiv_drin', 'Unter dem Buchstabenschloss ist ein Schlüsselloch.', 'Benutze den Archivschlüssel an der Bergtür.', 'Wähle den Schlüssel und klicke auf die Tür.'),
   ],
@@ -298,7 +299,7 @@ const turm = {
     { prop: 'cobweb', at: { wall: 1, x: 2.4, y: 3.2 } },
   ],
   hints: [
-    hint('ok:spiegel', 'Die Spiegelbank lenkt das Sonnenlicht.', 'Drehe die Spiegel, bis der Strahl das Bronzeauge trifft.', 'Nicht jeder Spiegel liegt auf dem Weg – folge dem Strahl Schritt für Schritt.'),
+    hint('ok:spiegel', 'Die Spiegelbank lenkt das Sonnenlicht.', 'Drehe die Spiegel, bis der Strahl das Bronzeauge trifft.', beamWeg(SPIEGEL_LEVEL)),
     hint('seen:neumen', 'Welche Melodie sollen die Glocken spielen?', 'Auf dem Tischchen liegt ein Gesangbuch.', 'Lies den Mittagsruf im Gesangbuch.'),
     hint('ok:glocken', 'Die Noten zeigen hoch und tief. Große Glocke = tief, kleine = hoch.', 'Ordne die fünf Höhen den fünf Glockengrößen zu.', 'Zweitgrößte, zweitkleinste, mittlere, kleinste, größte.'),
   ],

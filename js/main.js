@@ -350,44 +350,66 @@ function openLock(lockId) {
 // Tipps
 function openHints() {
   if (!S) return;
-  const h = currentHint(S.room, S.st);
   const box = document.createElement('div');
   box.className = 'hint-box';
-  if (!h) {
+  // Alle noch offenen Rätsel dieses Raums (in Spielreihenfolge)
+  const open = (S.room.hints || []).filter((h) => !h.until || !check(h.until, S.st));
+  if (!open.length) {
     box.textContent = 'Du bist fast am Ziel – such den Ausgang!';
     openModal('Tipp', box);
     return;
   }
-  const key = S.room.hints.indexOf(h);
-  const shown = S.revealed[key] || 0;
-  const labels = ['Denkanstoß', 'Deutlicher Hinweis', 'Lösung'];
+  // Zuletzt gewähltes Rätsel beibehalten, sonst das erste offene
+  let pos = Math.max(0, open.indexOf(S.room.hints[S.hintSel]));
+  let confirm = false;
   const render = () => {
+    const h = open[pos];
+    const key = S.room.hints.indexOf(h);
+    S.hintSel = key;
     const n = S.revealed[key] || 0;
-    box.innerHTML = n ? '' : '<p>Brauchst du einen Schubs in die richtige Richtung?</p>';
+    const last = h.text.length - 1; // letzte Stufe = Lösung
+    box.innerHTML = '';
+    if (open.length > 1) {
+      const t = document.createElement('p');
+      t.className = 'hint-topic';
+      t.textContent = `Rätsel ${pos + 1} von ${open.length} (noch offen)`;
+      box.appendChild(t);
+    }
+    if (!n && !confirm) box.insertAdjacentHTML('beforeend', '<p>Brauchst du einen Schubs in die richtige Richtung?</p>');
     for (let i = 0; i < n; i++) {
       const d = document.createElement('div');
-      d.className = 'hint-step' + (i === 2 ? ' spoiler' : '');
-      d.innerHTML = `<small>${labels[i] || 'Tipp'}</small>${esc(h.text[i])}`;
+      d.className = 'hint-step' + (i === last ? ' spoiler' : '');
+      d.innerHTML = `<small>${i === last ? 'Lösung' : `Tipp ${i + 1}`}</small>${esc(h.text[i])}`;
       box.appendChild(d);
     }
+    if (confirm) box.insertAdjacentHTML('beforeend', '<div class="hint-confirm"><b>Bist du sicher?</b><br>Die Lösung verrät dieses Rätsel komplett.</div>');
     const foot = $('#modal-foot');
     foot.innerHTML = '';
-    if (n < h.text.length) {
+    const btn = (label, cls, fn, id) => {
       const b = document.createElement('button');
-      b.className = 'btn';
-      b.id = 'btn-more-hint';
-      b.textContent = n === 0 ? 'Tipp zeigen' : n === h.text.length - 1 ? 'Lösung zeigen' : 'Nächster Tipp';
-      b.onclick = () => {
-        S.revealed[key] = n + 1;
-        S.hints++;
-        audio.play('click');
-        render();
-      };
+      b.className = cls;
+      if (id) b.id = id;
+      b.textContent = label;
+      b.onclick = fn;
       foot.appendChild(b);
+    };
+    const reveal = () => {
+      S.revealed[key] = n + 1;
+      S.hints++;
+      confirm = false;
+      audio.play('click');
+      render();
+    };
+    if (confirm) {
+      btn('Nein, weiter knobeln', 'btn ghost', () => { confirm = false; render(); }, 'btn-hint-cancel');
+      btn('Ja, Lösung zeigen', 'btn danger', reveal, 'btn-hint-confirm');
+      return;
     }
+    if (open.length > 1) btn('Anderes Rätsel', 'btn ghost', () => { pos = (pos + 1) % open.length; render(); }, 'btn-hint-other');
+    if (n < last) btn(n === 0 ? 'Tipp zeigen' : 'Nächster Tipp', 'btn', reveal, 'btn-more-hint');
+    else if (n === last) btn('Lösung zeigen …', 'btn', () => { confirm = true; render(); }, 'btn-more-hint');
   };
   openModal('Tipp', box);
-  S.revealed[key] = shown;
   render();
 }
 

@@ -108,6 +108,16 @@ function staticChecks(room) {
     // grobe XML-Prüfung: unmaskierte & in Texten
     if (/&(?![a-zA-Z#][a-zA-Z0-9]*;)/.test(v.svg)) err(room, `Ansicht ${id}: unmaskiertes & im SVG`);
   }
+  // Tipps: jedes Rätsel mindestens zwei Tipps plus Lösung
+  (room.hints || []).forEach((h, i) => {
+    if (!Array.isArray(h.text) || h.text.length < 3 || h.text.some((t) => typeof t !== 'string' || !t.trim())) err(room, `Tipp ${i + 1}: braucht mindestens 2 Tipps und eine Lösung`);
+  });
+  const setFlags = (eff, out = []) => { for (const e of eff || []) { if (e[0] === 'set') out.push(e[1]); if (e[0] === 'if') { setFlags(e[2], out); setFlags(e[3], out); } } return out; };
+  for (const [id, L] of Object.entries(room.locks || {})) {
+    const fl = setFlags(L.solve);
+    const covered = (room.hints || []).some((h) => h.until && h.until.split(/[&|]/).map((t) => t.replace(/^!/, '')).some((t) => t === 'ok:' + id || fl.includes(t)));
+    if (!covered) err(room, `Schloss ${id}: kein Tipp für dieses Rätsel`);
+  }
   // Schlösser
   for (const [id, L] of Object.entries(room.locks || {})) {
     for (const c of L.clues || []) {

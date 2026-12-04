@@ -62,3 +62,18 @@ export function beamSolutions(level) {
   }
   return out;
 }
+
+// Lösungsweg als Text für die letzte Tippstufe, z. B. "2× rechts, 1× runter, …"
+export function beamWeg(level) {
+  const sol = beamSolutions(level)[0];
+  if (!sol) return '';
+  const { path } = simulateBeam(level, sol);
+  const name = (dx, dy) => (dx > 0 ? 'rechts' : dx < 0 ? 'links' : dy > 0 ? 'runter' : 'hoch');
+  const segs = [];
+  for (let i = 1; i < path.length; i++) {
+    const d = name(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+    if (segs.length && segs[segs.length - 1][0] === d) segs[segs.length - 1][1]++;
+    else segs.push([d, 1]);
+  }
+  return 'Der Strahl muss so laufen (Felder ab der Lichtquelle): ' + segs.map(([d, n]) => `${n}× ${d}`).join(', ') + '.';
+}

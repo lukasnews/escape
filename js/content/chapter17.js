@@ -1,5 +1,6 @@
 // Kapitel XVII – Die Kristallhöhle
 import { F, svg, text, esc, I } from './art.js';
+import { beamWeg } from './beam.js';
 import { addIcons, ico, pickup, search, looker, locked, gate, gateSolve, EXIT_FX, hint } from './kit.js';
 
 const INK = '#2a2018';
@@ -159,7 +160,8 @@ const grotte = {
   hints: [
     hint('ok:sockel', 'Vier Sockel mit Namen, vier Kristalle ohne.', 'Im Fundbuch steht, woran man jeden Stein erkennt – Farbe und Anzahl der Ecken.', 'Smaragd: grünes Achteck, Citrin: gelbes Dreieck, Amethyst: violettes Sechseck, Rubin: rotes Viereck.'),
     hint('ok:schatulle', 'Die glatte Felswand wirkt leer …', 'Mit der UV-Lampe aus der Sockelmulde siehst du mehr.', 'Die Wand zeigt 582.'),
-    hint('tor_licht', 'Der Kristallschlüssel gehört ins Quarztor.', 'Das Auge des Tores braucht Licht.', 'Drehe die Kristallspiegel, bis der Strahl das Auge trifft.'),
+    hint('ok:strahl', 'Das Auge des Quarztores braucht Licht.', 'Klicke auf die Kristallspiegel und drehe sie, bis der Strahl das Auge trifft.', beamWeg(STRAHL_LEVEL)),
+    hint('tor_licht', 'Der Kristallschlüssel gehört ins Quarztor.', 'Er öffnet das Schloss in der Mitte des Tores.', 'Benutze den Kristallschlüssel am Quarztor.'),
   ],
   solution: [['click', 'fundbuch'], ['click', 'sockelstein'], ['code', 'sockel', SOCKEL], ['click', 'wand'], ['reveal', 'grottenwand'], ['click', 'schatulle'], ['code', 'schatulle', UV_CODE], ['use', 'kristallschluessel', 'tor'], ['click', 'spiegel'], ['code', 'strahl', 'BEAM']],
 };
@@ -215,7 +217,7 @@ const pilzsee = {
     { prop: 'waterfall', at: { wall: 2, x: 2.2, z: 0.1 }, p: { h: 3.6, w: 0.8, on: true } },
   ],
   hints: [
-    hint('ok:pilze', 'Das Wandbild zeigt, welche Pilze nachts leuchten.', 'Die Notiz sagt: Am Tag ist es genau umgekehrt.', 'Leuchten müssen die vier Pilze, die auf dem Bild dunkel sind.'),
+    hint('ok:pilze', 'Das Wandbild zeigt, welche Pilze nachts leuchten.', 'Die Notiz sagt: Am Tag ist es genau umgekehrt.', 'Schalte genau die vier Pilze ein, die auf dem Bild dunkel sind: oben Mitte, Mitte links, Mitte rechts, unten Mitte.'),
     hint('ok:floss', 'Das Floß trägt genau 40 kg.', 'Die Gepäckliste nennt die Gewichte. Nimm alles Gepäck mit und lade die richtige Auswahl auf.', 'Proviant 7 + Steinproben 18 + Kocher 15 = 40.'),
     hint('raus', 'Floß beladen, Ruder in der Hand?', 'Dann los!', 'Benutze das Ruder am Floß.'),
   ],

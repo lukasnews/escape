@@ -237,6 +237,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hint-step { padding: 14px 18px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); margin: 8px 0; text-align: left; }
 .hint-step small { display: block; color: var(--accent); font-family: var(--title); font-size: 12px; letter-spacing: 0.15em; }
 .hint-step.spoiler { border-color: #c96a4a; }
+.hint-step.spoiler small { color: #e08a6a; }
+.hint-topic { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); opacity: 0.8; margin: 0 0 6px; }
+.hint-confirm { margin: 14px 0 4px; padding: 14px 18px; border-radius: 12px; border: 1px dashed #c96a4a; background: rgba(201, 106, 74, 0.1); }
+.btn.danger { border-color: #c96a4a; background: rgba(201, 106, 74, 0.18); }
 
 /* ---------- Bildschirme (Menü, Prolog …) ---------- */
 #screen { position: absolute; inset: 0; z-index: 30; overflow: auto; }

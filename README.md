@@ -27,7 +27,7 @@ Ein Escape-Room-Spiel mit 3D-Räumen, das komplett im Browser läuft – ohne Se
 
 * Lebendige 3D-Szenen: organische Formen (Pflanzen, Tiere, Felsen, Tropfsteine, Pilze), Partikel, flackerndes Licht, Wasser, Dampf und Landschaften hinter den Wänden
 * Echte Escape-Room-Mechaniken: Zahlenschlösser, Tastenfelder, Symbolräder, Inventar, kombinierbare Gegenstände, Lupe, UV-Licht und Gegenlicht, Hebel- und Schalterfelder, Uhren-, Verbindungs- und Gewichtsschlösser, Melodien, Lichtstrahl-Spiegel …
-* Gestufte Tipps (Denkanstoß → deutlicher Hinweis → Lösung) für jeden Rätselschritt
+* Für jedes Rätsel mindestens zwei Tipps (Tipp 1 → Tipp 2) und danach die Lösung – mit „Bist du sicher?“-Abfrage. Hängt man an einem anderen Rätsel fest, wechselt „Anderes Rätsel“ dorthin.
 * Fortschritt und Bestzeiten werden lokal im Browser gespeichert
 
 > Die Lösungen stehen nur im Code (`js/content/`) – wer selbst rätseln will, schaut da besser nicht hinein. 😉
