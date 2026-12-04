@@ -266,6 +266,7 @@ export class Scene3D {
     // --- Partikel ---
     if (env.particles === 'dust' && this.quality !== 'low') this.addDust(root, W, D, H, '#ffe8c0');
     if (env.particles === 'snow' && this.quality !== 'low') this.addDust(root, W, D, H, '#cfe6ff', 0.5);
+    if (env.particles === 'spores' && this.quality !== 'low') this.addDust(root, W, D, H, '#80f0ff', 0.6);
     if (env.particles === 'stars' && this.quality !== 'low') this.addDust(root, W, D, H, '#b0c0ff', 0.6);
 
     // Hotspot-Marker

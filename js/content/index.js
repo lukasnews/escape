@@ -14,5 +14,6 @@ import c13 from './chapter13.js';
 import c14 from './chapter14.js';
 import c15 from './chapter15.js';
 import c16 from './chapter16.js';
+import c17 from './chapter17.js';
 
-export const CHAPTERS = [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16];
+export const CHAPTERS = [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17];

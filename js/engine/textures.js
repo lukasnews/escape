@@ -305,6 +305,62 @@ export function wallTexture(spec, wM, hM) {
       }
       break;
     }
+    case 'cave': {
+      // Natürlicher Fels: Flecken, Schichtbänder, Risse – keine Quader
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, W, H);
+      bctx.fillStyle = '#808080';
+      bctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 90; i++) {
+        const x = rand() * W, y = rand() * H, r = (0.15 + rand() * 0.6) * Math.min(sx, sy);
+        const s0 = (rand() - 0.5) * 0.3;
+        for (const [c2, col] of [[ctx, shade(base, s0)], [bctx, s0 > 0 ? 'rgba(220,220,220,' : 'rgba(40,40,40,']]) {
+          const g = c2.createRadialGradient(x, y, 0, x, y, r);
+          if (c2 === ctx) { g.addColorStop(0, col); g.addColorStop(1, col + '00'); }
+          else { g.addColorStop(0, col + '0.5)'); g.addColorStop(1, col + '0)'); }
+          c2.fillStyle = g;
+          c2.beginPath();
+          c2.ellipse(x, y, r * (1 + rand()), r, rand() * 0.6 - 0.3, 0, Math.PI * 2);
+          c2.fill();
+        }
+      }
+      // Schichtbänder
+      for (let i = 0; i < 9; i++) {
+        let y = rand() * H;
+        ctx.strokeStyle = `rgba(${rand() > 0.5 ? '255,240,220' : '0,0,0'},${0.05 + rand() * 0.08})`;
+        ctx.lineWidth = 4 + rand() * 18;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        for (let x = 0; x <= W; x += 40) {
+          y += (rand() - 0.5) * 14;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      speckle(ctx, W, H, 50000, 2.5, 0.16, rand);
+      speckle(ctx, W, H, 12000, 2, 0.12, rand, true);
+      speckle(bctx, W, H, 40000, 3, 0.35, rand);
+      ctx.strokeStyle = 'rgba(10,8,12,0.3)';
+      bctx.strokeStyle = 'rgba(0,0,0,0.6)';
+      for (let i = 0; i < 12; i++) {
+        const lw = 1 + rand() * 2.5;
+        let x = rand() * W;
+        let y = rand() * H;
+        const pts = [[x, y]];
+        for (let k = 0; k < 8; k++) {
+          x += (rand() - 0.5) * 70;
+          y += (rand() - 0.3) * 50;
+          pts.push([x, y]);
+        }
+        for (const c2 of [ctx, bctx]) {
+          c2.lineWidth = lw;
+          c2.beginPath();
+          pts.forEach(([px, py], k) => (k ? c2.lineTo(px, py) : c2.moveTo(px, py)));
+          c2.stroke();
+        }
+      }
+      break;
+    }
     case 'sandstone':
     case 'painted': {
       ctx.fillStyle = base;
