@@ -2,11 +2,31 @@
 
 Ein Escape-Room-Spiel mit 3D-Räumen, das komplett im Browser läuft – ohne Server-Logik, ohne Internet, ohne Build-Schritt.
 
-* **3 Kapitel, 15 Räume**, jedes Kapitel mit eigenem Thema, Prolog und Epilog
-  * Kapitel I – *Das Vermächtnis des Uhrmachers* (viktorianische Villa)
-  * Kapitel II – *Station Nordlicht* (verlassene Polarstation)
-  * Kapitel III – *Das Grab der Sonnenkönigin* (ägyptisches Grab)
-* Echte Escape-Room-Mechaniken: Zahlenschlösser, Tastenfelder, Symbolräder, Inventar, kombinierbare Gegenstände, Lupe und UV-Licht, Klaviermelodien, Waagen, Lichtstrahl-Spiegel …
+* **18 Kapitel, 100 Räume** – jedes Kapitel mit eigenem Thema, Prolog und Epilog, jeder Raum ein eigenständiges Level
+
+  | # | Kapitel | Räume |
+  |---|---|---|
+  | I | Das Vermächtnis des Uhrmachers (viktorianische Villa) | 5 |
+  | II | Station Nordlicht (Polarstation) | 6 |
+  | III | Das Grab der Sonnenkönigin (Ägypten) | 4 |
+  | IV | Die Schwarze Möwe (Piratenschiff) | 7 |
+  | V | Der Turm des Alchemisten | 6 |
+  | VI | Tiefseestation Abyssos | 5 |
+  | VII | Der Dschungeltempel | 7 |
+  | VIII | Zirkus Fantastico | 5 |
+  | IX | Der Nachtexpress | 6 |
+  | X | Das Gewächshaus der Botanikerin | 4 |
+  | XI | Raumfrachter Kassiopeia | 7 |
+  | XII | Die Hexe vom Moorwald | 5 |
+  | XIII | Das Kloster im Nebel | 5 |
+  | XIV | Die Runenhalle | 5 |
+  | XV | Museum bei Nacht | 8 |
+  | XVI | Die Goldgräberstadt | 6 |
+  | XVII | Die Kristallhöhle | 4 |
+  | XVIII | Das Luftschiff | 5 |
+
+* Lebendige 3D-Szenen: organische Formen (Pflanzen, Tiere, Felsen, Tropfsteine, Pilze), Partikel, flackerndes Licht, Wasser, Dampf und Landschaften hinter den Wänden
+* Echte Escape-Room-Mechaniken: Zahlenschlösser, Tastenfelder, Symbolräder, Inventar, kombinierbare Gegenstände, Lupe, UV-Licht und Gegenlicht, Hebel- und Schalterfelder, Uhren-, Verbindungs- und Gewichtsschlösser, Melodien, Lichtstrahl-Spiegel …
 * Gestufte Tipps (Denkanstoß → deutlicher Hinweis → Lösung) für jeden Rätselschritt
 * Fortschritt und Bestzeiten werden lokal im Browser gespeichert
 
