@@ -2181,6 +2181,9 @@ P2.flagline = (p, c) => {
   const top = V(p.x0 ?? -0.8, p.y0 ?? 3.2, 0.25);
   const bot = V(p.x1 ?? 1.2, p.y1 ?? 1.0, 0.35);
   tube(g, [top, bot], 0.006, std('#ddd', 0.8), 4, 4);
+  // unsichtbare, breite Klickfläche entlang der Leine (die Leine selbst ist sehr dünn)
+  const hit = tube(g, [top.clone().add(V(0, -0.16, 0)), bot.clone().add(V(0, -0.16, 0))], 0.22, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }), 4, 8);
+  if (hit) hit.userData.noShadowCast = true;
   cyl(g, 0.06, 0.08, p.y0 ?? 3.2, MAT.wood('#5a3a1a'), top.x, 0, 0.2, 12);
   cols.forEach((col, i) => {
     const t = (i + 0.6) / (cols.length + 0.4);
