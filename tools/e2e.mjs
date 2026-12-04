@@ -43,9 +43,14 @@ async function runRoom(room) {
 
     const modalKind = () => page.evaluate(() => window.__game.modalKind());
     const closeModals = async (keepLock) => {
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 12; i++) {
         const k = await modalKind();
         if (!k) return;
+        if (k === 'pending') {
+          // ein angestelltes Fenster öffnet gleich – abwarten
+          await page.waitForTimeout(150);
+          continue;
+        }
         if (keepLock && k === 'lock:' + keepLock) return;
         await page.click('#modal-close');
         await page.waitForTimeout(120);
@@ -55,6 +60,14 @@ async function runRoom(room) {
     const clickObject = async (id) => {
       const home = await page.evaluate((id) => window.__game.wallOf(id), id);
       const walls = [home, ...[0, 1, 2, 3].filter((w) => w !== home)].filter((w) => w !== null);
+      // Unter Last kann kurz noch ein Overlay (Toast, ausblendendes Fenster) über dem Bild liegen:
+      // dann nach einer Pause erneut suchen, bevor ein Fehler gemeldet wird.
+      for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) {
+        const why = await page.evaluate(() => { const c = document.querySelector('canvas'); const r = c.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === c ? 'nichts' : (e.id || e.className || e.tagName); });
+        console.log(`   (${room.id}: ${id} im ${attempt}. Versuch nicht gefunden, Bildmitte: ${why} – neuer Versuch)`);
+        await page.waitForTimeout(1500);
+      }
       for (const w of walls) {
         await page.evaluate((w) => window.__game.setWall(w), w);
         await page.waitForTimeout(150);
@@ -69,7 +82,15 @@ async function runRoom(room) {
         await page.waitForTimeout(150);
         return w;
       }
-      throw new Error(`Objekt ${id} ist von keiner Wand aus anklickbar`);
+      }
+      const blocker = await page.evaluate((id) => {
+        window.__game.setWall(window.__game.wallOf(id) ?? 0);
+        const c = document.querySelector('#view canvas') || document.querySelector('canvas');
+        const r = c.getBoundingClientRect();
+        const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return e === c ? 'nichts' : (e.id || e.className || e.tagName);
+      }, id);
+      throw new Error(`Objekt ${id} ist von keiner Wand aus anklickbar (Bildmitte verdeckt von: ${blocker})`);
     };
     const clickSlot = async (item) => {
       const sel = `#inv-slots .slot[data-item="${item}"]`;
@@ -182,7 +203,11 @@ async function runRoom(room) {
         await page.mouse.move(art.x + art.width * 0.6, art.y + art.height * 0.6, { steps: 5 });
         if (SHOTS) await page.screenshot({ path: `${SHOTS}/${room.id}_reveal.png` });
       } else if (op === 'code') {
-        const k = await modalKind();
+        let k = await modalKind();
+        for (let t = 0; k === 'pending' && t < 20; t++) {
+          await page.waitForTimeout(100);
+          k = await modalKind();
+        }
         if (k !== 'lock:' + a) throw new Error(`Schloss ${a} ist nicht offen (Modal: ${k})`);
         if (SHOTS) await page.screenshot({ path: `${SHOTS}/${room.id}_lock_${a}.png` });
         await enterCode(a, b);

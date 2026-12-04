@@ -825,7 +825,7 @@ if (TEST) {
       scene.setWall(i, true);
       renderCompass();
     },
-    modalKind: () => ($('#modal').hidden ? null : $('#modal').dataset.kind),
+    modalKind: () => ($('#modal').hidden ? (modalQueue.length ? 'pending' : null) : $('#modal').dataset.kind),
     lockTest: () => S.lockEl && S.lockEl._test,
     pickAt: (nx, ny) => {
       const g = scene.pick(nx, ny);
