@@ -70,7 +70,7 @@ const zettel1 = paper(
   'old',
   text(
     [
-      'Mein lieber Erbe,',
+      'Liebe Erbin, lieber Erbe,',
       '',
       'meine Bilder hüten den Code',
       'des Schlüsselkastens.',

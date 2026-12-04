@@ -141,9 +141,9 @@ const plattenGrid = (rows, from) => {
 };
 const wandbild = (() => {
   const { g } = plattenGrid(2, 0);
-  const pts = [[2, -1], [2, 0], [1, 0], [1, 1], [1, 2]].map(([c, r]) => `${256 + c * 120},${166 + r * 120}`);
-  return stoneBg(900, 440, `<text x="450" y="70" font-family="${F.title}" font-size="34" text-anchor="middle" fill="#2a2214">Der Pfad der Schlange</text>${g}
-    <polyline points="${pts.join(' ')}" fill="none" stroke="#2a6a2a" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="${256 + 2 * 120}" cy="${166 - 120 + 30}" r="22" fill="#2a6a2a"/>
+  const pts = [[2, -0.4], [2, 0], [1, 0], [1, 1], [1, 2]].map(([c, r]) => `${256 + c * 120},${166 + r * 120}`);
+  return stoneBg(900, 440, `<text x="450" y="52" font-family="${F.title}" font-size="34" text-anchor="middle" fill="#2a2214">Der Pfad der Schlange</text>${g}
+    <polyline points="${pts.join(' ')}" fill="none" stroke="#2a6a2a" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><circle cx="${256 + 2 * 120}" cy="${166 - 48}" r="20" fill="#2a6a2a"/>
     <rect x="160" y="350" width="580" height="80" fill="#4a5a2a" opacity="0.85"/><text x="450" y="400" font-family="${F.hand}" font-size="26" text-anchor="middle" fill="#c8d8a0">(Moos überwuchert den Rest)</text>`, '#8a8466');
 })();
 const tafelUnten = (() => {
