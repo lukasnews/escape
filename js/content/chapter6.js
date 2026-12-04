@@ -1,6 +1,9 @@
 // Kapitel VI – Tiefseestation Abyssos
 import { F, svg, text, esc, I } from './art.js';
-import { note, typed, addIcons, ico, pickup, search, looker, locked, useOn, gate, gateSolve, EXIT_FX, hint } from './kit.js';
+import { note, typed, addIcons, ico, pickup, search, looker, locked, useOn, gate, EXIT_FX, hint } from './kit.js';
+// Wie gateSolve, aber die Zwischenmeldung erscheint nur, solange das zweite Schloss noch zu ist.
+const gateStep = (flag, msg, exitMsg, sound = 'door') => [['if', flag, EXIT_FX(exitMsg, sound), [['say', msg]]]];
+
 
 const DEEP_ENV = (extra = {}) => ({
   size: [5.8, 5.8, 2.8],
@@ -50,6 +53,8 @@ const schleuse = {
   id: 'c6r1',
   title: 'Die Andockschleuse',
   intro: 'Das Mini-U-Boot hat angedockt, die äußere Luke ist zu. Wasser tropft von der Decke. Die Innenluke zur Station rührt sich nicht.',
+  auftrag: 'Die Innenluke zur Station klemmt: Sie braucht einen Druckausgleich und ein Handrad. Lies zuerst den gelben Warnaufkleber neben der Luke.',
+  outro: 'Die Luke schwingt auf, Wasser schwappt um deine Füße. Vor dir liegt ein blau schimmerndes Labor – verlassen, die Crew ist fort.',
   env: DEEP_ENV({ size: [5.2, 5.2, 2.7], ambient: 0.18, lights: [{ pos: [0, 2.3, -0.5], color: '#a0e0ff', intensity: 3.0, dist: 8, shadow: true }, { pos: [-1.6, 1.6, 1.4], color: '#ff8040', intensity: 1.0, dist: 5 }] }),
   items: {
     spindschluessel: { name: 'Spindschlüssel', icon: 'spindschluessel', desc: 'Ein kleiner Schlüssel mit Anhänger „Spind 2“.' },
@@ -58,7 +63,7 @@ const schleuse = {
   views: { tiefenmesser: { title: 'Tiefenmesser', svg: tiefenmesser }, druckaufkleber: { title: 'Warnaufkleber', svg: druckaufkleber } },
   locks: {
     druck: { type: 'keypad', title: 'Innenluke – Außendruck (bar)', length: 3, code: '288', clues: ['tiefenmesser', 'druckaufkleber'], style: 'station',
-      solve: gateSolve('rad_drauf', 'Ein tiefes Zischen – der Druck gleicht sich aus.', 'Du drehst das Handrad. Mit einem Saugen öffnet sich die Innenluke.', 'hiss') },
+      solve: gateStep('rad_drauf', 'Ein tiefes Zischen – der Druck gleicht sich aus. Doch auf der Spindel der Luke fehlt noch das Handrad.', 'Du drehst das Handrad. Mit einem Saugen öffnet sich die Innenluke.', 'hiss') },
   },
   objects: [
     gate({ id: 'luke', name: 'Innenluke', prop: 'door', at: { wall: 0, x: 0.2 }, p: { style: 'metal', deco: 'keypad', w: 1.2 }, lock: 'druck', item: 'handrad', flag: 'rad_drauf',
@@ -116,6 +121,8 @@ const labor = {
   id: 'c6r2',
   title: 'Das Aquarienlabor',
   intro: 'Blaues Licht aus den Aquarien. Hinter Glas leuchten Wesen, die noch kaum ein Mensch gesehen hat. Die Tür zum Wohntrakt hat Kartenleser und Tastenfeld.',
+  auftrag: 'Die Tür zum Wohntrakt will eine Zugangskarte und einen Code. Vielleicht hat das Forschungsteam beides hier im Labor zurückgelassen – der verschlossene Probenschrank ist ein guter Anfang.',
+  outro: 'Der Gang zum Wohntrakt ist schief, das Beben hat die Wände verzogen. Irgendwo hinter den Kojen muss der Weg zum Maschinenraum liegen.',
   env: DEEP_ENV({ size: [6.2, 5.8, 2.8], ambient: 0.16, lights: [{ pos: [0, 2.3, 0], color: '#80c8ff', intensity: 3.0, dist: 9, shadow: true }, { pos: [-2.4, 1.2, -1.6], color: '#40a0ff', intensity: 1.4, dist: 5 }] }),
   items: {
     uvlampe_leer: { name: 'UV-Lampe (leer)', icon: 'uvlampe_leer', desc: 'Eine UV-Taschenlampe ohne Akku.' },
@@ -134,10 +141,10 @@ const labor = {
       left: ['krake', 'qualle', 'vampir', 'angler'].map((k) => ({ id: 'z_' + k, svg: tierSvg(k) })),
       right: ['seegurke', 'angler', 'krake', 'seestern', 'qualle', 'vampir'].map((k) => ({ id: k, label: TIERE[k][1] })),
       code: ['krake', 'qualle', 'vampir', 'angler'], clues: ['bestimmungsbuch', 'probenliste'],
-      solve: [['give', 'zugangskarte'], ['sound', 'beep'], ['say', 'Grünes Licht – der Probenschrank öffnet sich. Zwischen den Gläsern steckt eine Zugangskarte.']],
+      solve: [['give', 'zugangskarte'], ['sound', 'beep'], ['say', 'Grünes Licht – der Probenschrank öffnet sich. Zwischen den Gläsern steckt eine Zugangskarte „LABOR / WOHNTRAKT“.']],
     },
     tuer: { type: 'keypad', title: 'Tür zum Wohntrakt', length: 4, code: '7318', clues: ['whiteboard'], style: 'station',
-      solve: gateSolve('karte_drin', 'Das Tastenfeld piept zustimmend.', 'Die Tür gleitet zischend auf.', 'hiss') },
+      solve: gateStep('karte_drin', 'Das Tastenfeld piept zustimmend. Der Kartenleser daneben leuchtet aber noch rot.', 'Die Tür gleitet zischend auf.', 'hiss') },
   },
   combos: [{ a: 'uvlampe_leer', b: 'akku', do: [['take', 'uvlampe_leer'], ['take', 'akku'], ['give', 'uvlampe'], ['sound', 'click'], ['say', 'Akku rein – die Lampe leuchtet violett.']] }],
   objects: [
@@ -189,6 +196,8 @@ const quartiere = {
   id: 'c6r3',
   title: 'Die Crewquartiere',
   intro: 'Kojen, Spinde, ein umgekippter Kaffeebecher. Die Crew muss in großer Eile gegangen sein. Die Tür zum Maschinenraum ist vom Beben verzogen.',
+  auftrag: 'Die Tür zum Maschinenraum ist vom Beben verzogen, und dahinter steht Wasser. Du brauchst Werkzeug für den Rahmen und eine laufende Lenzpumpe. Der Spind der Kommandantin wäre ein guter Anfang.',
+  outro: 'Der Korridor dahinter ist nass, aber frei. An seinem Ende liegt der Maschinenraum – still und dunkel.',
   env: DEEP_ENV({ size: [5.8, 5.8, 2.6], wall: { type: 'panels', base: '#7a6a5a', accent: '#5a4a3a' }, floor: { type: 'rubber', base: '#2a2a30' }, ambient: 0.2, lights: [{ pos: [0, 2.2, 0], color: '#ffd8a8', intensity: 2.8, dist: 9, shadow: true }, { pos: [2.2, 1.6, -2.0], color: '#ff4030', intensity: 0.8, dist: 4 }] }),
   items: {
     besatzung: { name: 'Besatzungsliste', icon: 'besatzung', desc: 'Liste der Crew mit Berufen.', view: 'besatzung' },
@@ -200,7 +209,7 @@ const quartiere = {
   views: { besatzung: { title: 'Besatzungsliste', svg: besatzung }, kojenplan: { title: 'Kojenbelegung', svg: kojenplan }, spindzettel: { title: 'Zettel am Spind', svg: spindzettel }, druckanzeige: { title: 'Anzeige neben der Tür', svg: druckanzeige } },
   locks: {
     spind: { type: 'keypad', title: 'Spind der Kommandantin', length: 3, code: '524', clues: ['spindzettel', 'besatzung', 'kojenplan'], style: 'station',
-      solve: [['give', 'zylinder'], ['sound', 'unlock'], ['say', 'Der Spind öffnet sich. Unten steht ein Hydraulikzylinder – ohne Griff.']] },
+      solve: [['give', 'zylinder'], ['sound', 'unlock'], ['say', 'Der Spind öffnet sich. Unten steht ein Hydraulikzylinder – damit ließe sich die verzogene Tür aufdrücken, wenn er nur einen Griff hätte.']] },
   },
   combos: [{ a: 'griff', b: 'zylinder', do: [['take', 'griff'], ['take', 'zylinder'], ['give', 'heber'], ['sound', 'mech'], ['say', 'Der Griff passt in den Zylinder – ein Hydraulikheber!']] }],
   objects: [
@@ -212,7 +221,7 @@ const quartiere = {
     ] },
     { prop: 'beacon', at: { wall: 0, x: 2.2, y: 2.1, z: 0.02 }, p: { on: '!pumpe_an' } },
     { id: 'pumpe', name: 'Lenzpumpe', prop: 'pump', at: { wall: 0, x: -0.6, z: 0.25 }, p: { color: '#3a6a8a', lever: 'pumpe_an' }, rules: [
-      { use: 'pumpenhebel', do: [['take', 'pumpenhebel'], ['set', 'pumpe_an'], ['sound', 'power'], ['say', 'Du steckst den Hebel ein und legst ihn um. Die Pumpe brummt los – der Korridor wird leer gepumpt.']] },
+      { use: 'pumpenhebel', do: [['take', 'pumpenhebel'], ['set', 'pumpe_an'], ['sound', 'power'], ['say', 'Du steckst den Hebel ein und legst ihn um. Die Pumpe brummt los, die rote Anzeige an der Tür erlischt – der Korridor ist leer gepumpt.']] },
       { if: 'pumpe_an', do: [['say', 'Die Pumpe brummt.']] },
       { do: [['say', 'Eine Lenzpumpe. Der Schalthebel fehlt.']] },
     ] },
@@ -253,6 +262,8 @@ const maschinen = {
   id: 'c6r4',
   title: 'Der Maschinenraum',
   intro: 'Der Reaktor ist abgeschaltet, nur die Notbeleuchtung glimmt. Ohne Strom öffnet sich keine Tür mehr.',
+  auftrag: 'Ohne Strom öffnet sich keine Tür. Bring den Reaktor wieder in Gang – die Konsole bleibt dunkel, solange im Sicherungskasten etwas fehlt.',
+  outro: 'Die Lichter der Station flackern wieder auf. Ein Schild weist den Weg: „Rettungskapsel →“.',
   env: DEEP_ENV({ size: [6.4, 6.0, 3.0], ambient: 0.14, lights: [{ pos: [0, 2.5, 0], color: '#ffb080', intensity: 2.6, dist: 9, shadow: true }, { pos: [0, 2.5, 0], color: '#d0f0ff', intensity: 3, dist: 10, when: 'ok:reaktor' }] }),
   items: {
     greifer: { name: 'Greifzange', icon: 'greifer', desc: 'Eine lange Greifzange.' },
@@ -281,7 +292,7 @@ const maschinen = {
     { prop: 'generator', at: { wall: 1, x: 0.4, z: 0.4 }, p: { on: 'ok:reaktor' } },
     looker('kuehlmittel', 'Kühlmittelanzeige', 'paper', { wall: 1, x: -1.6, y: 1.3, z: 0.02 }, 'kuehlmittel', { w: 0.4, h: 0.5, svg: kuehlmittel }),
     { id: 'sicherungskasten', name: 'Sicherungskasten', prop: 'fusebox', at: { wall: 2, x: 1.4, y: 1.0 }, p: { on: 'sicherung_drin' }, rules: [
-      { use: 'sicherung', do: [['take', 'sicherung'], ['set', 'sicherung_drin'], ['sound', 'click'], ['say', 'Die Sicherung rastet ein. Ein Lämpchen springt auf Grün.']] },
+      { use: 'sicherung', do: [['take', 'sicherung'], ['set', 'sicherung_drin'], ['sound', 'click'], ['say', 'Die Sicherung rastet ein. Ein Lämpchen springt auf Grün – die Reaktorkonsole hat wieder Strom.']] },
       { if: 'sicherung_drin', do: [['say', 'Alle Sicherungen sitzen.']] },
       { do: [['say', 'Ein Steckplatz ist leer: HAUPTSICHERUNG 63 A.']] },
     ] },
@@ -358,14 +369,16 @@ const bucht = {
   id: 'c6r5',
   title: 'Die Rettungsbucht',
   intro: 'Eine Rettungskapsel hängt in ihrer Startröhre, bereit für den Aufstieg. Die anderen Kapseln sind fort – die Crew ist schon oben.',
+  auftrag: 'Die letzte Rettungskapsel wartet in ihrer Startröhre. Sie braucht einen Startschlüssel aus dem Tresor und ein Startwort, das per Funk kommt.',
+  outro: 'Die Kapsel löst sich aus der Röhre und steigt auf, Meter um Meter, dem Licht entgegen.',
   env: DEEP_ENV({ size: [6.2, 6.0, 3.0], ambient: 0.2, lights: [{ pos: [0, 2.6, -0.4], color: '#c8e8ff', intensity: 3.2, dist: 10, shadow: true }, { pos: [2.2, 1.4, 1.8], color: '#40ff90', intensity: 0.8, dist: 4 }] }),
   items: { startschluessel: { name: 'Startschlüssel', icon: 'startschluessel', desc: 'Der Startschlüssel der Rettungskapsel.' } },
   views: { morsetafel: { title: 'Morsetafel', svg: morsetafel }, funkstreifen: { title: 'Funkstreifen', svg: funkstreifen }, sonar: { title: 'Sonar', svg: sonar }, tresorzettel: { title: 'Zettel am Tresor', svg: tresorzettel } },
   locks: {
     tresor: { type: 'keypad', title: 'Tresor', length: 4, code: '2704', clues: ['tresorzettel', 'sonar'], style: 'station',
-      solve: [['give', 'startschluessel'], ['sound', 'unlock'], ['say', 'Der Tresor springt auf. Darin: ein gelber Startschlüssel.']] },
+      solve: [['give', 'startschluessel'], ['sound', 'unlock'], ['say', 'Der Tresor springt auf. Darin: ein gelber Startschlüssel für die Rettungskapsel.']] },
     kapsel: { type: 'text', title: 'Rettungskapsel – Startwort', length: 5, code: 'PERLE', clues: ['funkstreifen', 'morsetafel'], style: 'terminal',
-      solve: gateSolve('schluessel_drin', 'STARTWORT AKZEPTIERT.', 'Du kletterst in die Kapsel. Die Luke schließt sich, ein Ruck – und du steigst auf, dem Licht entgegen.', 'power') },
+      solve: gateStep('schluessel_drin', 'STARTWORT AKZEPTIERT. BITTE STARTSCHLÜSSEL EINSTECKEN.', 'Du kletterst in die Kapsel. Die Luke schließt sich, ein Ruck – und du steigst auf, dem Licht entgegen.', 'power') },
   },
   objects: [
     gate({ id: 'kapsel', name: 'Rettungskapsel', prop: 'cryopod', at: { wall: 0, x: 0, z: 0.4 }, p: { color: '#e08020' }, lock: 'kapsel', item: 'startschluessel', flag: 'schluessel_drin',
@@ -410,7 +423,7 @@ export default {
     'Die Tiefseestation Abyssos liegt 2870 Meter unter dem Meeresspiegel.',
     'Du bist zu Gast auf der Station, um die leuchtenden Tiere der Tiefe zu filmen. Kaum hat dein Mini-U-Boot angedockt, erschüttert ein Seebeben die Station.',
     'Über Funk hörst du nur noch Rauschen und ein letztes „… alle in die Kapseln …“.',
-    'Eine Rettungskapsel ist noch übrig. Du musst sie erreichen.',
+    'Eine Rettungskapsel ist noch übrig. Du musst sie erreichen – doch schon die Innenluke der Andockschleuse rührt sich nicht.',
   ],
   epilog: 'Nach einer Stunde Aufstieg wird das Wasser vor dem Bullauge erst blau, dann türkis, dann hell. Die Kapsel bricht durch die Wellen. Am Horizont dreht die MS Poseidon bei – und an der Reling winkt die ganze Crew der Abyssos.',
   rooms: [schleuse, labor, quartiere, maschinen, bucht],

@@ -816,6 +816,7 @@ if (TEST) {
     },
     scene,
     startRoom,
+    openView: (v) => openView(v),
     flags: () => [...S.st.flags],
     inv: () => [...S.st.inv],
     screenPos: (id) => scene.screenPos(id),

@@ -1,6 +1,9 @@
 // Kapitel V – Der Turm des Alchemisten
 import { F, svg, text, esc, I, planetSym } from './art.js';
-import { DIGITS, note, plaque, addIcons, ico, pickup, search, looker, locked, useOn, gate, gateSolve, EXIT_FX, hint } from './kit.js';
+import { DIGITS, note, plaque, addIcons, ico, pickup, search, looker, locked, useOn, gate, EXIT_FX, hint } from './kit.js';
+// Wie gateSolve, aber die Zwischenmeldung erscheint nur, solange das zweite Schloss noch zu ist.
+const gateStep = (flag, msg, exitMsg, sound = 'door') => [['if', flag, EXIT_FX(exitMsg, sound), [['say', msg]]]];
+
 
 const TOWER_ENV = (extra = {}) => ({
   size: [5.6, 5.6, 2.9],
@@ -141,6 +144,8 @@ const keller = {
   id: 'c5r1',
   title: 'Der Kräuterkeller',
   intro: 'Es riecht nach Erde, Salz und getrockneten Blüten. Von oben dringt ein dumpfes Grollen herab – der große Ofen des Meisters.',
+  auftrag: 'Die Kellertür führt hinauf in den Turm – sie verlangt ein Kräuterschloss und ihren Türknauf. Berta, die Magd, hat dir eine Notiz an den Balken neben der Tür gesteckt.',
+  outro: 'Die Wendeltreppe windet sich nach oben. Aus dem ersten Stock riecht es nach Schwefel – das Laboratorium des Meisters.',
   env: TOWER_ENV({ size: [5.4, 5.4, 2.7], ambient: 0.13, ceiling: { type: 'beams', base: '#2a1c12' }, lights: [{ pos: [-1.2, 2.3, -1.0], color: '#ffb060', intensity: 3.4, dist: 8, shadow: true }, { pos: [1.4, 2.1, 1.4], color: '#ffd0a0', intensity: 1.4, dist: 6 }] }),
   items: {
     zange: { name: 'Zange', icon: 'zange', desc: 'Eine rostige Beißzange.' },
@@ -159,7 +164,7 @@ const keller = {
       cells: HERB_LOCK.map((k) => ({ id: k, svg: herbSym(k, '#e8d8b0') })),
       code: HERB_CODE, clues: ['lehrlingsnotiz', 'kraeuterbuch', 'schubladen'],
       hint: 'Drücke die Zeichen der richtigen Kräuter. Ein zweiter Klick setzt ein Feld zurück.',
-      solve: gateSolve('knauf_dran', 'Drei Zeichen leuchten auf, im Schloss klackt ein Riegel.', 'Du drehst den Knauf – die Tür schwingt auf. Eine Wendeltreppe führt nach oben.'),
+      solve: gateStep('knauf_dran', 'Drei Zeichen leuchten auf, im Schloss klackt ein Riegel. Nur – ohne Knauf bekommst du die Tür nicht auf.', 'Du drehst den Knauf – die Tür schwingt auf. Eine Wendeltreppe führt nach oben.'),
     },
   },
   objects: [
@@ -251,6 +256,8 @@ const labor = {
   id: 'c5r2',
   title: 'Das Laboratorium',
   intro: 'Kolben, Retorten, rußgeschwärzte Tische. Die Tür nach oben hat kein Schloss – nur eine leere Glasschale mit grünem Rand.',
+  auftrag: 'Die Tür nach oben öffnet sich nur, wenn du ihre Glasschale füllst. Das Rezeptbuch auf dem Lesepult verrät, womit.',
+  outro: 'Hinter der Tür führt eine knarrende Treppe weiter. Oben riecht es nach altem Papier und Kerzenwachs – die Bibliothek.',
   env: TOWER_ENV({ size: [6.0, 5.6, 2.9], ambient: 0.15, lights: [{ pos: [0, 2.5, -0.6], color: '#ffc080', intensity: 3.6, dist: 9, shadow: true }, { pos: [-2.0, 2.0, 1.6], color: '#80ffb0', intensity: 0.8, dist: 5 }] }),
   items: {
     zuendhoelzer: { name: 'Zündhölzer', icon: 'zuendhoelzer', desc: 'Eine Schachtel Zündhölzer.' },
@@ -268,7 +275,7 @@ const labor = {
   },
   locks: {
     eisenschrank: { type: 'dial', title: 'Eisenschrank', wheels: 4, alphabet: DIGITS, code: '6357', clues: ['schrankzettel', 'metalltafel', 'wochenkalender'], preView: 'schrankzettel',
-      solve: [['give', 'phiole_blau'], ['sound', 'unlock'], ['say', 'Die Schranktür schwingt auf. Zwischen leeren Gläsern steht eine Phiole mit Blauem Vitriol.']] },
+      solve: [['give', 'phiole_blau'], ['sound', 'unlock'], ['say', 'Die Schranktür schwingt auf. Zwischen leeren Gläsern steht eine Phiole mit Blauem Vitriol – die erste Hälfte der Grünen Essenz.']] },
   },
   combos: [{ a: 'phiole_blau', b: 'phiole_gelb', do: [['take', 'phiole_blau'], ['take', 'phiole_gelb'], ['give', 'phiole_gruen'], ['sound', 'chime'], ['say', 'Du gießt beides zusammen. Es zischt, schäumt – und färbt sich leuchtend grün!']] }],
   objects: [
@@ -287,7 +294,7 @@ const labor = {
     { prop: 'table', at: { wall: 2, x: 0.8, z: 0.4 }, p: { w: 1.8, d: 0.8, h: 0.8, color: '#3a2414' } },
     useOn('brenner', 'Brenner', 'burner', { wall: 2, x: 0.55, y: 0.8, z: 0.45 }, 'zuendhoelzer', [['sound', 'fire'], ['set', 'brenner_an'], ['say', 'Du entzündest den Brenner. Eine kleine blaue Flamme züngelt unter dem Kolben.']], 'Ein kleiner Brenner neben der Destille. Er ist aus.', { lit: 'brenner_an' }, { after: [['say', 'Der Brenner brennt.']] }),
     { id: 'destille', name: 'Destille', prop: 'alembic', at: { wall: 2, x: 1.2, y: 0.8, z: 0.45 }, rules: [
-      { use: 'pulver_schwefel', if: 'brenner_an', do: [['take', 'pulver_schwefel'], ['give', 'phiole_gelb'], ['sound', 'hiss'], ['say', 'Der Schwefel schmilzt, dampft und tropft als leuchtend gelber Geist in die Vorlage. Du füllst ihn in eine Phiole.']] },
+      { use: 'pulver_schwefel', if: 'brenner_an', do: [['take', 'pulver_schwefel'], ['give', 'phiole_gelb'], ['sound', 'hiss'], ['say', 'Der Schwefel schmilzt, dampft und tropft als leuchtend gelber Geist in die Vorlage. Du füllst ihn in eine Phiole – fehlt nur noch sein blaues Gegenstück.']] },
       ...Object.keys(SMARK).filter((k) => k !== 'schwefel').map((k) => ({ use: 'pulver_' + k, if: 'brenner_an', do: [['take', 'pulver_' + k], ['sound', 'hiss'], ['say', 'Es zischt, beißender Qualm steigt auf – und im Kolben bleibt nur grauer Schlamm. Das war das falsche Pulver.']] })),
       { if: '!brenner_an', do: [['say', 'Ein Kolben mit langem Hals. Darunter ein Brenner – kalt.']] },
       { do: [['say', 'Die Flamme wärmt den Kolben. Fehlt nur noch das richtige Pulver.']] },
@@ -350,6 +357,8 @@ const bibliothek = {
   id: 'c5r3',
   title: 'Die Bibliothek der Elemente',
   intro: 'Regale bis unter die Decke. Durch die Ritzen eines Fensterladens fällt ein schmaler Lichtstreif auf einen Tisch voller Spiegel.',
+  auftrag: 'Die Tür zum nächsten Stockwerk hat ein Elementschloss und ein gläsernes Schlüsselloch. Schau dir zuerst an, was die Zeichen der Elemente bedeuten – und was der Tisch voller Spiegel wohl soll.',
+  outro: 'Eine schmale Stiege führt zu den Privaträumen des Meisters. Die Tür zu seinem Schlafgemach steht nur angelehnt.',
   env: TOWER_ENV({ size: [6.0, 6.0, 3.1], wall: { type: 'wood', base: '#4a2e18' }, floor: { type: 'parquet', base: '#5a3a1e' }, trim: '#2a1608', ambient: 0.15, lights: [{ pos: [0, 2.6, 0], color: '#ffc890', intensity: 3.6, dist: 10, shadow: true }, { pos: [2.4, 2.4, 0.6], color: '#fff0d0', intensity: 2.2, dist: 6, when: 'laden_auf' }] }),
   items: {
     gedichtband: { name: 'Gedichtband', icon: 'gedichtband', desc: 'Ein dünner Band, ein Lesezeichen steckt darin.', view: 'gedicht' },
@@ -365,9 +374,9 @@ const bibliothek = {
       type: 'sequence', mode: 'buttons', title: 'Elementschloss', length: 4,
       buttons: ELEM_BTN.map(([id, color]) => ({ id, label: svg(100, 100, EMARK[id]('#1a1208')), color, svg: true })),
       code: ['wasser', 'erde', 'feuer', 'luft'], clues: ['gedicht', 'elementbuch'],
-      solve: gateSolve('kristall_drin', 'Die vier Zeichen glühen nacheinander auf. Das Schloss gibt nach.', 'Mit einem Klirren dreht sich der Kristallschlüssel. Die Tür gleitet auf.'),
+      solve: gateStep('kristall_drin', 'Die vier Zeichen glühen nacheinander auf, das Schloss gibt nach. Im gläsernen Schlüsselloch fehlt aber noch ein Schlüssel.', 'Mit einem Klirren dreht sich der Kristallschlüssel. Die Tür gleitet auf.'),
     },
-    spiegel: { type: 'beam', title: 'Spiegeltisch', level: SPIEGEL_LEVEL, clues: [], solve: [['give', 'kristallschluessel'], ['sound', 'chime'], ['say', 'Der Lichtstrahl trifft die Kristallkugel am Ende des Tischs. Sie zerfällt in Scherben – darin liegt ein Schlüssel aus Kristall!']] },
+    spiegel: { type: 'beam', title: 'Spiegeltisch', level: SPIEGEL_LEVEL, clues: [], solve: [['give', 'kristallschluessel'], ['sound', 'chime'], ['say', 'Der Lichtstrahl trifft die Kristallkugel am Ende des Tischs. Sie zerfällt in Scherben – darin liegt ein Schlüssel aus Kristall, klar wie das Schlüsselloch der Tür!']] },
   },
   objects: [
     gate({ id: 'tuer', name: 'Tür mit Elementschloss', prop: 'door', at: { wall: 0, x: 0 }, p: { style: 'wood', deco: 'letters', color: '#2a1608' }, lock: 'elemente', item: 'kristallschluessel', flag: 'kristall_drin',
@@ -438,6 +447,8 @@ const schlafgemach = {
   id: 'c5r4',
   title: 'Das Schlafgemach',
   intro: 'Ein Himmelbett, zerwühlt, als wäre jemand in großer Eile aufgestanden. Auf dem Nachttisch steht eine Spieluhr.',
+  auftrag: 'Die Tür nach oben verlangt eine Melodie auf dem Glockenspiel und den Turmschlüssel. Das Tagebuch auf dem Lesepult verrät, wo der Meister die Melodie versteckt hat.',
+  outro: 'Über eine steile Leiter kletterst du unter die Kuppel des Turms. Gemalte Sterne funkeln über dir – das Planetarium.',
   env: TOWER_ENV({ size: [5.6, 5.6, 2.9], wall: { type: 'wallpaper', base: '#4a2a3a', accent: '#6a3a4a' }, floor: { type: 'parquet', base: '#4a2a16' }, trim: '#2a1608', ambient: 0.15, lights: [{ pos: [-1.0, 2.4, -0.6], color: '#ffc080', intensity: 3.4, dist: 9, shadow: true }, { pos: [1.8, 1.2, 1.8], color: '#ff9a50', intensity: 1.6, dist: 5 }] }),
   items: {
     tagebuchseite_a: { name: 'Tagebuchseite (14. März)', icon: 'tagebuchseite_a', desc: 'Eine herausgerissene Seite.', view: 'seiteA' },
@@ -457,13 +468,13 @@ const schlafgemach = {
       type: 'sequence', mode: 'piano', title: 'Glockenspiel an der Tür', length: 4,
       buttons: ['C', 'D', 'E', 'F', 'G', 'A', 'H', 'C', 'D', 'E', 'F', 'G'].map((n) => ({ id: n, label: n })),
       code: ['G', 'E', 'H', 'A'], clues: ['tagebuch', 'seiteA', 'seiteB'],
-      solve: gateSolve('aufgeschlossen', 'Die Töne hallen nach – im Türrahmen klackt ein Riegel.', 'Die schwere Tür schwingt auf. Ein Sternenhimmel schimmert dir entgegen.'),
+      solve: gateStep('aufgeschlossen', 'Die Töne hallen nach – im Türrahmen klackt ein Riegel. Das Türschloss darunter will aber noch einen Schlüssel.', 'Die schwere Tür schwingt auf. Ein Sternenhimmel schimmert dir entgegen.'),
     },
     schrank: {
       type: 'clock', title: 'Kleiderschrank – Zifferblatt', wheels: 2,
       alphabets: [['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']],
       code: ['8', '45'], clues: ['schranknotiz', 'almanach', 'kalender'],
-      solve: [['give', 'turmschluessel'], ['sound', 'chime'], ['say', 'Das Zifferblatt schlägt dreimal leise. Die Schranktür springt auf – zwischen Mänteln hängt ein schwerer Turmschlüssel.']],
+      solve: [['give', 'turmschluessel'], ['sound', 'chime'], ['say', 'Das Zifferblatt schlägt dreimal leise. Die Schranktür springt auf – zwischen Mänteln hängt ein schwerer Turmschlüssel. Er sieht aus, als gehöre er zur Tür mit dem Glockenspiel.']],
     },
   },
   objects: [
@@ -556,6 +567,8 @@ const planetarium = {
   id: 'c5r5',
   title: 'Das Planetarium',
   intro: 'Unter der Kuppel funkeln gemalte Sterne. Ein großes Planetenmodell tickt leise vor sich hin. Die Tür nach oben trägt drei Drehscheiben.',
+  auftrag: 'Die letzte Tür nach oben trägt drei Drehscheiben mit Tierkreiszeichen und ein sternförmiges Schlüsselloch. Das Horoskop des Meisters liegt auf seinem Schreibtisch.',
+  outro: 'Eine glühend heiße Eisentreppe führt in die Turmspitze. Das Grollen des Athanors ist jetzt ohrenbetäubend.',
   env: TOWER_ENV({ size: [6.0, 6.0, 3.2], ceiling: { type: 'stars', base: '#0e1430' }, particles: 'stars', ambient: 0.14, lights: [{ pos: [0, 2.7, 0], color: '#b0c0ff', intensity: 2.6, dist: 10, shadow: true }, { pos: [-2.2, 1.6, -1.8], color: '#ffc080', intensity: 1.8, dist: 6 }] }),
   items: {
     linse: { name: 'Linse', icon: 'linse', desc: 'Eine geschliffene Glaslinse in Messingfassung.' },
@@ -573,10 +586,10 @@ const planetarium = {
       alphabet: ZOD.map(([id, label], i) => ({ id, label, svg: zodSym(i, '#2a1a0a') })),
       wheelLabels: ['Sonne', 'Mond', 'Mars'],
       code: ['loewe', 'jungfrau', 'fische'], clues: ['horoskop', 'tierkreis'],
-      solve: gateSolve('stern_drin', 'Die drei Scheiben rasten mit einem satten Klicken ein.', 'Die Tür öffnet sich. Hitze schlägt dir entgegen – du bist ganz oben angekommen.'),
+      solve: gateStep('stern_drin', 'Die drei Scheiben rasten mit einem satten Klicken ein. Jetzt fehlt nur noch etwas für das sternförmige Schlüsselloch.', 'Die Tür öffnet sich. Hitze schlägt dir entgegen – du bist ganz oben angekommen.'),
     },
     sternenkiste: { type: 'dial', title: 'Sternenkiste', wheels: 3, alphabet: DIGITS, code: '472', clues: ['kistennotiz', 'himmel'],
-      solve: [['give', 'sternschluessel'], ['sound', 'unlock'], ['say', 'Der Deckel springt auf. Auf blauem Samt liegt ein goldener Sternschlüssel.']] },
+      solve: [['give', 'sternschluessel'], ['sound', 'unlock'], ['say', 'Der Deckel springt auf. Auf blauem Samt liegt ein goldener Sternschlüssel – sein Griff hat dieselbe Form wie das Schlüsselloch der Tür.']] },
   },
   objects: [
     gate({ id: 'tuer', name: 'Tür mit Drehscheiben', prop: 'door', at: { wall: 0, x: 0 }, p: { style: 'wood', deco: 'letters', color: '#1a1a3a' }, lock: 'drehscheiben', item: 'sternschluessel', flag: 'stern_drin',
@@ -659,6 +672,8 @@ const turmspitze = {
   id: 'c5r6',
   title: 'Die Turmspitze',
   intro: 'Glühende Hitze. In der Mitte des Raums brodelt der Athanor, der große Ofen, seine Glaskuppel beschlagen. Überall zischen Rohre.',
+  auftrag: 'Kühle den Athanor ab, bevor der Turm in Flammen aufgeht: Leite Kühlwasser hinein und beschwere das Sicherheitsventil richtig. Der Meister hat eine Notfallanweisung an die Wand gehängt.',
+  outro: 'Der Turm ist gerettet – und mit ihm dein Meister, wenn auch ein ganzes Stück kleiner als sonst.',
   env: TOWER_ENV({ size: [6.2, 6.0, 3.3], ceiling: { type: 'dome', base: '#3a2a20' }, ambient: 0.14, lights: [{ pos: [0, 2.8, -0.4], color: '#ffa060', intensity: 3.8, dist: 10, shadow: true }, { pos: [2.4, 1.8, 2.0], color: '#ffd0a0', intensity: 1.2, dist: 6 }] }),
   items: {
     handschuh: { name: 'Lederhandschuh', icon: 'handschuh', desc: 'Ein dicker, hitzefester Handschuh.' },
@@ -677,13 +692,13 @@ const turmspitze = {
       type: 'switches', title: 'Ventilhebel 1–8', rows: 2, cols: 4, look: 'lever',
       cells: ['1', '2', '3', '4', '5', '6', '7', '8'], code: VENT_CODE, clues: ['rohrplan', 'meisternotiz'],
       hint: 'Hebel oben = Ventil offen. Öffne genau die richtigen Ventile.',
-      solve: gateSolve('ok:waage', 'Wasser rauscht durch die Rohre. Der Athanor zischt – doch der Druck reicht noch nicht ganz.', FINAL, 'success'),
+      solve: gateStep('ok:waage', 'Wasser rauscht durch die Rohre, der Athanor zischt – doch der Druck reicht noch nicht ganz. Das Sicherheitsventil braucht Gewicht.', FINAL, 'success'),
     },
     waage: {
       type: 'subset', title: 'Sicherheitsventil – Gegengewicht', target: 21,
       weights: [{ item: 'gew4', value: 4 }, { item: 'gew7', value: 7 }, { item: 'gew10', value: 10 }, { item: 'gew15', value: 15 }],
       code: ['gew4', 'gew7', 'gew10'], needItems: ['gew4', 'gew7', 'gew10'], clues: ['meisternotiz', 'manometer'],
-      solve: [['take', 'gew4'], ['take', 'gew7'], ['take', 'gew10'], ...gateSolve('ok:ventile', 'Das Sicherheitsventil senkt sich und hält. Der Druck stimmt!', FINAL, 'success')],
+      solve: [['take', 'gew4'], ['take', 'gew7'], ['take', 'gew10'], ...gateStep('ok:ventile', 'Das Sicherheitsventil senkt sich und hält – der Druck stimmt! Jetzt muss nur noch das Kühlwasser den Weg in den Athanor finden.', FINAL, 'success')],
     },
   },
   objects: [
@@ -737,8 +752,8 @@ export default {
   prolog: [
     'Ein Turm am Rand des Moores, im Jahr 1612.',
     'Seit drei Jahren bist du Lehrling bei Meister Aurelius, dem Alchemisten. Heute Nacht hat dich ein Grollen geweckt: Der Athanor, sein großer Ofen ganz oben im Turm, läuft heiß.',
-    'Vom Meister fehlt jede Spur. Die Türen zwischen den Stockwerken hat er mit seinen eigenen Rätseln gesichert – wie immer.',
-    'Du musst hinauf, bevor der Turm in Flammen aufgeht.',
+    'Der Meister antwortet nicht auf dein Rufen. Die Türen zwischen den Stockwerken hat er mit seinen eigenen Rätseln gesichert – wie immer.',
+    'Du musst hinauf, bevor der Turm in Flammen aufgeht – doch schon die Tür des Kräuterkellers, in dem du schläfst, ist verriegelt.',
   ],
   epilog: 'Meister Aurelius sitzt auf deiner Schulter und schimpft, während die Wirkung seines Schrumpftranks langsam nachlässt. „Ein winziger Fehler in der Rezeptur“, murmelt er. „Aber du, mein Lehrling – du hast heute Nacht mehr gelernt als in drei Jahren.“ Draußen geht über dem Moor die Sonne auf, um genau 6 Uhr 15.',
   rooms: [keller, labor, bibliothek, schlafgemach, planetarium, turmspitze],

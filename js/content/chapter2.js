@@ -127,10 +127,10 @@ function bunkSvg(nums, labels, uv, uvTexts, title) {
     const num = nums[row];
     g += `<rect x="60" y="${y}" width="680" height="220" rx="8" fill="#3c4650" stroke="#151a1e" stroke-width="6"/>`;
     g += `<rect x="90" y="${y + 120}" width="620" height="70" rx="12" fill="#6f87a0"/><rect x="100" y="${y + 100}" width="150" height="40" rx="14" fill="#e8e8e8"/>`;
-    g += `<rect x="90" y="${y + 20}" width="620" height="78" fill="#d9d3c4" opacity="0.92"/>`;
+    g += `<rect x="90" y="${y + 20}" width="620" height="78" fill="${uv ? '#2e2850' : '#d9d3c4'}" opacity="0.92"/>`;
     g += `<rect x="640" y="${y + 30}" width="70" height="40" rx="4" fill="#111"/><text x="675" y="${y + 59}" font-family="${F.mono}" font-size="26" text-anchor="middle" fill="#ffd34a">${num}</text>`;
     if (labels[row]) g += `<rect x="430" y="${y + 34}" width="180" height="46" rx="4" fill="#fff"/><text x="520" y="${y + 66}" font-family="${F.hand}" font-size="34" text-anchor="middle" fill="#123">${labels[row]}</text>`;
-    if (uv) g += `<text x="115" y="${y + 74}" font-family="${F.hand}" font-size="42" text-anchor="start" fill="#d9a8ff" style="filter:url(#glow)">${uvTexts[row]}</text>`;
+    if (uv) g += `<text x="115" y="${y + 74}" font-family="${F.hand}" font-size="42" text-anchor="start" fill="#e4ff5a" style="filter:url(#glow)">${uvTexts[row]}</text>`;
   });
   return svg(800, 600, g, `<filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
 }

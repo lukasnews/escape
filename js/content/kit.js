@@ -131,4 +131,5 @@ export function gate({ id = 'ausgang', name, prop, at, p = {}, lock, item, flag,
     ],
   };
 }
-export const gateSolve = (flag, msg, exitMsg, sound = 'door') => [['say', msg], ['if', flag, EXIT_FX(exitMsg, sound)]];
+// Zwischenmeldung nur, solange der zweite Teil (Gegenstand) noch fehlt – sonst direkt der Ausgang
+export const gateSolve = (flag, msg, exitMsg, sound = 'door') => [['if', flag, EXIT_FX(exitMsg, sound), [['say', msg]]]];

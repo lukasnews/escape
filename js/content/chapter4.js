@@ -1,6 +1,9 @@
 // Kapitel IV – Die Schwarze Möwe (Piratenschiff)
 import { F, svg, text, paper, esc, I, clockFace } from './art.js';
-import { DIGITS, note, addIcons, ico, pickup, search, looker, locked, useOn, gate, gateSolve, EXIT_FX, hint } from './kit.js';
+import { DIGITS, note, addIcons, ico, pickup, search, looker, locked, useOn, gate, EXIT_FX, hint } from './kit.js';
+// Wie gateSolve, aber die Zwischenmeldung erscheint nur, solange das zweite Schloss noch zu ist.
+const gateStep = (flag, msg, exitMsg, sound = 'door') => [['if', flag, EXIT_FX(exitMsg, sound), [['say', msg]]]];
+
 
 const SHIP_ENV = (extra = {}) => ({
   size: [5.6, 5.6, 2.7],
@@ -75,6 +78,8 @@ const brigg = {
   id: 'c4r1',
   title: 'Die Brigg',
   intro: 'Du erwachst auf feuchtem Stroh. Vor dir Gitterstäbe, irgendwo gluckert Wasser. Die Wache ist nirgends zu sehen.',
+  auftrag: 'Raus aus der Zelle! Die Gittertür hält eine Kette mit Zahlenschloss – und ein Türschloss, dessen Schlüssel unerreichbar draußen hängt. Durchsuche zuerst dein Lager: Vielleicht hat ein früherer Gefangener etwas hinterlassen.',
+  outro: 'Auf Zehenspitzen schleichst du an der leeren Wachstube vorbei. Eine Leiter führt in den Laderaum – von dort geht es ungesehen weiter nach oben.',
   env: SHIP_ENV({ size: [5.0, 5.2, 2.6], ambient: 0.13, lights: [{ pos: [0, 2.2, -1.6], color: '#ffb060', intensity: 3.5, dist: 7, shadow: true }, { pos: [0, 2.0, 1.2], color: '#ffd8a0', intensity: 1.4, dist: 5 }] }),
   items: {
     zettel: { name: 'Zerknitterter Zettel', icon: 'zettel', desc: 'Eine Nachricht eines früheren Gefangenen.', view: 'zettel' },
@@ -89,7 +94,7 @@ const brigg = {
     zettel: { title: 'Zerknitterter Zettel', svg: zettelBrigg },
   },
   locks: {
-    kette: { type: 'dial', title: 'Kette – Zahlenschloss', wheels: 4, alphabet: DIGITS, code: '3684', clues: ['zettel', 'ritzungen'], solve: gateSolve('aufgesperrt', 'Das Zahlenschloss springt auf. Rasselnd rutscht die Kette zu Boden.', 'Die Gittertür schwingt auf. Leise schleichst du hinaus.') },
+    kette: { type: 'dial', title: 'Kette – Zahlenschloss', wheels: 4, alphabet: DIGITS, code: '3684', clues: ['zettel', 'ritzungen'], solve: gateStep('aufgesperrt', 'Das Zahlenschloss springt auf, rasselnd rutscht die Kette zu Boden. Jetzt hält nur noch das Türschloss – und dessen Schlüssel hängt draußen am Brett.', 'Die Gittertür schwingt auf. Leise schleichst du hinaus.') },
   },
   combos: [{ a: 'nagel', b: 'schnur', do: [['take', 'nagel'], ['take', 'schnur'], ['give', 'angel'], ['say', 'Du knotest den krummen Nagel an die Schnur – eine Behelfsangel!']] }],
   objects: [
@@ -158,6 +163,8 @@ const laderaum = {
   id: 'c4r2',
   title: 'Der Laderaum',
   intro: 'Fässer, Kisten, Taue – und es raschelt in den Ecken. Eine Luke führt nach oben, aber sie ist verriegelt.',
+  auftrag: 'Die Luke nach oben ist mit einem Buchstabenschloss und einem verklemmten Riegel gesichert. Die Ladeliste neben der Luke verrät, wie die Losung entsteht.',
+  outro: 'Du drückst die Luke einen Spalt auf und spähst hinaus: das Kanonendeck, menschenleer. Von oben dringt Gegröle herab – die Mannschaft feiert.',
   env: SHIP_ENV({ size: [6.0, 6.0, 2.6], ambient: 0.12, lights: [{ pos: [-1.2, 2.2, 0.8], color: '#ffb060', intensity: 3.2, dist: 8, shadow: true }] }),
   items: {
     laterne_aus: { name: 'Laterne (aus)', icon: 'laterne_aus', desc: 'Eine Öllaterne. Es ist noch Öl darin, aber sie brennt nicht.' },
@@ -171,7 +178,7 @@ const laderaum = {
       type: 'dial', title: 'Luke – Buchstabenschloss', wheels: 4,
       alphabet: ['A', 'E', 'K', 'L', 'M', 'O', 'Ö', 'R', 'S', 'T', 'W', 'Z'],
       code: ['M', 'Ö', 'W', 'E'], clues: ['stapel', 'ladeliste'],
-      solve: gateSolve('riegel_ab', 'Klick! Das Buchstabenschloss springt auf.', 'Du stemmst die Luke auf und kletterst nach oben.'),
+      solve: gateStep('riegel_ab', 'Klick! Das Buchstabenschloss springt auf. Doch der rostige Riegel darunter rührt sich nicht – da hilft nur ein kräftiger Hebel.', 'Du stemmst die Luke auf und kletterst nach oben.'),
     },
   },
   combos: [{ a: 'laterne_aus', b: 'streichhoelzer', do: [['take', 'laterne_aus'], ['take', 'streichhoelzer'], ['give', 'laterne'], ['sound', 'match'], ['say', 'Du zündest den Docht an. Warmes Licht flackert auf.']] }],
@@ -286,6 +293,8 @@ const kanonendeck = {
   id: 'c4r3',
   title: 'Das Kanonendeck',
   intro: 'Vier schwere Kanonen, Kugeln und Pulverfässer. Durch die Stückpforten blitzt das Meer. Ein Munitionsaufzug führt weiter nach oben.',
+  auftrag: 'Der Munitionsaufzug ist dein Weg nach oben – doch seine Sperre ist eingerastet, und die Kurbel fehlt. Der Stückmeister hat eine Notiz am Balken hinterlassen.',
+  outro: 'Der Aufzug ruckelt nach oben und hält mit einem Quietschen. Es riecht nach Fischsuppe und Rauch – du bist in der Kombüse gelandet.',
   env: SHIP_ENV({ size: [6.4, 6.0, 2.5], ambient: 0.18, lights: [{ pos: [0, 2.1, 0], color: '#ffc080', intensity: 4.5, dist: 10, shadow: true }] }),
   items: {
     flaggenbuch: { name: 'Signalbuch', icon: 'flaggenbuch', desc: 'Ein altes Signalbuch der Marine mit Holzschnitten.', view: 'flaggenbuch' },
@@ -303,9 +312,9 @@ const kanonendeck = {
       left: ['mob', 'krank', 'aus', 'arzt'].map((id) => ({ id: 'f_' + id, svg: flagSvg(id) })),
       right: ['gefahr', 'arzt', 'wasser', 'mob', 'lotse', 'aus', 'krank', 'ergeben'].map((id) => ({ id, label: FLAGS[id].name })),
       code: ['mob', 'krank', 'aus', 'arzt'], clues: ['flaggenbuch', 'signaltafel'],
-      solve: [['give', 'kurbel'], ['sound', 'mech'], ['say', 'Die Schranktür springt auf. Darin: eine eiserne Kurbel!']],
+      solve: [['give', 'kurbel'], ['sound', 'mech'], ['say', 'Die Schranktür springt auf. Darin: eine eiserne Kurbel – genau so eine fehlt am Munitionsaufzug!']],
     },
-    sperre: { type: 'dial', title: 'Munitionsaufzug – Sperre', wheels: 3, alphabet: DIGITS, code: '795', clues: ['notiz', 'kanone1', 'kanone2', 'kanone4'], solve: gateSolve('kurbel_drin', 'Die Sperre löst sich mit einem Klacken.', 'Du kurbelst den Aufzug herunter, kletterst hinein und ziehst dich Stück für Stück nach oben.') },
+    sperre: { type: 'dial', title: 'Munitionsaufzug – Sperre', wheels: 3, alphabet: DIGITS, code: '795', clues: ['notiz', 'kanone1', 'kanone2', 'kanone4'], solve: gateStep('kurbel_drin', 'Die Sperre löst sich mit einem Klacken. Ohne Kurbel auf der Achse bewegt sich der Aufzug aber keinen Zentimeter.', 'Du kurbelst den Aufzug herunter, kletterst hinein und ziehst dich Stück für Stück nach oben.') },
   },
   objects: [
     gate({ id: 'aufzug', name: 'Munitionsaufzug', prop: 'door', at: { wall: 0, x: 1.6 }, p: { style: 'wood', w: 0.9, h: 1.7, color: '#4a2c14' }, lock: 'sperre', item: 'kurbel', flag: 'kurbel_drin',
@@ -353,6 +362,8 @@ const kombuese = {
   id: 'c4r4',
   title: 'Die Kombüse',
   intro: 'Es riecht nach Fischsuppe und Rauch. In der Hängematte schnarcht der Smutje. Ein Speiseaufzug führt hinauf zur Offiziersmesse.',
+  auftrag: 'Der Speiseaufzug fährt hinauf zur Offiziersmesse – aber nur mit Essen für die Kapitänin. Koch die Kapitänssuppe! Das Rezept an der Wand verrät, worauf es ankommt.',
+  outro: 'Oben stellst du die Terrine in der leeren Offiziersmesse ab und huschst weiter. Hinter der nächsten Tür liegt die Kartenkammer des Navigators – direkt neben der Kapitänskajüte.',
   env: SHIP_ENV({ size: [5.6, 5.4, 2.6], ambient: 0.17, lights: [{ pos: [0.6, 2.2, 0], color: '#ffb070', intensity: 4, dist: 9, shadow: true }, { pos: [-1.5, 0.6, -2.2], color: '#ff7a30', intensity: 1.5, dist: 3, when: 'herd_an' }] }),
   items: {
     bierkrug: { name: 'Leerer Krug', icon: 'bierkrug', desc: 'Ein leerer Holzkrug.' },
@@ -366,7 +377,7 @@ const kombuese = {
       type: 'sequence', mode: 'buttons', title: 'Zutaten in den Kessel geben', length: 4,
       buttons: ZUTATEN.map(([id, label, color]) => ({ id, label, color })),
       code: ['kartoffel', 'fisch', 'zwiebel', 'salz'], clues: ['rezept', 'vorrat'],
-      solve: [['give', 'suppe'], ['sound', 'success'], ['say', 'Die Suppe brodelt und duftet. Du füllst sie in eine Terrine.']],
+      solve: [['give', 'suppe'], ['sound', 'success'], ['say', 'Die Suppe brodelt und duftet. Du füllst sie in eine Terrine – damit fällst du am Speiseaufzug garantiert nicht auf.']],
     },
   },
   objects: [
@@ -456,6 +467,8 @@ const kartenkammer = {
   id: 'c4r5',
   title: 'Die Kartenkammer',
   intro: 'Seekarten, Zirkel und ein großer Globus. Hier plant der Navigator den Kurs. Die Tür zur Kapitänskajüte hat ein Schlüsselloch – und ein Buchstabenschloss.',
+  auftrag: 'Hinter der Tür liegt die Kapitänskajüte – und dort die Schatzkarte. Du brauchst einen Schlüssel und eine Losung. Der Navigator schreibt alles in sein Logbuch; vielleicht liegt es auf dem Kartentisch.',
+  outro: 'Du schlüpfst in die Kapitänskajüte. Von Deck dröhnt das Lachen der Kapitänin herab – noch hast du ein wenig Zeit.',
   env: SHIP_ENV({ size: [5.6, 5.6, 2.7], wall: { type: 'wood', base: '#6a4426' }, ambient: 0.2, lights: [{ pos: [0, 2.3, 0], color: '#ffd090', intensity: 5, dist: 10, shadow: true }] }),
   items: {
     lupe: { name: 'Lupe', icon: 'lupe', desc: 'Eine Lupe mit Messinggriff.' },
@@ -469,8 +482,8 @@ const kartenkammer = {
     chronoface: { title: 'Chronometer', svg: clockFace(12, 0, { label: 'GREENWICH' }) },
   },
   locks: {
-    tuer: { type: 'dial', title: 'Kajütentür – Buchstabenschloss', wheels: 4, alphabet: ['D', 'G', 'K', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T'], code: ['G', 'O', 'L', 'D'], clues: ['seekarte+', 'logbuch'], solve: gateSolve('aufgeschlossen', 'Die Buchstabenringe rasten ein.', 'Die Tür zur Kapitänskajüte schwingt lautlos auf.') },
-    chronometer: { type: 'clock', title: 'Chronometer stellen', wheels: 2, alphabets: [['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']], code: ['3', '00'], clues: ['merkzettel', 'logbuch'], solve: [['give', 'kajuetenschluessel'], ['sound', 'chime'], ['say', 'Der Chronometer schlägt leise – und unten springt eine flache Schublade auf. Darin liegt ein verzierter Messingschlüssel!']] },
+    tuer: { type: 'dial', title: 'Kajütentür – Buchstabenschloss', wheels: 4, alphabet: ['D', 'G', 'K', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T'], code: ['G', 'O', 'L', 'D'], clues: ['seekarte+', 'logbuch'], solve: gateStep('aufgeschlossen', 'Die Buchstabenringe rasten ein. Darunter wartet noch ein Schlüsselloch aus Messing.', 'Die Tür zur Kapitänskajüte schwingt lautlos auf.') },
+    chronometer: { type: 'clock', title: 'Chronometer stellen', wheels: 2, alphabets: [['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']], code: ['3', '00'], clues: ['merkzettel', 'logbuch'], solve: [['give', 'kajuetenschluessel'], ['sound', 'chime'], ['say', 'Der Chronometer schlägt leise – und unten springt eine flache Schublade auf. Darin liegt ein verzierter Messingschlüssel – wie gemacht für die Kajütentür!']] },
   },
   objects: [
     gate({ id: 'tuer', name: 'Tür zur Kapitänskajüte', prop: 'door', at: { wall: 0, x: -1.2 }, p: { style: 'wood', deco: 'letters', color: '#3a1e0c' }, lock: 'tuer', item: 'kajuetenschluessel', flag: 'aufgeschlossen',
@@ -553,6 +566,8 @@ const kajuete = {
   id: 'c4r6',
   title: 'Die Kapitänskajüte',
   intro: 'Samtvorhänge, ein schwerer Schreibtisch, ein Papagei auf seiner Stange. Irgendwo hier muss die Schatzkarte sein. Durch das Heckfenster glitzert das Meer.',
+  auftrag: 'Finde die Schatzkarte und entkomme durch das Heckfenster. Kapitänin Rabenfeder hat ihre Geheimnisse gut versteckt – vielleicht verrät ihr Tagebuch mehr.',
+  outro: 'Mit der Karte unter dem Hemd kletterst du am Heck entlang nach oben. Über dir knarren die Masten – das Oberdeck, und dort hängt das Beiboot.',
   env: SHIP_ENV({ size: [6.0, 5.6, 2.8], wall: { type: 'wood', base: '#5a3018' }, ambient: 0.2, lights: [{ pos: [0, 2.4, 0], color: '#ffc880', intensity: 5, dist: 10, shadow: true }] }),
   items: {
     fensterschluessel: { name: 'Fensterschlüssel', icon: 'fensterschluessel', desc: 'Ein kleiner Schlüssel mit eckigem Griff.' },
@@ -561,8 +576,8 @@ const kajuete = {
   },
   views: { sternbuch: { title: 'Sternbilder für Seeleute', svg: sternbuch }, kistendeckel: { title: 'Deckel der Seekiste', svg: kistendeckel }, tagebuch: { title: 'Tagebuch', svg: tagebuch }, papagei: { title: 'Kapitän Kraah', svg: papageiSpruch }, bildnis: { title: 'Bildnis', svg: bildnis } },
   locks: {
-    safe: { type: 'dial', title: 'Safe – Zahlenschloss', wheels: 4, alphabet: DIGITS, code: '1924', clues: ['tagebuch', 'papagei'], solve: [['give', 'fensterschluessel'], ['sound', 'unlock'], ['say', 'Die Safetür schwingt auf. Kein Gold – nur ein kleiner Schlüssel mit eckigem Griff.']] },
-    kiste: { type: 'switches', title: 'Seekiste – Sternenraster', rows: 4, cols: 4, look: 'tile', code: STAR_GRIDS.Rabe, clues: ['sternbuch', 'kistendeckel'], hint: 'Drücke die Felder, an denen Sterne stehen.', solve: [['give', 'schatzkarte'], ['sound', 'mech'], ['say', 'Ein Klicken – der Deckel hebt sich. Darin, eingewickelt in Wachstuch: die Schatzkarte!']] },
+    safe: { type: 'dial', title: 'Safe – Zahlenschloss', wheels: 4, alphabet: DIGITS, code: '1924', clues: ['tagebuch', 'papagei'], solve: [['give', 'fensterschluessel'], ['sound', 'unlock'], ['say', 'Die Safetür schwingt auf. Kein Gold – nur ein kleiner Schlüssel mit eckigem Griff, wie für ein Fensterschloss.']] },
+    kiste: { type: 'switches', title: 'Seekiste – Sternenraster', rows: 4, cols: 4, look: 'tile', code: STAR_GRIDS.Rabe, clues: ['sternbuch', 'kistendeckel'], hint: 'Drücke die Felder, an denen Sterne stehen.', solve: [['give', 'schatzkarte'], ['sound', 'mech'], ['say', 'Ein Klicken – der Deckel hebt sich. Darin, eingewickelt in Wachstuch: die Schatzkarte! Jetzt nichts wie raus hier.']] },
   },
   objects: [
     { id: 'fenster', name: 'Heckfenster', prop: 'skywindow', at: { wall: 0, x: 0, y: 0.9 }, p: { w: 2.4, h: 1.2, sunset: true }, rules: [
@@ -634,6 +649,8 @@ const oberdeck = {
   id: 'c4r7',
   title: 'Das Oberdeck',
   intro: 'Nacht. Ein kühler Wind bläht die Segel. Die Wache döst am Bug. An der Reling hängt das Beiboot – deine Fahrkarte in die Freiheit.',
+  auftrag: 'Das Beiboot ist deine Fahrkarte in die Freiheit. Du brauchst eine Kurbel für die Winde und etwas, das die festgezurrten Knoten löst. Auf beiden Kisten an Deck kleben Zettel.',
+  outro: 'Leise tauchen die Ruder ins Wasser. Die Laternen der Schwarzen Möwe werden kleiner und kleiner – vor dir liegt nur noch das offene Meer.',
   env: SHIP_ENV({ size: [7.0, 6.4, 3.6], ceiling: { type: 'stars', base: '#0a1230' }, wall: { type: 'wood', base: '#3a2414' }, floor: { type: 'planks', base: '#6a4a2a' }, fog: '#050a18', ambient: 0.22, exposure: 1.05, particles: 'stars', trim: null, lights: [{ pos: [0, 3.2, 0], color: '#9ab0ff', intensity: 3, dist: 12, shadow: true }, { pos: [-2.4, 2.2, -2], color: '#ffb060', intensity: 2.5, dist: 6 }] }),
   items: {
     kurbel: { name: 'Davitkurbel', icon: 'kurbel', desc: 'Eine schwere Kurbel für die Bootswinde.' },
@@ -692,7 +709,7 @@ export default {
     'Die Karibik, im Jahr 1724.',
     'Du warst nur auf ein Glas Limonade im Hafen von Port Rosa – dann wurde alles schwarz. Als du aufwachst, schaukelt der Boden: Du bist an Bord der Schwarzen Möwe, dem gefürchtetsten Piratenschiff der Smaragdsee.',
     'Kapitänin Mara Rabenfeder braucht Matrosen. Freiwillig oder nicht.',
-    'Doch du hast gehört, dass sie eine Schatzkarte besitzt … Wenn du schon fliehst, dann nicht mit leeren Händen.',
+    'Doch du hast gehört, dass sie eine Schatzkarte besitzt … Wenn du schon fliehst, dann nicht mit leeren Händen. Zuerst aber musst du aus der Brigg heraus, in die man dich gesperrt hat.',
   ],
   epilog: 'Im Morgengrauen erreichst du eine kleine Insel. Du breitest die Schatzkarte im Sand aus – und erkennst die Küstenlinie wieder. Das rote Kreuz liegt genau hier. Die Schwarze Möwe ist nur noch ein Punkt am Horizont, und du hast einen Spaten zu suchen.',
   rooms: [brigg, laderaum, kanonendeck, kombuese, kartenkammer, kajuete, oberdeck],

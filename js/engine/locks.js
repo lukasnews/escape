@@ -225,6 +225,8 @@ function sequence(L, ctx, wrap) {
     wrap.append(strip, kb, el('div', 'lock-hint', 'Spiele die richtige Melodie.'));
     return;
   }
+  // SVG-Beschriftungen automatisch erkennen (auch ohne svg: true)
+  for (const b of L.buttons || []) if (typeof b.label === 'string' && b.label.trim().startsWith('<svg')) b.svg = true;
   const slots = el('div', 'seq-slots');
   const renderSlots = (cls = '') => {
     slots.className = 'seq-slots ' + cls;
