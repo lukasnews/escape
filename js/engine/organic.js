@@ -520,7 +520,7 @@ export const ORGANIC = {
 
   palm(p, c) {
     const g = new THREE.Group();
-    const h0 = pot(g, p.potColor || '#7a5a3a', 0.24, 0.42);
+    const h0 = p.pot === false ? 0 : pot(g, p.potColor || '#7a5a3a', 0.24, 0.42);
     const H = p.h || 1.6;
     const R = rng(nextSeed());
     const trunkPts = [[0, h0, 0], [0.04, h0 + H * 0.4, 0.02], [0.02, h0 + H * 0.8, -0.02], [0.06, h0 + H, 0]];

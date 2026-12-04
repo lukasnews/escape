@@ -333,7 +333,7 @@ function subset(L, ctx, wrap) {
   };
   if (!available.length) list.appendChild(el('div', 'lock-hint', 'Du hast noch keine Gewichte. Suche sie im Raum!'));
   for (const w of available) {
-    const b = el('button', 'weight-btn', `<span class="wv">${w.value}</span><small>Deben</small>`);
+    const b = el('button', 'weight-btn', `<span class="wv">${w.value}</span><small>${L.unit || 'Deben'}</small>`);
     b.onclick = () => {
       if (wrap.dataset.done) return;
       ctx.audio.play('tick');

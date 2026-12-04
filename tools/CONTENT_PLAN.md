@@ -12,7 +12,7 @@ Nach jedem Kapitel: `npm run verify`, `node tools/e2e.mjs <ids>`, Commit.
 | 4 | Die Schwarze Möwe (Piratenschiff) | ship | 7 | fertig |
 | 5 | Der Turm des Alchemisten | tower | 6 | fertig |
 | 6 | Tiefseestation Abyssos | deep | 5 | fertig |
-| 7 | Der Dschungeltempel | jungle | 7 | |
+| 7 | Der Dschungeltempel | jungle | 7 | fertig |
 | 8 | Zirkus Fantastico | circus | 5 | |
 | 9 | Der Nachtexpress | train | 6 | |
 | 10 | Das Gewächshaus der Botanikerin | garden | 4 | |

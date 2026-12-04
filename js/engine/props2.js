@@ -408,6 +408,7 @@ const P2 = {
     m.position.set(0, h / 2, 0.08);
     g.add(m);
     c.tick((t) => (tex.offset.y = t * 0.9));
+    if (p.on !== undefined) c.update(() => (m.visible = condOrBool(c, p.on)));
     // Becken + Felsen
     const pool = new THREE.Mesh(new THREE.CircleGeometry(w * 0.9, 28), std('#2a6a7a', 0.08, 0.2, { emissive: new THREE.Color('#103a4a'), emissiveIntensity: 0.5 }));
     pool.rotation.x = -Math.PI / 2;
@@ -1900,6 +1901,23 @@ P2.beacon = (p, c) => {
     glass.material.emissiveIntensity = lit ? 0.6 + k * 2 : 0.1;
     L.intensity = lit ? 0.4 + k * 1.6 : 0;
   });
+  return g;
+};
+
+
+// Kleiner Steinhaufen (durchsuchbares Geröll)
+P2.stoneheap = (p, c) => {
+  const g = new THREE.Group();
+  const sm = MAT.stone(p.color || '#8a8266');
+  const n = p.n || 9;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.4;
+    const r = (i / n) * 0.35;
+    const s = 0.08 + ((i * 37) % 10) / 70;
+    const m = new THREE.Mesh(blobGeo(s, 0.8, 3, nextSeed(), 12, 9), sm);
+    m.position.set(Math.cos(a) * r, s * 0.7 + (i < 3 ? 0.12 : 0), 0.3 + Math.sin(a) * r * 0.7);
+    g.add(m);
+  }
   return g;
 };
 

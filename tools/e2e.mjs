@@ -121,6 +121,7 @@ async function runRoom(room) {
           const cur = [...L.level.start];
           for (let i = 0; i < sol.length; i++) {
             if (cur[i] !== sol[i]) {
+              if (await page.$('.lock.solved')) break; // schon unterwegs getroffen
               await page.click(`.beam-view .mirror[data-i="${i}"]`);
               cur[i] = sol[i];
             }
