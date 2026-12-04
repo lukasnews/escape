@@ -17,6 +17,8 @@ const UI = {
   hint: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
   eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
   soundOn: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  fsOn: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  fsOff: '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   soundOff: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   left: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -532,6 +534,33 @@ $('#btn-sound').onclick = () => {
 };
 $('#btn-menu').onclick = () => pauseMenu();
 
+// Vollbild: blendet auf Handys die Adressleiste aus (iPhone: über „Zum Home-Bildschirm“)
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsAvailable = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const isTouch = matchMedia('(pointer: coarse)').matches;
+const standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+function enterFullscreen() {
+  const d = document.documentElement;
+  const req = d.requestFullscreen ? d.requestFullscreen({ navigationUI: 'hide' }) : d.webkitRequestFullscreen && d.webkitRequestFullscreen();
+  Promise.resolve(req).then(() => window.screen.orientation && window.screen.orientation.lock && window.screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+}
+function toggleFullscreen() {
+  if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else enterFullscreen();
+}
+const updateFsBtn = () => ($('#btn-fs').innerHTML = fsEl() ? UI.fsOff : UI.fsOn);
+if (fsAvailable && !standalone) {
+  $('#btn-fs').hidden = false;
+  updateFsBtn();
+  $('#btn-fs').onclick = toggleFullscreen;
+  document.addEventListener('fullscreenchange', updateFsBtn);
+  document.addEventListener('webkitfullscreenchange', updateFsBtn);
+}
+// auf Touch-Geräten beim Start eines Raums automatisch in den Vollbildmodus
+const autoFullscreen = () => {
+  if (fsAvailable && !standalone && isTouch && !params.get('test') && store.get('autofs', true) && !fsEl()) enterFullscreen();
+};
+
 window.addEventListener('keydown', (e) => {
   if (e.target && e.target.tagName === 'INPUT') {
     if (e.key === 'Escape') closeModal();
@@ -549,6 +578,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     toggleHotspots();
   } else if (e.key === 'Escape') pauseMenu();
+  else if ((e.key === 'f' || e.key === 'F') && fsAvailable) toggleFullscreen();
   else if (e.key === 'h') openHints();
   else if (/^[1-9]$/.test(e.key)) {
     const id = S.st.inv[+e.key - 1];
@@ -691,6 +721,7 @@ function settings() {
     <div class="settings">
       <label>Grafikqualität <span class="seg" id="seg-q">${[['high', 'Hoch'], ['medium', 'Mittel'], ['low', 'Niedrig']].map(([k, l]) => `<button data-q="${k}" class="${q === k ? 'on' : ''}">${l}</button>`).join('')}</span></label>
       <label>Ton <span class="seg" id="seg-s"><button data-s="on" class="${audio.enabled ? 'on' : ''}">An</button><button data-s="off" class="${audio.enabled ? '' : 'on'}">Aus</button></span></label>
+      ${fsAvailable && !standalone ? `<label>Vollbild beim Start (Handy) <span class="seg" id="seg-fs"><button data-f="on" class="${store.get('autofs', true) ? 'on' : ''}">An</button><button data-f="off" class="${store.get('autofs', true) ? '' : 'on'}">Aus</button></span></label>` : ''}
       <label>Fortschritt <button class="small-btn" id="btn-reset">Zurücksetzen</button></label>
     </div>
     <p class="help">„Niedrig“ empfiehlt sich für schwache Geräte wie einen Raspberry Pi oder ältere Handys.</p>
@@ -703,6 +734,10 @@ function settings() {
   s.querySelectorAll('#seg-s button').forEach((b) => (b.onclick = () => {
     audio.setEnabled(b.dataset.s === 'on');
     updateSoundBtn();
+    settings();
+  }));
+  s.querySelectorAll('#seg-fs button').forEach((b) => (b.onclick = () => {
+    store.set('autofs', b.dataset.f === 'on');
     settings();
   }));
   s.querySelector('#btn-reset').onclick = () => {
@@ -777,6 +812,7 @@ function startRoom(id) {
       <p>${esc(room.intro || '')}</p>${room.auftrag ? `<div class="auftrag"><small>Dein Auftrag</small>${esc(room.auftrag)}</div>` : ''}<button class="btn primary" id="btn-start">Los geht's</button></div>`, 'clear');
     s.querySelector('#btn-start').onclick = () => {
       audio.ensure();
+      autoFullscreen();
       clearScreen();
     };
     if (!scene) toast('3D-Darstellung nicht verfügbar (WebGL fehlt).');

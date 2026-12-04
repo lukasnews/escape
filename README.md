@@ -54,6 +54,11 @@ Dauerhaft auf dem Pi z. B. mit nginx: den Ordner nach `/var/www/html/escape` kop
 2. *Source*: „Deploy from a branch“, Branch wählen, Ordner `/ (root)`
 3. Nach kurzer Zeit ist das Spiel unter `https://<name>.github.io/<repo>/` erreichbar.
 
+### Auf dem Handy
+
+- Beim Tippen auf „Los geht's“ wechselt das Spiel automatisch in den Vollbildmodus (Adressleiste weg, Querformat). Abschaltbar in den Einstellungen; der Knopf oben rechts (oder Taste F) schaltet jederzeit um.
+- Noch besser: im Browser-Menü **„Zum Startbildschirm hinzufügen“ / „App installieren“** – dann startet das Spiel wie eine App, immer im Vollbild. Auf dem iPhone (Safari kennt keinen Vollbildmodus für Webseiten) ist das der einzige Weg, die Leiste loszuwerden.
+
 ## Steuerung
 
 | Aktion | Maus / Touch | Tastatur |
