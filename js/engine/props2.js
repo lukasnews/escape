@@ -1883,5 +1883,25 @@ P2.brazier = (p, c) => {
   return g;
 };
 
+
+// Rundumleuchte / Warnlampe (p.color, p.on: Bedingung, Standard an)
+P2.beacon = (p, c) => {
+  const g = new THREE.Group();
+  const col = p.color || '#ff2a20';
+  box(g, 0.16, 0.04, 0.12, MAT.steel('#444'), 0, 0, 0.06);
+  cyl(g, 0.07, 0.07, 0.03, MAT.steel('#333'), 0, 0.04, 0.08, 16);
+  const glass = sph(g, 0.065, std(col, 0.2, 0, { emissive: new THREE.Color(col), emissiveIntensity: 1.6, transparent: true, opacity: 0.85 }), 0, 0.1, 0.08, 16);
+  glass.scale.y = 1.3;
+  const L = lampLight(g, c, 0, 0.12, 0.3, col, 1.4, 4);
+  const on = p.on === undefined ? true : p.on;
+  c.tick((t) => {
+    const lit = condOrBool(c, on);
+    const k = lit ? 0.5 + 0.5 * Math.sin(t * 6) : 0;
+    glass.material.emissiveIntensity = lit ? 0.6 + k * 2 : 0.1;
+    L.intensity = lit ? 0.4 + k * 1.6 : 0;
+  });
+  return g;
+};
+
 Object.assign(PROPS, P2);
 export default P2;

@@ -671,7 +671,7 @@ export const ORGANIC = {
     const g = new THREE.Group();
     const R = rng(nextSeed());
     const col = p.color || '#c03a2a';
-    for (let i = 0; i < (p.n || 6); i++) {
+    for (let i = 0; i < (p.n ?? 6); i++) {
       const s = (p.size || 0.12) * (0.5 + R());
       const x = (R() - 0.5) * 0.5;
       const z = (R() - 0.5) * 0.3;
@@ -991,7 +991,7 @@ export const ORGANIC = {
     }
     const fishes = [];
     const cols = p.colors || ['#ff8a20', '#f0d040', '#3ab0e0', '#e04060', '#ffffff'];
-    for (let i = 0; i < (p.n || 6); i++) {
+    for (let i = 0; i < (p.n ?? 6); i++) {
       const f = fishMesh(0.08 + Math.random() * 0.05, cols[i % cols.length], null);
       tank.add(f);
       fishes.push({ f, ph: Math.random() * 10, sp: 0.3 + Math.random() * 0.4, y: h * (0.2 + Math.random() * 0.55) });
@@ -1406,7 +1406,7 @@ export const ORGANIC = {
     const R = rng(nextSeed());
     const cols = ['#6b2a1e', '#2a4a3a', '#3a2a5a', '#7a5a20', '#1e3a5a', '#5a1a2a'];
     let y = 0;
-    for (let i = 0; i < (p.n || 6); i++) {
+    for (let i = 0; i < (p.n ?? 6); i++) {
       const w = 0.22 + R() * 0.1, h = 0.03 + R() * 0.03, d = 0.16 + R() * 0.05;
       const b = box(g, w, h, d, std(cols[i % cols.length], 0.8), (R() - 0.5) * 0.04, y, 0, (R() - 0.5) * 0.6);
       box(g, w - 0.01, h * 0.8, d - 0.008, std('#efe6cc', 0.9), b.position.x + 0.005, y + h * 0.1, 0.004, b.rotation.y);
