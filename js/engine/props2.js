@@ -767,7 +767,8 @@ const P2 = {
     box(g, w - 0.06, 0.02, 0.4, std('#2a1c10', 1), 0, 0.44, 0.25);
     const kinds = p.kinds || ['flowers', 'fern', 'flowers'];
     kinds.forEach((k, i) => {
-      const sub = PROPS[k]({ ...(p.sub || {}), pot: false, noPot: true, color: (p.colors || [])[i] }, c);
+      const col = (p.colors || [])[i];
+      const sub = PROPS[k]({ ...(p.sub || {}), pot: false, noPot: true, color: col, ...(col && k === 'flowers' ? { colors: [col] } : {}) }, c);
       const sc = p.scale || 0.6;
       sub.position.set(-w / 2 + (i + 0.5) * (w / kinds.length), 0.45 - (k === 'flowers' ? 0.29 * sc : 0), 0.25);
       sub.scale.setScalar(sc);
@@ -2108,6 +2109,32 @@ P2.firebox = (p, c) => {
   // Manometer & Leitungen
   tube(g, [V(-0.7, 1.4, 0.4), V(-0.7, 1.7, 0.4), V(-0.2, 1.9, 0.3)], 0.03, MAT.brass(), 12, 6);
   tube(g, [V(0.7, 1.4, 0.4), V(0.7, 1.8, 0.35), V(0.3, 2.0, 0.3)], 0.03, MAT.copper ? MAT.copper() : MAT.brass(), 12, 6);
+  return g;
+};
+
+// Sonnenuhr auf Säule; Schatten erscheint, wenn p.lit erfüllt ist (Winkel p.angle in Grad, 0 = 12 Uhr)
+P2.sundial = (p, c) => {
+  const g = new THREE.Group();
+  const st = MAT.stone(p.color || '#b8ae98');
+  lathe(g, [[0, 0], [0.2, 0], [0.2, 0.06], [0.12, 0.1], [0.1, 0.7], [0.16, 0.76], [0.16, 0.8], [0, 0.8]], st, 0, 0, 0, 24);
+  const disc = cyl(g, 0.3, 0.3, 0.04, MAT.brass(), 0, 0.8, 0, 40);
+  void disc;
+  for (let i = 0; i < 13; i++) {
+    const a = (-90 + i * 15) * (Math.PI / 180);
+    box(g, 0.012, 0.004, 0.06, std('#3a2a10', 0.6), Math.sin(a) * 0.24, 0.842, -Math.cos(a) * 0.24, -a);
+  }
+  const gn = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.16, 3), MAT.brass());
+  gn.scale.set(0.12, 1, 1);
+  gn.rotation.x = Math.PI / 2;
+  gn.position.set(0, 0.88, 0.02);
+  g.add(gn);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.24), std('#1a1408', 1, 0, { transparent: true, opacity: 0.65 }));
+  sh.rotation.x = -Math.PI / 2;
+  const holder = group(g, 0, 0.843, 0);
+  holder.add(sh);
+  sh.position.set(0, 0, -0.12);
+  holder.rotation.y = -((p.angle || 0) * Math.PI) / 180;
+  if (p.lit) c.update(() => (holder.visible = c.cond(p.lit)));
   return g;
 };
 

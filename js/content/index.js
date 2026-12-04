@@ -7,5 +7,6 @@ import c6 from './chapter6.js';
 import c7 from './chapter7.js';
 import c8 from './chapter8.js';
 import c9 from './chapter9.js';
+import c10 from './chapter10.js';
 
-export const CHAPTERS = [c1, c2, c3, c4, c5, c6, c7, c8, c9];
+export const CHAPTERS = [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10];
