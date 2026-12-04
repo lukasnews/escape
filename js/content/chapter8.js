@@ -69,8 +69,7 @@ const manege = {
     { prop: 'box', at: { wall: 2, x: -1.6, y: 0, z: 0.05 }, p: { w: 0.12, h: 2.6, d: 0.12, color: '#c9a23a' } },
     { prop: 'table', at: { wall: 2, x: 0.8, z: 0.4 }, p: { w: 1.2, d: 0.6, h: 0.8, color: '#6a1a1a' } },
     pickup('nadelkissen', 'Nadelkissen', 'box', { wall: 2, x: 0.6, y: 0.8, z: 0.45 }, 'nadel', 'Du ziehst eine lange Nadel aus dem Nadelkissen.', { w: 0.14, h: 0.08, d: 0.14, color: '#d02a2a' }),
-    { prop: 'jackbox', at: { wall: 2, x: 1.2, y: 0.8, z: 0.45 }, p: { open: 'found_jackbox' } },
-    { id: 'jackbox', name: 'Schachtelteufel', prop: 'box', at: { wall: 2, x: 1.2, y: 0.8, z: 0.44 }, p: { w: 0.4, h: 0.4, d: 0.4, color: '#d02a2a', mat: 'invisible' }, rules: [
+    { id: 'jackbox', name: 'Schachtelteufel', prop: 'jackbox', at: { wall: 2, x: 1.2, y: 0.8, z: 0.45 }, p: { open: 'found_jackbox' }, rules: [
       { use: 'kurbel', if: '!found_jackbox', do: [['take', 'kurbel'], ['set', 'found_jackbox'], ['give', 'vorhangschluessel'], ['sound', 'chime'], ['say', 'Du kurbelst – eine Melodie klimpert, und PENG! Ein Clown springt heraus. In seiner Hand: ein kleiner Messingschlüssel.']] },
       { if: '!found_jackbox', do: [['say', 'Ein Schachtelteufel. Die Kurbel an der Seite fehlt.']] },
       { do: [['say', 'Der Clown wackelt fröhlich.']] },

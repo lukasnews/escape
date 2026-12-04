@@ -1996,5 +1996,120 @@ P2.sack = (p, c) => {
   return g;
 };
 
+// Schmuckkassette mit Klappdeckel (p.color, p.open)
+P2.casket = (p, c) => {
+  const g = new THREE.Group();
+  const w = p.w || 0.3, h = p.h || 0.12, d = p.d || 0.2;
+  const m = std('#ffffff', 0.45, 0.1, { map: noiseTex(p.color || '#2a1a3a', 0.1) });
+  box(g, w, h, d, m, 0, 0, 0);
+  plane(g, w * 0.9, d * 0.9, std(p.inner || '#8a1a2a', 0.9), 0, h + 0.001, 0).rotation.x = -Math.PI / 2;
+  const piv = group(g, 0, h, -d / 2);
+  box(piv, w + 0.01, 0.04, d + 0.01, m, 0, 0, d / 2);
+  box(piv, w * 0.6, 0.006, d * 0.6, MAT.gold(), 0, 0.04, d / 2);
+  box(g, 0.04, 0.04, 0.01, MAT.gold(), 0, h - 0.03, d / 2 + 0.005);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) sph(g, 0.012, MAT.gold(), sx * (w / 2 - 0.02), 0, sz * (d / 2 - 0.02), 8);
+  if (p.gem) {
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.035), std('#e8f4ff', 0.05, 0.2, { transparent: true, opacity: 0.85, emissive: '#6a9ac0', emissiveIntensity: 0.4 }));
+    gem.position.set(0, h + 0.03, 0);
+    gem.visible = false;
+    g.add(gem);
+    c.update(() => (gem.visible = c.cond(p.open)));
+    c.tick((t) => (gem.rotation.y = t));
+  }
+  if (p.open) opener(c, p.open, (v) => (piv.rotation.x = -v * 1.7));
+  return g;
+};
+
+// Blecheimer (p.full = Bedingung für Wasser)
+P2.bucket = (p, c) => {
+  const g = new THREE.Group();
+  const m = MAT.steel(p.color || '#8a8e94');
+  const b = lathe(g, [[0, 0], [0.12, 0], [0.15, 0.28], [0.14, 0.28], [0.11, 0.01], [0, 0.01]], m, 0, 0, 0, 24);
+  void b;
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.006, 6, 24, Math.PI), MAT.steel('#666'));
+  handle.position.y = 0.28;
+  g.add(handle);
+  if (p.full) {
+    const w = cyl(g, 0.14, 0.14, 0.005, std('#3a6a9a', 0.1, 0.1, { transparent: true, opacity: 0.85 }), 0, 0.24, 0, 24);
+    c.update(() => (w.visible = c.cond(p.full)));
+  }
+  return g;
+};
+
+// Hund (p.color, p.lying)
+P2.dog = (p, c) => {
+  const g = new THREE.Group();
+  const col = p.color || '#7a5a3a';
+  const m = std(col, 0.85);
+  const dark = std(p.dark || '#3a2a1a', 0.8);
+  const lying = !!p.lying;
+  const by = lying ? 0.18 : 0.42;
+  const body = new THREE.Mesh(blobGeo(0.22, 0.08, 3, nextSeed(), 20, 14), m);
+  body.scale.set(1.7, 1.0, 1.05);
+  body.position.set(0, by, 0);
+  body.castShadow = true;
+  g.add(body);
+  const head = group(g, 0.38, by + (lying ? 0.08 : 0.2), 0.0);
+  const skull = new THREE.Mesh(blobGeo(0.12, 0.05, 3, nextSeed(), 16, 12), m);
+  skull.castShadow = true;
+  head.add(skull);
+  const snout = new THREE.Mesh(blobGeo(0.07, 0.04, 3, nextSeed(), 12, 8), m);
+  snout.scale.set(1.4, 0.8, 0.9);
+  snout.position.set(0.13, -0.04, 0);
+  head.add(snout);
+  sph(head, 0.025, std('#111', 0.3), 0.22, -0.03, 0, 10);
+  for (const sz of [-1, 1]) {
+    sph(head, 0.016, std('#111', 0.2), 0.08, 0.04, sz * 0.07, 8);
+    const ear = new THREE.Mesh(blobGeo(0.06, 0.05, 3, nextSeed(), 10, 8), dark);
+    ear.scale.set(0.6, 1.3, 0.3);
+    ear.position.set(-0.03, 0.02, sz * 0.11);
+    ear.rotation.x = sz * 0.4;
+    head.add(ear);
+  }
+  if (lying) {
+    for (const sz of [-1, 1]) {
+      const paw = new THREE.Mesh(blobGeo(0.05, 0.03, 3, nextSeed(), 10, 8), m);
+      paw.scale.set(2.6, 0.7, 0.9);
+      paw.position.set(0.35, 0.04, sz * 0.1);
+      g.add(paw);
+    }
+  } else {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(g, 0.035, 0.03, 0.34, m, sx * 0.22, 0, sz * 0.11, 10);
+  }
+  const tail = group(g, -0.36, by + 0.08, 0);
+  tube(tail, [new THREE.Vector3(0, 0, 0), new THREE.Vector3(-0.1, 0.06, 0), new THREE.Vector3(-0.18, 0.16, 0)], 0.022, m, 8, 5);
+  g.scale.setScalar(p.s || 1);
+  const ph = nextSeed() * 6;
+  c.tick((t) => {
+    tail.rotation.y = Math.sin(t * (lying ? 1.5 : 6) + ph) * 0.4;
+    head.rotation.z = Math.sin(t * 0.7 + ph) * 0.05;
+    body.scale.y = 1.0 + Math.sin(t * 2.2) * 0.02;
+  });
+  return g;
+};
+
+// Feuerbüchse einer Dampflok: Kesselrückwand mit runder Feuertür und Glut
+P2.firebox = (p, c) => {
+  const g = new THREE.Group();
+  const iron = MAT.iron ? MAT.iron() : MAT.steel('#2a2a2a');
+  box(g, 1.6, 1.4, 0.5, iron, 0, 0, 0.25);
+  for (let i = 0; i < 5; i++) for (let k = 0; k < 4; k++) sph(g, 0.02, MAT.steel('#555'), -0.7 + i * 0.35, 0.15 + k * 0.38, 0.505, 6);
+  const door = cyl(g, 0.3, 0.3, 0.06, iron, 0, 0.55, 0.52, 28);
+  door.rotation.x = Math.PI / 2;
+  door.position.set(0, 0.55, 0.53);
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.22, 28), MAT.emissive ? MAT.emissive('#ff6a1a', 2.4) : std('#ff6a1a', 0.5));
+  glow.position.set(0, 0.55, 0.565);
+  g.add(glow);
+  for (const sx of [-1, 1]) box(g, 0.05, 0.05, 0.06, MAT.brass(), sx * 0.34, 0.55, 0.53);
+  const l = new THREE.PointLight('#ff7a2a', 1.6, 3.5);
+  l.position.set(0, 0.6, 0.9);
+  g.add(l);
+  c.tick((t) => (l.intensity = 1.4 + Math.sin(t * 9) * 0.2 + Math.sin(t * 23) * 0.15));
+  // Manometer & Leitungen
+  tube(g, [V(-0.7, 1.4, 0.4), V(-0.7, 1.7, 0.4), V(-0.2, 1.9, 0.3)], 0.03, MAT.brass(), 12, 6);
+  tube(g, [V(0.7, 1.4, 0.4), V(0.7, 1.8, 0.35), V(0.3, 2.0, 0.3)], 0.03, MAT.copper ? MAT.copper() : MAT.brass(), 12, 6);
+  return g;
+};
+
 Object.assign(PROPS, P2);
 export default P2;
