@@ -86,7 +86,7 @@ function staticChecks(room) {
   };
   for (const o of room.objects) {
     checkCond(o.show, `Objekt ${o.id || o.prop} (show)`);
-    for (const k of ['open', 'running', 'lit', 'on', 'lens', 'frost', 'slide', 'lever', 'keyIn', 'webs', 'full', 'beam', 'scarab', 'frontOpen', 'gift', 'straps', 'lid', 'done', 'fire', 'chain', 'eyesOn', 'awake', 'glowOn', 'calm']) {
+    for (const k of ['open', 'running', 'lit', 'on', 'lens', 'frost', 'slide', 'lever', 'keyIn', 'webs', 'full', 'beam', 'scarab', 'frontOpen', 'gift', 'straps', 'lid', 'done', 'fire', 'chain', 'eyesOn', 'awake', 'glowOn', 'calm', 'rabbit']) {
       const v = o.p && o.p[k];
       if (typeof v === 'string') checkCond(v, `Objekt ${o.id || o.prop} (p.${k})`);
     }

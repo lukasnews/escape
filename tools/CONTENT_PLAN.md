@@ -13,7 +13,7 @@ Nach jedem Kapitel: `npm run verify`, `node tools/e2e.mjs <ids>`, Commit.
 | 5 | Der Turm des Alchemisten | tower | 6 | fertig |
 | 6 | Tiefseestation Abyssos | deep | 5 | fertig |
 | 7 | Der Dschungeltempel | jungle | 7 | fertig |
-| 8 | Zirkus Fantastico | circus | 5 | |
+| 8 | Zirkus Fantastico | circus | 5 | fertig |
 | 9 | Der Nachtexpress | train | 6 | |
 | 10 | Das Gewächshaus der Botanikerin | garden | 4 | |
 | 11 | Raumfrachter Kassiopeia | space | 7 | |

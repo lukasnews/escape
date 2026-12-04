@@ -1921,5 +1921,80 @@ P2.stoneheap = (p, c) => {
   return g;
 };
 
+
+// Zylinderhut des Zauberers, optional mit Kaninchen (p.rabbit: Bedingung)
+P2.tophat = (p, c) => {
+  const g = new THREE.Group();
+  const black = std('#151418', 0.6);
+  cyl(g, 0.2, 0.2, 0.015, black, 0, 0, 0, 32);
+  const crown = lathe(g, [[0, 0.01], [0.12, 0.01], [0.125, 0.2], [0.13, 0.22], [0, 0.22]], black, 0, 0, 0, 32);
+  void crown;
+  cyl(g, 0.127, 0.127, 0.04, std('#a01a2a', 0.5), 0, 0.025, 0, 32);
+  if (p.rabbit !== undefined) {
+    const r = group(g, 0, 0.18, 0);
+    const fur = std('#f4f2ee', 0.9);
+    sph(r, 0.07, fur, 0, 0.06, 0, 16);
+    for (const sx of [-1, 1]) {
+      const e = sph(r, 0.022, fur, sx * 0.03, 0.17, 0, 10);
+      e.scale.y = 3;
+    }
+    sph(r, 0.01, std('#e05070', 0.4), 0, 0.06, 0.068, 8);
+    for (const sx of [-1, 1]) sph(r, 0.008, std('#111', 0.3), sx * 0.025, 0.08, 0.06, 6);
+    c.update(() => (r.visible = condOrBool(c, p.rabbit)));
+    c.tick((t) => (r.position.y = 0.18 + Math.max(0, Math.sin(t * 2)) * 0.02));
+  }
+  return g;
+};
+
+// Kostümständer: Stange mit hängenden Kostümen (p.items: [{color, w, h, tag}])
+P2.costumerack = (p, c) => {
+  const g = new THREE.Group();
+  const items = p.items || [{ color: '#a02a2a' }, { color: '#2a4aa0' }, { color: '#e0c040' }];
+  const w = p.w || 2.0;
+  const H = p.h || 1.75;
+  const metal = MAT.brass();
+  for (const sx of [-1, 1]) {
+    cyl(g, 0.02, 0.02, H, metal, sx * w / 2, 0, 0, 10);
+    box(g, 0.05, 0.03, 0.5, MAT.steel('#3a3a3a'), sx * w / 2, 0, 0);
+  }
+  const bar = cyl(g, 0.016, 0.016, w, metal, 0, H, 0, 10);
+  bar.rotation.z = Math.PI / 2;
+  bar.position.set(0, H, 0);
+  const step = w / (items.length + 1);
+  items.forEach((it, i) => {
+    const x = -w / 2 + step * (i + 1);
+    const cg = group(g, x, H - 0.06, 0);
+    torus(cg, 0.025, 0.004, MAT.steel('#999'), 0, 0.05, 0);
+    box(cg, 0.3, 0.012, 0.012, MAT.wood('#6a4a2a'), 0, 0, 0);
+    const mat = std('#ffffff', 0.9, 0, { map: fabricTex(it.color, it.pattern || 'velvet'), side: THREE.DoubleSide });
+    hangingCloth(cg, c, it.w || step * 0.8, it.h || 1.1, mat, { folds: 4, depth: 0.04, swing: 0.012, bottomFlare: it.flare ?? 0.4 });
+    if (it.tag) {
+      const tg = group(cg, step * 0.25, -0.12, 0.08);
+      const m = std('#ffffff', 0.8, 0, { map: svgTexture(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="160"><rect width="128" height="160" rx="12" fill="#f4ecd8" stroke="#8a6a3a" stroke-width="8"/><text x="64" y="118" font-family="Georgia" font-size="100" text-anchor="middle" fill="#2a1a10">${it.tag}</text></svg>`, 128) });
+      box(tg, 0.08, 0.1, 0.004, m, 0, -0.05, 0);
+    }
+  });
+  return g;
+};
+
+// Sandsack / Getreidesack (p.color, p.s Größe, p.label)
+P2.sack = (p, c) => {
+  const g = new THREE.Group();
+  const s = p.s || 0.3;
+  const mat = std('#ffffff', 0.95, 0, { map: fabricTex(p.color || '#c8b080', 'plain') });
+  const body = new THREE.Mesh(blobGeo(s * 0.55, 0.15, 2 / (s * 0.55), p.seed || nextSeed()), mat);
+  body.scale.set(1, 1.15, 0.8);
+  body.position.y = s * 0.6;
+  body.castShadow = true;
+  g.add(body);
+  cyl(g, s * 0.12, s * 0.2, s * 0.25, mat, 0, s * 1.15, 0, 10);
+  torus(g, s * 0.13, 0.012, MAT.fabric('#5a4a2a'), 0, s * 1.22, 0).rotation.x = Math.PI / 2;
+  if (p.label) {
+    const m = std('#ffffff', 0.9, 0, { map: svgTexture(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="96"><rect width="128" height="96" fill="#e8dcc0"/><text x="64" y="70" font-family="Georgia" font-weight="700" font-size="58" text-anchor="middle" fill="#2a1a0a">${p.label}</text></svg>`, 128), transparent: false });
+    box(g, s * 0.6, s * 0.45, 0.004, m, 0, s * 0.42, s * 0.46);
+  }
+  return g;
+};
+
 Object.assign(PROPS, P2);
 export default P2;
