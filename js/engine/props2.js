@@ -1274,6 +1274,175 @@ const P2 = {
     return g;
   },
 
+  // ------------------------------------------------------------------ Museum
+  // Dinosaurierskelett (T-Rex-artig) auf Sockel, Blick nach +x
+  dino(p, c) {
+    const g = new THREE.Group();
+    const s = p.s || 1;
+    const k = group(g, 0, 0, 0);
+    k.scale.setScalar(s);
+    const bone = std('#d8ccb0', 0.7, 0, { map: noiseTex('#ffffff', 0.12) });
+    const iron = MAT.iron();
+    box(k, 3.4, 0.12, 0.9, MAT.stone('#5a5650'), 0, 0, 0);
+    // Wirbelsäule: Schwanz – Rücken – Hals
+    const spinePts = [V(-1.9, 1.0, 0), V(-1.2, 1.4, 0), V(-0.4, 1.75, 0), V(0.3, 1.85, 0), V(0.8, 1.9, 0), V(1.05, 2.2, 0), V(1.25, 2.4, 0)];
+    const spine = new THREE.CatmullRomCurve3(spinePts);
+    for (let i = 0; i <= 34; i++) {
+      const t = i / 34;
+      const pt = spine.getPoint(t);
+      const r = 0.035 + Math.sin(t * Math.PI) * 0.05;
+      const v = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), bone);
+      v.position.copy(pt);
+      v.scale.set(1.2, 0.9, 1);
+      k.add(v);
+      if (i % 2 === 0 && t > 0.25 && t < 0.8) {
+        const sp = cyl(k, 0.012, 0.02, 0.12 + Math.sin(t * Math.PI) * 0.1, bone, pt.x, pt.y, 0, 5);
+        void sp;
+      }
+    }
+    // Rippen
+    for (let i = 0; i < 9; i++) {
+      const t = 0.42 + i * 0.035;
+      const pt = spine.getPoint(t);
+      const len = 0.35 + Math.sin(((i + 1) / 10) * Math.PI) * 0.25;
+      for (const d of [-1, 1]) tube(k, [pt.clone(), V(pt.x + 0.04, pt.y - len * 0.4, d * 0.26), V(pt.x + 0.08, pt.y - len, d * 0.18)], 0.014, bone, 10, 5);
+    }
+    // Becken und Beine
+    const hip = spine.getPoint(0.36);
+    const pelvis = new THREE.Mesh(blobGeo(0.16, 0.25, 3, 0.3, 14, 10), bone);
+    pelvis.scale.set(1.6, 0.8, 0.9);
+    pelvis.position.copy(hip).add(V(0, -0.12, 0));
+    k.add(pelvis);
+    for (const d of [-1, 1]) {
+      taperTube(k, [V(hip.x, hip.y - 0.15, d * 0.18), V(hip.x + 0.25, hip.y - 0.65, d * 0.22), V(hip.x - 0.05, hip.y - 1.15, d * 0.2), V(hip.x + 0.08, 0.16, d * 0.2)], 0.06, 0.035, bone, 16, 8);
+      for (const tz of [-0.06, 0, 0.06]) taperTube(k, [V(hip.x + 0.08, 0.16, d * 0.2 + tz), V(hip.x + 0.3, 0.13, d * 0.2 + tz * 2)], 0.02, 0.008, bone, 4, 5);
+    }
+    // Ärmchen
+    const chest = spine.getPoint(0.72);
+    for (const d of [-1, 1]) taperTube(k, [V(chest.x, chest.y - 0.25, d * 0.15), V(chest.x + 0.15, chest.y - 0.45, d * 0.2), V(chest.x + 0.25, chest.y - 0.4, d * 0.2)], 0.025, 0.012, bone, 8, 5);
+    // Schädel mit Kiefer
+    const skull = group(k, 1.3, 2.4, 0);
+    const cran = new THREE.Mesh(blobGeo(0.2, 0.3, 3, 0.77, 18, 12), bone);
+    cran.scale.set(2.2, 1.1, 0.9);
+    cran.position.set(0.22, 0.02, 0);
+    skull.add(cran);
+    const jaw = group(skull, 0, -0.12, 0);
+    const jm = new THREE.Mesh(blobGeo(0.14, 0.25, 3, 0.31, 14, 10), bone);
+    jm.scale.set(2.6, 0.5, 0.8);
+    jm.position.set(0.3, -0.04, 0);
+    jaw.add(jm);
+    for (let i = 0; i < 9; i++) {
+      const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.07, 5), bone);
+      tooth.position.set(0.05 + i * 0.07, -0.13, 0.11);
+      tooth.rotation.x = Math.PI;
+      skull.add(tooth);
+    }
+    const eyeHole = new THREE.Mesh(new THREE.CircleGeometry(0.06, 12), std('#1a1410', 1));
+    eyeHole.position.set(0.1, 0.12, 0.185);
+    skull.add(eyeHole);
+    c.tick((t) => (jaw.rotation.z = -0.12 - Math.max(0, Math.sin(t * 0.4)) * 0.06));
+    // Stützstangen
+    for (const x of [-1.1, 0.4, 1.0]) cyl(k, 0.015, 0.015, spine.getPoint(x < 0 ? 0.15 : x < 0.8 ? 0.5 : 0.85).y, iron, x, 0.12, 0, 6);
+    return g;
+  },
+
+  steamengine(p, c) {
+    const g = new THREE.Group();
+    const iron = std('#2a3a2e', 0.5, 0.6);
+    const brass = MAT.brass();
+    box(g, 2.6, 0.4, 1.0, MAT.stone('#6a4a3a'), 0, 0, 0);
+    // Kessel liegend
+    const boiler = cyl(g, 0.42, 0.42, 1.5, iron, -0.4, 0.82, 0, 28);
+    boiler.rotation.z = Math.PI / 2;
+    boiler.position.set(-0.4, 0.82, 0);
+    for (const x of [-1.05, -0.65, -0.25, 0.15]) {
+      const band = torus(g, 0.425, 0.015, brass, x, 0.82, 0, 28);
+      band.rotation.y = Math.PI / 2;
+    }
+    sph(g, 0.42, iron, -1.15, 0.82, 0, 20).scale.set(0.3, 1, 1);
+    cyl(g, 0.1, 0.12, 1.4, iron, -0.9, 1.2, 0, 16);
+    torus(g, 0.12, 0.02, brass, -0.9, 2.6, 0, 16).rotation.x = Math.PI / 2;
+    // Zylinder + Kolben
+    const cylr = cyl(g, 0.14, 0.14, 0.5, iron, 0.55, 0.62, 0, 16);
+    cylr.rotation.z = Math.PI / 2;
+    cylr.position.set(0.55, 0.62, 0);
+    const rod = cyl(g, 0.025, 0.025, 0.5, MAT.steel('#a8aeb4'), 0.95, 0.62, 0, 8);
+    rod.rotation.z = Math.PI / 2;
+    // Schwungrad
+    const fw = group(g, 1.0, 0.95, 0.42);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 10, 48), std('#8a2a1a', 0.5, 0.4));
+    fw.add(rim);
+    for (let i = 0; i < 8; i++) {
+      const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.08, 0.03), std('#8a2a1a', 0.5, 0.4));
+      sp.rotation.z = (i / 8) * Math.PI;
+      fw.add(sp);
+    }
+    fw.add(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 16).rotateX(Math.PI / 2), brass));
+    box(g, 0.12, 0.95, 0.12, iron, 1.0, 0, 0.42);
+    // Dampfwölkchen am Schornstein
+    const top = group(g, -0.9, 2.65, 0);
+    emitter(top, c, { count: 14, color: '#e8e8e8', size: 0.12, rise: 0.25, spread: 0.06, life: 4, opacity: 0.2, grow: 3 });
+    c.tick((t) => {
+      fw.rotation.z = -t * 0.8;
+      rod.position.x = 0.95 + Math.sin(t * 0.8) * 0.12;
+    });
+    return g;
+  },
+
+  starprojector(p, c) {
+    const g = new THREE.Group();
+    const dark = std('#1a1c24', 0.35, 0.7);
+    cyl(g, 0.3, 0.4, 0.12, dark, 0, 0, 0, 20);
+    cyl(g, 0.08, 0.1, 1.1, dark, 0, 0.12, 0, 12);
+    const arm = group(g, 0, 1.3, 0);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.1, 12), dark);
+    beam.rotation.z = Math.PI / 2 - 0.4;
+    arm.add(beam);
+    const dots = [];
+    for (const d of [-1, 1]) {
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 16), dark);
+      const pos = V(Math.cos(0.4) * 0.6 * d, Math.sin(0.4) * 0.6 * d, 0);
+      ball.position.copy(pos);
+      arm.add(ball);
+      for (let i = 0; i < 26; i++) {
+        const u = Math.random() * Math.PI * 2;
+        const v = Math.acos(2 * Math.random() - 1);
+        const dot = new THREE.Mesh(new THREE.CircleGeometry(0.014, 6), std('#ffffff', 1, 0, { emissive: new THREE.Color('#d0e0ff'), emissiveIntensity: 1 }));
+        const n = V(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u));
+        dot.position.copy(pos).add(n.clone().multiplyScalar(0.242));
+        dot.lookAt(pos.clone().add(n.multiplyScalar(2)));
+        arm.add(dot);
+        dots.push(dot.material);
+      }
+    }
+    c.tick((t) => {
+      arm.rotation.y = t * 0.15;
+      const on = p.on ? c.cond(p.on) : true;
+      dots.forEach((m, i) => (m.emissiveIntensity = on ? 0.6 + Math.sin(t * 2 + i) * 0.4 : 0.1));
+    });
+    return g;
+  },
+
+  morsekey(p, c) {
+    const g = new THREE.Group();
+    const wood = MAT.wood('#5a3418', 0.5);
+    const brass = MAT.brass();
+    box(g, 0.36, 0.04, 0.2, wood, 0, 0, 0);
+    box(g, 0.24, 0.015, 0.03, brass, 0.02, 0.07, 0);
+    for (const x of [-0.08, 0.06]) cyl(g, 0.012, 0.012, 0.06, brass, x, 0.04, 0, 8);
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.02, 16), std('#111', 0.3));
+    knob.position.set(0.14, 0.095, 0);
+    g.add(knob);
+    // Papierstreifen-Rolle
+    cyl(g, 0.05, 0.05, 0.05, std('#e8e0d0', 0.8), -0.25, 0.08, 0, 20).rotation.x = Math.PI / 2;
+    const tape = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.025), std('#f0e8d8', 0.8, 0, { side: THREE.DoubleSide }));
+    tape.rotation.x = -Math.PI / 2;
+    tape.position.set(-0.45, 0.005, 0.06);
+    g.add(tape);
+    c.tick((t) => (knob.position.y = 0.095 - (Math.sin(t * 9) > 0.7 ? 0.008 : 0)));
+    return g;
+  },
+
   paperlantern(p, c) {
     const g = new THREE.Group();
     const col = p.color || '#e84a2a';

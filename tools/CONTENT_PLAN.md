@@ -20,7 +20,7 @@ Nach jedem Kapitel: `npm run verify`, `node tools/e2e.mjs <ids>`, Commit.
 | 12 | Die Hexe vom Moorwald | forest | 5 | fertig |
 | 13 | Das Kloster im Nebel | temple | 5 | fertig |
 | 14 | Die Runenhalle | norse | 5 | fertig |
-| 15 | Museum bei Nacht | museum | 8 | |
+| 15 | Museum bei Nacht | museum | 8 | fertig |
 | 16 | Die Goldgräberstadt | west | 6 | |
 | 17 | Die Kristallhöhle | cave | 4 | |
 | 18 | Das Luftschiff | airship | 5 | |
