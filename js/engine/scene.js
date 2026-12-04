@@ -127,7 +127,7 @@ export class Scene3D {
       if (!wt[len]) {
         const { map, bump } = wallTexture(env.wall, len, H);
         wt[len] = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.5, roughness: 0.88, metalness: env.wall.type === 'metal' || env.wall.type === 'panels' ? 0.25 : 0 });
-        if (env.wall.type === 'forest' || env.wall.type === 'desert') Object.assign(wt[len], { bumpScale: 0, emissive: new THREE.Color('#ffffff'), emissiveMap: map, emissiveIntensity: env.wall.glow ?? 0.35 });
+        if (['forest', 'desert', 'mountains'].includes(env.wall.type)) Object.assign(wt[len], { bumpScale: 0, emissive: new THREE.Color('#ffffff'), emissiveMap: map, emissiveIntensity: env.wall.glow ?? 0.35 });
       }
       return wt[len];
     };

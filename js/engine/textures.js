@@ -365,9 +365,11 @@ export function wallTexture(spec, wM, hM) {
       break;
     }
     case 'forest':
+    case 'mountains':
     case 'desert': {
       // Außenkulisse: Himmel mit Sternen, gestaffelte Silhouetten, Bodennebel
       const desert = spec.type === 'desert';
+      const mount = spec.type === 'mountains';
       const sky = spec.sky || (desert ? '#2a3a6a' : '#0c1628');
       const hor = spec.horizon || (desert ? '#e09060' : '#2a3a40');
       const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -386,12 +388,51 @@ export function wallTexture(spec, wM, hM) {
           ctx.fill();
         }
       }
-      const layers = desert ? [[0.62, 0.35], [0.74, 0.6], [0.86, 0.85]] : [[0.38, 0.45], [0.5, 0.7], [0.62, 0.92]];
+      const layers = mount ? [[0.22, 0.2], [0.42, 0.45], [0.66, 0.75]] : desert ? [[0.62, 0.35], [0.74, 0.6], [0.86, 0.85]] : [[0.38, 0.45], [0.5, 0.7], [0.62, 0.92]];
       layers.forEach(([top, dark], li) => {
         const col = shade(base, -dark * 0.6);
         ctx.fillStyle = col;
         const yb = H;
         const yt = top * H;
+        if (mount) {
+          ctx.beginPath();
+          ctx.moveTo(0, yb);
+          const pts = [];
+          let x = -40;
+          let up = true;
+          while (x < W + 60) {
+            const y = yt + (up ? 0 : 0.18 + rand() * 0.14) * H * (1 - li * 0.25) + rand() * 30;
+            pts.push([x, y]);
+            x += 50 + rand() * 120;
+            up = !up;
+          }
+          pts.forEach(([px, py]) => ctx.lineTo(px, py));
+          ctx.lineTo(W, yb);
+          ctx.fill();
+          if (li === 0) {
+            // Schneekappen auf den fernen Gipfeln
+            ctx.fillStyle = 'rgba(235,240,250,0.75)';
+            for (let i = 1; i < pts.length - 1; i++) {
+              const [px, py] = pts[i];
+              if (py > pts[i - 1][1] || py > pts[i + 1][1]) continue;
+              const [lx, ly] = pts[i - 1];
+              const [rx, ry] = pts[i + 1];
+              const k = 0.22;
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.lineTo(px + (lx - px) * k, py + (ly - py) * k);
+              ctx.lineTo(px + (rx - px) * k * 0.5, py + (ly - py) * k * 0.9);
+              ctx.lineTo(px + (rx - px) * k, py + (ry - py) * k);
+              ctx.fill();
+            }
+          }
+          const mg = ctx.createLinearGradient(0, H * (top + 0.05), 0, H);
+          mg.addColorStop(0, 'rgba(200,205,215,0)');
+          mg.addColorStop(1, `rgba(200,205,215,${spec.mist ?? 0.35})`);
+          ctx.fillStyle = mg;
+          ctx.fillRect(0, H * (top + 0.05), W, H);
+          return;
+        }
         if (desert) {
           ctx.beginPath();
           ctx.moveTo(0, yb);

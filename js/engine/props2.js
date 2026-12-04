@@ -970,12 +970,15 @@ const P2 = {
     const ph = nextSeed() * 10;
     c.tick((t) => (gg.rotation.x = Math.sin(t * 0.7 + ph) * 0.02));
     // Schlegel
-    const ml = group(g, r + 0.35, 0.2, 0.4);
-    taperTube(ml, [V(0, 0, 0), V(0, 0.6, 0)], 0.02, 0.018, MAT.wood('#6a4a2a'), 4, 6);
-    const head = new THREE.Mesh(blobGeo(0.07, 0.1, 3, nextSeed(), 14, 10), std('#e8e0c8', 0.95));
-    head.position.y = 0.62;
-    ml.add(head);
-    ml.rotation.z = 0.15;
+    if (p.mallet !== false) {
+      const ml = group(g, r + 0.35, 0.2, 0.4);
+      taperTube(ml, [V(0, 0, 0), V(0, 0.6, 0)], 0.02, 0.018, MAT.wood('#6a4a2a'), 4, 6);
+      const head = new THREE.Mesh(blobGeo(0.07, 0.1, 3, nextSeed(), 14, 10), std('#e8e0c8', 0.95));
+      head.position.y = 0.62;
+      ml.add(head);
+      ml.rotation.z = 0.15;
+      showIf(c, ml, p.malletShow);
+    }
     return g;
   },
 
@@ -990,6 +993,108 @@ const P2 = {
     const ph = nextSeed() * 10;
     c.tick((t) => (b.rotation.z = Math.sin(t * 0.9 + ph) * 0.03));
     if (p.rope !== false) tube(g, [V(r * 0.6, -0.15 - r * 1.6, 0), V(r * 0.7, -1.2, 0.05), V(r * 0.6, -2.0, 0.08)], 0.012, std('#b09060', 0.95), 12, 5);
+    return g;
+  },
+
+  // Reihe Gebetsmühlen in einem Holzrahmen; drehen sich langsam
+  prayerwheel(p, c) {
+    const g = new THREE.Group();
+    const n = p.n || 5;
+    const sp = 0.32;
+    const wood = MAT.wood('#5a1a10', 0.5);
+    const W = n * sp + 0.1;
+    box(g, W, 0.08, 0.3, wood, 0, 0.55, 0);
+    box(g, W, 0.08, 0.3, wood, 0, 1.45, 0);
+    for (const d of [-1, 1]) box(g, 0.08, 1.5, 0.3, wood, d * W / 2, 0, 0);
+    const gold = std('#d0a040', 0.3, 0.9);
+    const cols = p.colors || ['#b02a1a', '#2a5ab0', '#2a8a3a', '#d8b030', '#e8e0d0', '#8a2a8a'];
+    const wheels = [];
+    for (let i = 0; i < n; i++) {
+      const x = -W / 2 + 0.05 + sp * (i + 0.5);
+      cyl(g, 0.012, 0.012, 0.82, MAT.iron(), x, 0.6, 0, 6);
+      const wg = group(g, x, 0.7, 0);
+      lathe(wg, [[0, 0], [0.12, 0], [0.13, 0.03], [0.13, 0.57], [0.12, 0.6], [0, 0.6]], std(cols[i % cols.length], 0.5, 0.2), 0, 0, 0, 24);
+      for (const y of [0.04, 0.3, 0.56]) torus(wg, 0.132, 0.012, gold, 0, y, 0, 24).rotation.x = Math.PI / 2;
+      if (p.symbols && p.symbols[i]) {
+        const tex = svgTexture(p.symbols[i], 200);
+        const m = std('#ffffff', 0.6, 0, { map: tex, transparent: true });
+        for (let k = 0; k < 4; k++) {
+          const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.16), m);
+          const a = (k / 4) * Math.PI * 2;
+          pl.position.set(Math.sin(a) * 0.135, 0.42, Math.cos(a) * 0.135);
+          pl.rotation.y = a;
+          wg.add(pl);
+        }
+      }
+      wheels.push(wg);
+    }
+    c.tick((t, dt) => wheels.forEach((w, i) => (w.rotation.y += (dt || 0.016) * (0.25 + (i % 3) * 0.08))));
+    return g;
+  },
+
+  // Sitzende Figur auf Lotussockel; gesture: bowl | teach | earth | protect
+  buddha(p, c) {
+    const g = new THREE.Group();
+    const s = p.s || 1;
+    const b = group(g, 0, 0, 0);
+    b.scale.setScalar(s);
+    const m = std(p.color || '#c89a40', 0.35, 0.8);
+    const robe = std(p.robe || p.color || '#c89a40', 0.45, 0.6);
+    // Lotussockel
+    lathe(b, [[0, 0], [0.34, 0], [0.36, 0.05], [0.3, 0.12], [0, 0.12]], std('#8a2a1a', 0.6), 0, 0, 0, 24);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const pet = new THREE.Mesh(blobGeo(0.07, 0.3, 3, i * 0.17 + 0.1, 10, 8), std('#e8a0a0', 0.6));
+      pet.scale.set(0.7, 0.45, 1.2);
+      pet.position.set(Math.sin(a) * 0.32, 0.13, Math.cos(a) * 0.32);
+      pet.rotation.y = a;
+      b.add(pet);
+    }
+    // gekreuzte Beine
+    const legs = new THREE.Mesh(blobGeo(0.3, 0.12, 3, 0.4, 20, 14), robe);
+    legs.scale.set(1, 0.32, 0.7);
+    legs.position.set(0, 0.2, 0.04);
+    b.add(legs);
+    // Rumpf
+    lathe(b, [[0, 0], [0.17, 0], [0.19, 0.12], [0.17, 0.3], [0.12, 0.38], [0.05, 0.42], [0, 0.42]], robe, 0, 0.2, 0, 20);
+    // Kopf
+    sph(b, 0.1, m, 0, 0.72, 0, 18);
+    sph(b, 0.06, m, 0, 0.82, -0.01, 12);
+    sph(b, 0.03, m, 0, 0.88, -0.01, 10);
+    for (const d of [-1, 1]) {
+      const ear = new THREE.Mesh(blobGeo(0.025, 0.2, 2, 0.3), m);
+      ear.scale.set(0.5, 1.6, 0.8);
+      ear.position.set(d * 0.1, 0.69, 0);
+      b.add(ear);
+    }
+    // Arme je nach Geste
+    const arm = (pts, r = 0.035) => taperTube(b, pts.map(([x, y, z]) => V(x, y, z)), r, r * 0.85, robe, 10, 8);
+    const hand = (x, y, z) => sph(b, 0.04, m, x, y, z, 10);
+    const ges = p.gesture || 'bowl';
+    // linker Arm (Betrachter rechts) liegt immer im Schoß
+    arm([[0.17, 0.55, 0], [0.2, 0.38, 0.08], [0.06, 0.3, 0.2]]);
+    hand(0.04, 0.3, 0.2);
+    if (ges === 'bowl') {
+      arm([[-0.17, 0.55, 0], [-0.2, 0.38, 0.08], [-0.06, 0.3, 0.2]]);
+      hand(-0.04, 0.3, 0.2);
+      lathe(b, [[0, 0], [0.06, 0.005], [0.09, 0.05], [0.085, 0.055], [0.055, 0.012], [0, 0.01]], std('#3a2a1a', 0.5, 0.3), 0, 0.33, 0.21, 16);
+    } else if (ges === 'teach') {
+      arm([[-0.17, 0.55, 0], [-0.24, 0.4, 0.08], [-0.2, 0.58, 0.16]]);
+      hand(-0.2, 0.62, 0.17);
+    } else if (ges === 'earth') {
+      arm([[-0.17, 0.55, 0], [-0.22, 0.38, 0.1], [-0.24, 0.16, 0.22]]);
+      hand(-0.24, 0.14, 0.24);
+    } else {
+      arm([[-0.17, 0.55, 0], [-0.22, 0.42, 0.14], [-0.2, 0.55, 0.26]]);
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.02), m);
+      pl.position.set(-0.2, 0.6, 0.27);
+      b.add(pl);
+    }
+    if (p.halo !== false) {
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.012, 8, 40), std('#ffd060', 0.3, 0.9, { emissive: new THREE.Color('#ffb030'), emissiveIntensity: 0.4 }));
+      halo.position.set(0, 0.74, -0.08);
+      b.add(halo);
+    }
     return g;
   },
 
