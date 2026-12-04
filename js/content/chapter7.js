@@ -72,6 +72,8 @@ const lager = {
   id: 'c7r1',
   title: 'Das Expeditionslager',
   intro: 'Ein verlassenes Lager im dichten Grün. Hinter einem Vorhang aus Lianen erhebt sich eine steinerne Tür. Ein bunter Papagei beäugt dich neugierig.',
+  auftrag: 'Du musst durch die Steintür in den Tempel. Sieh dich zuerst im Lager um – vielleicht hat der Professor etwas für dich hinterlassen.',
+  outro: 'Hinter der Steintür führt eine Treppe hinab in die Dunkelheit. Pepe krächzt dir nach – der Tempel hat dich verschluckt.',
   env: JUNGLE_ENV({ size: [6.0, 6.0, 3.4], wall: { type: 'sandstone', base: '#5a6a3a', accent: '#3a4a26' }, floor: { type: 'stonefloor', base: '#3a4428' }, ceiling: { type: 'plaster', base: '#1a2a12' }, ambient: 0.22, lights: [{ pos: [0.6, 3.0, -0.4], color: '#fff0c0', intensity: 3.4, dist: 11, shadow: true }, { pos: [-1.6, 1.0, 1.6], color: '#ff9040', intensity: 1.2, dist: 5 }] }),
   items: {
     machete: { name: 'Machete', icon: 'machete', desc: 'Scharf genug für jede Liane.' },
@@ -81,7 +83,7 @@ const lager = {
   views: { lagerbrief: { title: 'Brief im Zelt', svg: lagerbrief } },
   locks: {
     kiste: { type: 'dial', title: 'Lagerkiste', wheels: 3, alphabet: '0123456789'.split(''), code: '417', clues: ['lagerbrief'],
-      solve: [['give', 'machete'], ['sound', 'unlock'], ['say', 'Die Kiste springt auf. Obenauf liegt eine Machete.']] },
+      solve: [['give', 'machete'], ['sound', 'unlock'], ['say', 'Die Kiste springt auf. Obenauf liegt eine Machete – scharf genug für jeden Vorhang aus Lianen.']] },
   },
   objects: [
     { id: 'tuer', name: 'Steintür', prop: 'door', at: { wall: 0, x: 0.3 }, p: { style: 'stone', w: 1.4, h: 2.6, open: 'raus' }, rules: [
@@ -159,6 +161,8 @@ const vorhalle = {
   id: 'c7r2',
   title: 'Die Vorhalle der Schlangen',
   intro: 'Der Boden besteht aus sechzehn Steinplatten. Aus den Wänden starren steinerne Schlangenköpfe. Dahinter: ein finsterer Gang.',
+  auftrag: 'Du musst über die Bodenplatten in den finsteren Gang gelangen, ohne die Schlangenköpfe zu wecken. Die Wände der Halle erzählen, wo man gefahrlos auftritt.',
+  outro: 'Der Fackelschein tanzt über feuchte Wände. Irgendwo vor dir rauscht Wasser.',
   env: JUNGLE_ENV({ size: [6.0, 6.0, 3.2], ambient: 0.14, lights: [{ pos: [0, 2.8, 0], color: '#ffd0a0', intensity: 2.6, dist: 9, shadow: true }, { pos: [2.6, 1.6, -2.4], color: '#ff9040', intensity: 1.6, dist: 5 }] }),
   items: {
     tafelstueck: { name: 'Tafelbruchstück', icon: 'tafelstueck', desc: 'Ein Stück einer Steintafel mit einer Schlange darauf.', view: 'tafelUnten' },
@@ -215,6 +219,8 @@ const wasserkammer = {
   id: 'c7r3',
   title: 'Die Wasserkammer',
   intro: 'Ein Wasserfall stürzt aus einer Öffnung in der Wand in ein klares Becken. Hinter dem Wasser glitzert etwas.',
+  auftrag: 'Die Tür dieser Kammer verlangt vier Tiere und einen Schlüssel. Das Relief an der Wand und das Glitzern hinter dem Wasserfall sind gute Anfänge.',
+  outro: 'Hinter der Tür steigt ein schmaler Gang an. An seinem Ende wartet eine Kammer, in der die Zeit selbst in Stein gemeißelt ist.',
   env: JUNGLE_ENV({ size: [6.0, 6.0, 3.4], ambient: 0.18, lights: [{ pos: [0, 3.0, -0.6], color: '#d0f0e0', intensity: 3.0, dist: 10, shadow: true }, { pos: [-2.4, 1.4, 2.2], color: '#ff9a40', intensity: 1.4, dist: 5 }] }),
   items: { hebelstange: { name: 'Eisenstange', icon: 'hebelstange', desc: 'Eine rostige, aber stabile Stange.' }, jadeschluessel: { name: 'Jadeschlüssel', icon: 'jadeschluessel', desc: 'Ein Schlüssel aus grüner Jade.' } },
   views: { jagdbild: { title: 'Relief „Die Jagd“', svg: jagdbild } },
@@ -232,7 +238,7 @@ const wasserkammer = {
       { do: [['say', 'Die Nische ist leer.']] },
     ] },
     { id: 'schleuse', name: 'Steinerne Schleuse', prop: 'box', at: { wall: 0, x: -1.6, y: 0.6, z: 0.2 }, p: { w: 0.5, h: 0.6, d: 0.4, color: '#7a7458' }, rules: [
-      { use: 'hebelstange', do: [['take', 'hebelstange'], ['set', 'gestaut'], ['sound', 'stone'], ['say', 'Du steckst die Stange in die Schleuse und stemmst dich dagegen. Knirschend schließt sich ein Steinschieber – der Wasserfall versiegt!']] },
+      { use: 'hebelstange', do: [['take', 'hebelstange'], ['set', 'gestaut'], ['sound', 'stone'], ['say', 'Du steckst die Stange in die Schleuse und stemmst dich dagegen. Knirschend schließt sich ein Steinschieber – der Wasserfall versiegt! In der Nische dahinter glitzert es grün.']] },
       { if: 'gestaut', do: [['say', 'Die Schleuse ist geschlossen.']] },
       { do: [['say', 'Ein Steinblock mit einem Loch an der Seite – wie für einen Hebel. Von hier läuft eine Rinne zum Wasserfall.']] },
     ] },
@@ -281,7 +287,7 @@ const kalenderstein = stoneBg(900, 900, (() => {
     const ai = a + Math.PI / 10;
     g += `<path d="M${450 + Math.cos(ai) * 190} ${450 + Math.sin(ai) * 190} L${450 + Math.cos(ai) * 230} ${450 + Math.sin(ai) * 230}" stroke="#8a2a1a" stroke-width="5"/>`;
   });
-  g += `${text(['Jeden Tag:', 'Zahl + 1  (nach 13 wieder 1)', 'Zeichen + 1 (im Kreis)'].map(esc), { x: 450, y: 420, size: 24, font: F.serif, color: '#2a2214', anchor: 'middle', lh: 1.35 })}`;
+  g += `${text(['Jeden Tag:', 'Zahl + 1  (nach 13 wieder 1)', 'Zeichen + 1', '(im Uhrzeigersinn)'].map(esc), { x: 450, y: 400, size: 24, font: F.serif, color: '#2a2214', anchor: 'middle', lh: 1.35 })}`;
   return g;
 })());
 const zahlentafel = stoneBg(900, 420, `<text x="450" y="60" font-family="${F.title}" font-size="32" text-anchor="middle" fill="#2a2214">So zählen die Priester</text>
@@ -295,6 +301,8 @@ const kalenderkammer = {
   id: 'c7r4',
   title: 'Die Kalenderkammer',
   intro: 'In der Mitte der Kammer liegt ein riesiger runder Kalenderstein. Vor der Tür steht eine Opferschale aus Stein.',
+  auftrag: 'Die Kalendertür öffnet sich nur am richtigen Festtag – und über ihr fehlt etwas Rundes. Lies zuerst die Tafel an der Tür.',
+  outro: 'Die Sonnenscheibe glüht noch, als du hindurchschlüpfst. Vor dir liegt eine hohe Kammer, in die kein Sonnenstrahl fällt.',
   env: JUNGLE_ENV({ size: [6.2, 6.2, 3.2], ambient: 0.16, lights: [{ pos: [0, 2.8, 0], color: '#ffd090', intensity: 3.2, dist: 10, shadow: true }] }),
   items: {
     bohnen3: { name: 'Beutel (3 Bohnen)', icon: 'bohnen3', desc: 'Ein Beutel mit 3 Kakaobohnen.' },
@@ -307,7 +315,7 @@ const kalenderkammer = {
   locks: {
     kalender: { type: 'dial', title: 'Kalendertür – Festtag einstellen', wheels: 2, wheelLabels: ['Zahl', 'Zeichen'],
       alphabets: [Array.from({ length: 13 }, (_, i) => String(i + 1)), ZEICHEN.map(glyphSym)], code: ['3', 'mais'], clues: ['festtafel', 'kalenderstein', 'heute', 'zahlentafel'], style: 'stone',
-      solve: gateSolve('scheibe_drin', 'Die Räder rasten ein, Staub rieselt von der Decke.', 'Die Sonnenscheibe beginnt zu leuchten. Die Tür schiebt sich in den Boden.', 'stone') },
+      solve: gateSolve('scheibe_drin', 'Die Räder rasten auf dem Festtag ein, Staub rieselt von der Decke.', 'Die Sonnenscheibe beginnt zu leuchten. Die Tür schiebt sich in den Boden.', 'stone') },
     schale: { type: 'subset', title: 'Opferschale', unit: 'Bohnen', target: 17,
       weights: [{ item: 'bohnen3', value: 3 }, { item: 'bohnen6', value: 6 }, { item: 'bohnen9', value: 9 }, { item: 'bohnen14', value: 14 }],
       code: ['bohnen3', 'bohnen14'], needItems: ['bohnen3', 'bohnen14'], clues: ['schale', 'zahlentafel'],
@@ -334,10 +342,10 @@ const kalenderkammer = {
   ],
   hints: [
     hint('seen:festtafel', 'An der Tür hängt eine Tafel.', 'Sie erklärt, welcher Tag eingestellt werden muss.', 'Klicke auf die Tafel an der Tür.'),
-    hint('seen:heute', 'Welcher Tag ist heute?', 'Der Zeiger des Priesters zeigt eine Zahl und ein Zeichen.', 'Die Zahlentafel erklärt die Punkte und Striche.'),
-    hint('ok:kalender', 'Heute: 4-Affe. Zähle zwölf Tage weiter.', 'Zahl: 4 + 12 = 16, nach 13 wieder 1 … Zeichen: zwölf Schritte im Kreis von Affe aus.', 'Der Festtag ist 3-Mais.'),
+    hint('seen:heute', 'Welcher Tag ist heute?', 'Der Zeiger des Priesters zeigt eine Zahl und ein Zeichen. Die Zahlentafel erklärt die Punkte und Striche.', 'Klicke auf den Zeiger des Priesters: vier Punkte und der Affe – heute ist 4-Affe.'),
+    hint('ok:kalender', 'Heute: 4-Affe. Zähle zwölf Tage weiter.', 'Zahl: 4 + 12 = 16, nach 13 wieder 1 … Zeichen: zwölf Schritte im Uhrzeigersinn von Affe aus.', 'Der Festtag ist 3-Mais: Stelle an der Kalendertür 3 und Mais ein.'),
     hint('seen:schale', 'Die Opferschale will Kakaobohnen.', 'Klicke auf die Schale und lies die Zahl.', 'Drei Striche und zwei Punkte – das sind 17.'),
-    hint('ok:schale', 'Die Beutel liegen überall verteilt.', 'Auf Säulen, in einer Urne und unter Geröll.', '3 + 14 = 17.'),
+    hint('ok:schale', 'Die Beutel liegen überall verteilt.', 'Auf Säulen, in einer Urne und unter Geröll. Nur zwei Beutel ergeben zusammen 17.', 'Lege den Beutel mit 3 und den mit 14 Bohnen in die Schale: 3 + 14 = 17.'),
     hint('scheibe_drin', 'Die Sonnenscheibe gehört über die Tür.', 'Benutze sie an der Kalendertür.', 'Wähle die Sonnenscheibe und klicke auf die Tür.'),
   ],
   solution: [['click', 'festtafel'], ['click', 'zeiger'], ['click', 'zahlentafel'], ['click', 'kalenderstein'], ['click', 'tuer'], ['code', 'kalender', ['3', 'mais']], ['click', 'beutel3'], ['click', 'geroell'], ['click', 'urne'], ['click', 'beutel9'], ['click', 'schale'], ['code', 'schale', ['bohnen3', 'bohnen14']], ['use', 'sonnenscheibe', 'tuer']],
@@ -354,6 +362,8 @@ const sonnenkammer = {
   id: 'c7r5',
   title: 'Die Sonnenkammer',
   intro: 'Eine hohe Kammer. Hoch in der Wand ist ein Lichtschacht, verschlossen von einer Steinplatte. Auf einem Sockel stehen drehbare Spiegel – einer fehlt.',
+  auftrag: 'Das Jaguartor hat weder Griff noch Schloss. Die Inschrift an der Wand verrät, was es öffnet.',
+  outro: 'Das Jaguartor gibt den Weg frei. Dahinter hörst du den Wind durch eine tiefe Schlucht pfeifen.',
   env: JUNGLE_ENV({ size: [6.0, 6.0, 3.6], ambient: 0.14, lights: [{ pos: [0, 3.0, 0], color: '#ffc080', intensity: 2.4, dist: 9, shadow: true }, { pos: [0, 3.2, 0.6], color: '#fff4c0', intensity: 3.0, dist: 8, when: 'licht' }] }),
   items: { stab: { name: 'Langer Stab', icon: 'stab', desc: 'Ein langer Holzstab mit Metallspitze.' }, spiegelscherbe: { name: 'Spiegel', icon: 'spiegelscherbe', desc: 'Ein runder Bronzespiegel, frisch poliert.' } },
   views: { inschrift: { title: 'Inschrift', svg: sonneninschrift } },
@@ -371,7 +381,7 @@ const sonnenkammer = {
     ] },
     { prop: 'lightshaft', at: { ceiling: true }, show: 'licht', p: { x: 0.6, z: 0.4, on: 'licht' } },
     { id: 'sockel', name: 'Spiegelsockel', prop: 'mirrorrig', at: { wall: 2, x: 0, z: 0.4 }, p: { full: 'spiegel_drin', beam: 'ok:spiegel' }, rules: [
-      { use: 'spiegelscherbe', do: [['take', 'spiegelscherbe'], ['set', 'spiegel_drin'], ['sound', 'click'], ['say', 'Der Spiegel passt genau in die leere Halterung.']] },
+      { use: 'spiegelscherbe', do: [['take', 'spiegelscherbe'], ['set', 'spiegel_drin'], ['sound', 'click'], ['say', 'Der Spiegel passt genau in die leere Halterung. Jetzt fehlt dem Sockel nur noch Licht.']] },
       { if: '!spiegel_drin', do: [['say', 'Eine der Spiegelhalterungen ist leer.']] },
       { if: '!licht', do: [['say', 'Alle Spiegel sind da. Aber es fehlt Licht.']] },
       { if: '!ok:spiegel', do: [['lock', 'spiegel']] },
@@ -404,7 +414,7 @@ const windrose = stoneBg(800, 800, `<circle cx="400" cy="400" r="330" fill="#a8a
     const a = -Math.PI / 2 + (i * Math.PI) / 2;
     const x = 400 + Math.cos(a) * 230;
     const y = 400 + Math.sin(a) * 230;
-    return `<path d="M400 400 L${400 + Math.cos(a - 0.25) * 150} ${400 + Math.sin(a - 0.25) * 150} L${400 + Math.cos(a) * 320} ${400 + Math.sin(a) * 320} L${400 + Math.cos(a + 0.25) * 150} ${400 + Math.sin(a + 0.25) * 150} Z" fill="${col}" stroke="#3a3626" stroke-width="4"/><text x="${x + Math.cos(a) * 30 + (i === 1 ? 40 : i === 3 ? -40 : 0)}" y="${y + Math.sin(a) * 30 + (i === 0 ? -40 : i === 2 ? 60 : 10)}" font-family="${F.title}" font-size="34" text-anchor="middle" fill="#2a2214">${name}</text>`;
+    return `<path d="M400 400 L${400 + Math.cos(a - 0.25) * 150} ${400 + Math.sin(a - 0.25) * 150} L${400 + Math.cos(a) * 225} ${400 + Math.sin(a) * 225} L${400 + Math.cos(a + 0.25) * 150} ${400 + Math.sin(a + 0.25) * 150} Z" fill="${col}" stroke="#3a3626" stroke-width="4"/><text x="${x + Math.cos(a) * 50}" y="${y + Math.sin(a) * 40 + 11}" font-family="${F.title}" font-size="32" text-anchor="middle" fill="#2a2214">${name}</text>`;
   }).join('')}<circle cx="400" cy="400" r="30" fill="#6a6448"/>
   <text x="400" y="780" font-family="${F.hand}" font-size="26" text-anchor="middle" fill="#2a2214">Jede Himmelsrichtung hat ihre Farbe.</text>`);
 // Tier → Farbe (Totems)
@@ -415,6 +425,8 @@ const totemhalle = {
   id: 'c7r6',
   title: 'Die Halle der Totems',
   intro: 'Vier bemalte Totempfähle bewachen eine Schlucht. Die Hängebrücke darüber ist gerissen – nur ein Seilstumpf hängt am anderen Ufer.',
+  auftrag: 'Die Brücke über die Schlucht ist gerissen. Bring die vier Wächter dazu, in die richtige Richtung zu blicken – und finde einen Weg hinüber.',
+  outro: 'Am anderen Ufer führt eine breite Treppe hinab in die größte Halle des Tempels. Es riecht nach Weihrauch – und nach Geheimnis.',
   env: JUNGLE_ENV({ size: [6.4, 6.2, 3.4], ambient: 0.16, lights: [{ pos: [0, 3.0, 0], color: '#ffd8a0', intensity: 3.0, dist: 10, shadow: true }, { pos: [0, 0.4, -2.6], color: '#4080ff', intensity: 0.6, dist: 4 }] }),
   items: { seil: { name: 'Seil', icon: 'seil', desc: 'Ein langes, festes Seil.' }, haken: { name: 'Eisenhaken', icon: 'haken', desc: 'Ein schwerer Haken mit Öse.' }, wurfhaken: { name: 'Wurfhaken', icon: 'wurfhaken', desc: 'Seil mit Haken – damit kommst du über die Schlucht.' } },
   views: { windrose: { title: 'Windrose', svg: windrose }, steintafel: { title: 'Steintafel', svg: steintafel } },
@@ -424,7 +436,7 @@ const totemhalle = {
       code: ['osten', 'sueden', 'westen', 'norden'], clues: ['windrose', 'steintafel'],
       solve: gateSolve('haken_drueben', 'Die Totems drehen sich knirschend in ihre Himmelsrichtungen. Aus der Schlucht steigt eine steinerne Brücke empor!', 'Du überquerst die Schlucht.', 'stone') },
   },
-  combos: [{ a: 'seil', b: 'haken', do: [['take', 'seil'], ['take', 'haken'], ['give', 'wurfhaken'], ['say', 'Du knotest das Seil fest an den Haken.']] }],
+  combos: [{ a: 'seil', b: 'haken', do: [['take', 'seil'], ['take', 'haken'], ['give', 'wurfhaken'], ['say', 'Du knotest das Seil fest an den Haken. Damit ließe sich drüben etwas einhaken.']] }],
   objects: [
     gate({ id: 'schlucht', name: 'Brückenpfosten an der Schlucht', prop: 'box', at: { wall: 0, x: -1.1, y: 0, z: 0.9 }, p: { w: 0.22, h: 1.3, d: 0.22, color: '#5a3a1a' }, lock: 'waechter', item: 'wurfhaken', flag: 'haken_drueben',
       useMsg: 'Du schleuderst den Wurfhaken über die Schlucht. Er verfängt sich am Brückenpfosten drüben. Doch ein Seil allein trägt nicht – die Wächter blicken noch in die falsche Richtung.', needItemMsg: 'Eine steinerne Brücke ist aufgestiegen, doch ihr letztes Stück fehlt. Mit einem Seil könntest du dich hinüberhangeln.', exitMsg: 'Du hangelst dich über die Schlucht.' }),
@@ -434,7 +446,7 @@ const totemhalle = {
     { prop: 'vines', at: { wall: 0, x: 0, y: 0, z: 0.05 }, p: { w: 3.4, n: 12, len: 1.6, flowers: '#e04080' } },
     ...TOTEMS.map(([k, col, name], i) => ({
       id: 'totem_' + k, name: 'Totem', prop: 'totem', at: i < 2 ? { wall: 1, x: i ? 1.2 : -1.2, z: 0.3 } : { wall: 3, x: i === 2 ? -1.2 : 1.2, z: 0.3 }, p: { h: 2.4, colors: [col, '#6a4a2a', col] },
-      rules: [{ do: [['say', `Ein Totempfahl, ${name} bemalt. Oben thront ein ${NAMES[k]}.`]] }],
+      rules: [{ do: [['say', `Ein Totempfahl, ${name} bemalt. Oben thront ${k === 'schlange' ? 'eine' : 'ein'} ${NAMES[k]}.`]] }],
     })),
     looker('windrose', 'Windrose', 'paper', { wall: 2, x: 0, y: 1.0, z: 0.02 }, 'windrose', { w: 1.2, h: 1.2, svg: windrose }),
     { id: 'tafel', name: 'Steintafel', prop: 'box', at: { wall: 2, x: 1.9, z: 0.4 }, p: { w: 0.9, h: 1.0, d: 0.4, color: '#7a7458', }, rules: [{ do: [['view', 'steintafel'], ['lock', 'waechter']] }] },
@@ -446,7 +458,7 @@ const totemhalle = {
     { prop: 'parrot', at: { wall: 1, x: -1.2, y: 2.4, z: 0.3 }, p: { color: '#2a8ad0' } },
   ],
   hints: [
-    hint('seen:steintafel', 'Was wollen die Totems?', 'Vor der Windrose steht eine Steintafel.', 'Klicke auf die Steintafel.'),
+    hint('seen:steintafel', 'Was wollen die Totems?', 'Neben der Windrose steht eine Steintafel.', 'Klicke auf die Steintafel.'),
     hint('ok:waechter', 'Jedes Totem hat eine Farbe, jede Himmelsrichtung auch.', 'Schau dir die Totems an und vergleiche mit der Windrose.', 'Adler (rot) → Osten, Jaguar (gelb) → Süden, Schlange (schwarz) → Westen, Affe (weiß) → Norden.'),
     hint('has:wurfhaken|haken_drueben', 'Ohne Seil kommst du nicht über die Schlucht.', 'Ein Seil liegt im Korb, ein Haken im Geröll.', 'Kombiniere Seil und Haken.'),
     hint('haken_drueben', 'Wirf den Haken hinüber.', 'Benutze den Wurfhaken am Brückenpfosten.', 'Wähle den Wurfhaken und klicke auf den Brückenpfosten an der Schlucht.'),
@@ -472,12 +484,14 @@ const herz = {
   id: 'c7r7',
   title: 'Das Herz des Tempels',
   intro: 'Eine gewaltige Halle. Am Ende thront ein steinerner Gott mit leeren Augenhöhlen. Vor einer Urne zu seinen Füßen ringelt sich eine Schlange.',
+  auftrag: 'Der steinerne Gott hat leere Augenhöhlen. Finde seine beiden Augen – die Tafel des Priesters neben ihm weiß, wo sie ruhen.',
+  outro: 'Knirschend öffnet sich der Mund des Gottes. Und aus der Dunkelheit dahinter hörst du … ein Schnarchen?',
   env: JUNGLE_ENV({ size: [6.6, 6.4, 3.8], ambient: 0.15, lights: [{ pos: [0, 3.2, -0.6], color: '#ffc880', intensity: 3.4, dist: 11, shadow: true }, { pos: [0, 2.0, -2.6], color: '#60ff90', intensity: 1.2, dist: 5, when: 'auge_gruen' }, { pos: [0.4, 2.0, -2.6], color: '#ff4040', intensity: 1.2, dist: 5, when: 'auge_rot' }] }),
   items: { floete: { name: 'Knochenflöte', icon: 'floete', desc: 'Eine Flöte aus Knochen, mit vier Löchern.' }, smaragd: { name: 'Smaragd', icon: 'smaragd', desc: 'Ein grüner Edelstein, groß wie ein Hühnerei.' }, rubin: { name: 'Rubin', icon: 'rubin', desc: 'Ein blutroter Edelstein, groß wie ein Hühnerei.' } },
   views: { glyphenschluessel: { title: 'Zeichen und Laute', svg: glyphenschluessel }, gottesname: { title: 'Der Name des Gottes', svg: gottesname }, flehen: { title: 'Tafel des Priesters', svg: flehen } },
   locks: {
     kasten: { type: 'text', title: 'Steinkasten – Name des Gottes', length: 5, code: 'TOKAL', clues: ['gottesname', 'glyphenschluessel'], style: 'stone',
-      solve: [['give', 'rubin'], ['sound', 'stone'], ['say', 'Der Deckel des Steinkastens hebt sich. Darin, auf rotem Federschmuck: ein Rubin!']] },
+      solve: [['give', 'rubin'], ['sound', 'stone'], ['say', 'Der Deckel des Steinkastens hebt sich. Darin, auf rotem Federschmuck: ein Rubin – das rote Auge des Gottes!']] },
   },
   objects: [
     { id: 'gott', name: 'Steinerner Gott', prop: 'idol', at: { wall: 0, x: 0, z: 0.2 }, p: { s: 1.5, eyes: ['#2ac070', '#d02a3a'], eyesOn: 'auge_gruen&auge_rot' }, rules: [
@@ -492,7 +506,7 @@ const herz = {
     ] },
     { id: 'urne', name: 'Urne', prop: 'urn', at: { wall: 0, x: 2.2, z: 0.4 }, p: { h: 0.8 }, rules: [
       { if: '!schlange_schlaeft', do: [['say', 'Die Schlange schnappt nach deiner Hand! Du zuckst zurück.']] },
-      { if: '!found_urne', do: [['set', 'found_urne'], ['give', 'smaragd'], ['sound', 'pickup'], ['say', 'In der Urne liegt ein grüner Smaragd!']] },
+      { if: '!found_urne', do: [['set', 'found_urne'], ['give', 'smaragd'], ['sound', 'pickup'], ['say', 'In der Urne liegt ein grüner Smaragd – das erste Auge des Gottes!']] },
       { do: [['say', 'Die Urne ist leer.']] },
     ] },
     looker('gottesname', 'Wandrelief', 'paper', { wall: 1, x: 0, y: 1.4, z: 0.02 }, 'gottesname', { w: 1.6, h: 0.57, svg: gottesname }),
@@ -530,7 +544,7 @@ export default {
   prolog: [
     'Tief im Regenwald, drei Tagesmärsche vom nächsten Dorf.',
     'Professor Ortega hat jahrelang nach dem Tempel der Jaguarsonne gesucht. Vor zwei Wochen kam sein letzter Funkspruch: „Gefunden!“ – dann nichts mehr.',
-    'Du folgst seinen Spuren und erreichst sein verlassenes Lager. Vor dir erhebt sich, überwuchert von Lianen, eine steinerne Tür.',
+    'Du folgst seinen Spuren und erreichst sein verlassenes Lager. Vor dir erhebt sich, überwuchert von Lianen, eine steinerne Tür. Irgendwo im Lager muss Ortega eine Nachricht hinterlassen haben.',
   ],
   epilog: 'Im Mund des steinernen Gottes liegt kein Gold – sondern Professor Ortega, schlafend, mit einem dicken Notizbuch auf der Brust. „Ich hab mich ausgesperrt“, gesteht er verlegen, als du ihn weckst. Gemeinsam tretet ihr hinaus in den Regenwald. Pepe sitzt schon auf seiner Schulter.',
   rooms: [lager, vorhalle, wasserkammer, kalenderkammer, sonnenkammer, totemhalle, herz],

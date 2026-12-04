@@ -96,6 +96,8 @@ const room1 = {
   id: 'c1r1',
   title: 'Die Eingangshalle',
   intro: 'Die schwere Haustür fällt hinter dir ins Schloss. Staub tanzt im Licht des Kronleuchters. Irgendwo tickt eine Uhr.',
+  auftrag: 'Finde den Weg aus der Eingangshalle in den Flur – die Tür dorthin ist abgeschlossen. Ein alter Mantel an der Garderobe wäre ein guter Anfang.',
+  outro: 'Knarrend schwingt die Tür auf. Dahinter riecht es nach altem Papier und Leder – Anselms Bibliothek.',
   env: VILLA_ENV({ lights: [{ pos: [0, 2.9, 0], color: '#ffcf8a', intensity: 14, dist: 12, shadow: true }] }),
   items: {
     lampe: { name: 'Taschenlampe', icon: 'lampe', desc: 'Eine alte, aber funktionierende Taschenlampe.' },
@@ -116,7 +118,7 @@ const room1 = {
       alphabet: DIGITS,
       code: '528',
       clues: ['zettel', 'bild1', 'bild2', 'bild3'],
-      solve: [['give', 'schluessel'], ['say', 'Klick! Der Kasten springt auf. Darin hängt ein Messingschlüssel.']],
+      solve: [['give', 'schluessel'], ['say', 'Klick! Der Kasten springt auf. Darin hängt ein Messingschlüssel – er glänzt genau wie das Schlüsselloch der Flurtür.']],
     },
   },
   objects: [
@@ -306,6 +308,8 @@ const room2 = {
   id: 'c1r2',
   title: 'Die Bibliothek',
   intro: 'Bücher bis unter die Decke. Es riecht nach Leder, Staub und kaltem Kaminfeuer.',
+  auftrag: 'Die Tür der Bibliothek hat ein Buchstabenschloss. Anselm hat bestimmt Spuren hinterlassen – vielleicht dort, wo er am liebsten gelesen hat.',
+  outro: 'Das Buchstabenschloss gibt nach. Aus dem Nebenraum dringt leises Ticken – unzählige Uhren, die noch immer laufen.',
   env: VILLA_ENV({
     wall: { type: 'wood', base: '#3a2414', accent: '#2a180c' },
     floor: { type: 'parquet', base: '#5a3820' },
@@ -333,7 +337,7 @@ const room2 = {
       alphabet: DIGITS,
       code: '7942',
       clues: ['regal', 'tagebuch'],
-      solve: [['give', 'lupe'], ['say', 'Die Schublade gleitet auf. Darin liegt eine Lupe.']],
+      solve: [['give', 'lupe'], ['say', 'Die Schublade gleitet auf. Darin liegt Anselms Lupe – manche Dinge in diesem Raum sind wohl zu klein für das bloße Auge.']],
     },
     tuer: {
       type: 'dial',
@@ -342,7 +346,7 @@ const room2 = {
       alphabet: LETTERS,
       code: 'ANKER',
       clues: ['karte+'],
-      solve: [['set', 'tuer_offen'], ['sound', 'door'], ['say', 'Die Buchstaben rasten ein – die Tür schwingt auf!'], ['exit']],
+      solve: [['set', 'tuer_offen'], ['sound', 'door'], ['say', 'ANKER – nach all seinen Reisen hat Anselm hier seinen Anker geworfen. Die Tür schwingt auf!'], ['exit']],
     },
   },
   objects: [
@@ -420,6 +424,8 @@ const room3 = {
   id: 'c1r3',
   title: 'Die Werkstatt',
   intro: 'Überall Zahnräder, Federn und halbfertige Uhrwerke. Hier hat Anselm Tag und Nacht gearbeitet.',
+  auftrag: 'Die Tür der Werkstatt verlangt einen Zahlencode. Anselms Uhrwerk steht still – auf der Werkbank findest du sicher etwas Brauchbares.',
+  outro: 'Hinter der Werkstatt führt ein schmaler Flur weiter. Von irgendwoher klingt eine verstimmte Melodie.',
   env: VILLA_ENV({
     wall: { type: 'brick', base: '#6a3a28', accent: '#4a2a1c' },
     floor: { type: 'planks', base: '#4a3424' },
@@ -433,7 +439,7 @@ const room3 = {
   },
   views: { ...clockViews, uhrzettel: { title: 'Karte aus der Standuhr', svg: uhrzettel } },
   locks: {
-    tuer: { type: 'keypad', title: 'Tastenfeld der Tür', length: 4, code: '6295', clues: ['uhrzettel', 'uhr_w', 'uhr_k', 'uhr_m', 'uhr_g'], solve: [['set', 'tuer_offen'], ['sound', 'door'], ['say', 'Ein Piepen, dann ein Klacken – die Tür ist offen!'], ['exit']] },
+    tuer: { type: 'keypad', title: 'Tastenfeld der Tür', length: 4, code: '6295', clues: ['uhrzettel', 'uhr_w', 'uhr_k', 'uhr_m', 'uhr_g'], solve: [['set', 'tuer_offen'], ['sound', 'door'], ['say', 'Ein Piepen, dann ein Klacken – vier Uhren, eine Tür. Die Werkstatt lässt dich gehen.'], ['exit']] },
   },
   objects: [
     { id: 'tuer', name: 'Tür mit Tastenfeld', prop: 'door', at: { wall: 0, x: 1.8 }, p: { style: 'wood', deco: 'keypad', open: 'tuer_offen' }, rules: [{ do: [['lock', 'tuer']] }] },
@@ -444,7 +450,7 @@ const room3 = {
       at: { wall: 0, x: -1.1, y: 0.75 },
       p: { running: 'werk_laeuft' },
       rules: [
-        { use: 'zahnrad', do: [['take', 'zahnrad'], ['set', 'werk_laeuft'], ['give', 'pendel'], ['sound', 'mech'], ['say', 'Das Zahnrad passt genau! Das Uhrwerk setzt sich ratternd in Bewegung, eine kleine Klappe springt auf. Darin liegt ein Pendel.']] },
+        { use: 'zahnrad', do: [['take', 'zahnrad'], ['set', 'werk_laeuft'], ['give', 'pendel'], ['sound', 'mech'], ['say', 'Das Zahnrad passt genau! Das Uhrwerk setzt sich ratternd in Bewegung, eine Klappe springt auf. Darin liegt ein Pendel – fehlt das nicht irgendwo?']] },
         { if: '!werk_laeuft', do: [['say', 'Ein riesiges Uhrwerk. In der Mitte fehlt ein Zahnrad – die Lücke ist deutlich zu sehen.']] },
         { do: [['say', 'Das Uhrwerk tickt zufrieden vor sich hin.']] },
       ],
@@ -558,7 +564,9 @@ function notenlehre() {
 const room4 = {
   id: 'c1r4',
   title: 'Das Musikzimmer',
-  intro: 'Ein Flügel? Nein – ein altes Klavier, daneben ein Grammophon. Die Vorhänge sind zugezogen, nur der Mond scheint herein.',
+  intro: 'Ein Flügel? Nein – ein altes Klavier, daneben ein Grammophon. Die Vorhänge sind zurückgebunden, nur der Mond scheint herein.',
+  auftrag: 'Der Ausgang ist mit einem schweren eisernen Schloss gesichert. Auf dem Klavier liegt ein Notenblatt – aber kein einziger Ton steht darauf.',
+  outro: 'Die schmale Treppe knarrt unter deinen Schritten. Oben, unter der Kuppel, wartet das Herzstück von Anselms Haus.',
   env: VILLA_ENV({
     wall: { type: 'wallpaper', base: '#1f3a33', accent: '#2f5a4a', wainscot: '#2a1c10' },
     floor: { type: 'parquet', base: '#5a3a22' },
@@ -585,7 +593,7 @@ const room4 = {
       buttons: ['C', 'D', 'E', 'F', 'G', 'A', 'H', 'C', 'D', 'E', 'F', 'G'].map((n) => ({ id: n, label: n })),
       code: ['D', 'A', 'C', 'H'],
       clues: ['notenblatt2', 'notenlehre'],
-      solve: [['give', 'eisenschluessel'], ['sound', 'mech'], ['say', 'Kaum ist der letzte Ton verklungen, springt eine Klappe im Klavierdeckel auf. Darin: ein eiserner Schlüssel!']],
+      solve: [['give', 'eisenschluessel'], ['sound', 'mech'], ['say', 'Kaum ist der letzte Ton verklungen, springt eine Klappe im Klavierdeckel auf. Darin: ein eiserner Schlüssel – groß genug für ein ebenso großes Schlüsselloch.']],
     },
   },
   objects: [
@@ -688,7 +696,7 @@ const sternkarte = (() => {
   const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
   for (let i = 0; i < 160; i++) g += `<circle cx="${rnd() * 1000}" cy="${rnd() * 760}" r="${rnd() * 1.4 + 0.3}" fill="#fff" opacity="${0.3 + rnd() * 0.4}"/>`;
   g += text(['Anselms Himmelsuhr'], { x: 500, y: 64, size: 40, font: F.title, anchor: 'middle', color: '#e8d8a8' });
-  g += text(['Jedes Sternbild hat seine Stunde. Das Herz der Zeit schlägt zur Stunde dessen, das mein Fernrohr zeigt.'], { x: 500, y: 100, size: 19, font: F.serif, anchor: 'middle', color: '#c9b88a', style: 'font-style="italic"' });
+  g += text(['Jedes Sternbild hat seine Stunde. Das Herz der Zeit schlägt zur Stunde des Sternbilds, das mein Fernrohr zeigt.'], { x: 500, y: 100, size: 19, font: F.serif, anchor: 'middle', color: '#c9b88a', style: 'font-style="italic"' });
   Object.values(CONST).forEach((c, i) => {
     const x = 60 + (i % 3) * 310;
     const y = 130 + Math.floor(i / 3) * 280;
@@ -766,6 +774,8 @@ const room5 = {
   id: 'c1r5',
   title: 'Das Observatorium',
   intro: 'Unter der Kuppel steht ein großes Fernrohr. An der Wand: eine prächtige astronomische Uhr – das „Herz der Zeit“.',
+  auftrag: 'Hier schlägt das „Herz der Zeit“ – doch die astronomische Uhr steht still. Neben dem Planetenmodell liegen die abgefallenen Planeten.',
+  outro: 'Die Uhr schlägt zehnmal, und das Haus scheint aufzuatmen. Du hast Anselms letztes Rätsel gelöst.',
   env: VILLA_ENV({
     size: [6.6, 6.6, 3.8],
     wall: { type: 'wood', base: '#2a2030', accent: '#1a1420' },
@@ -786,18 +796,18 @@ const room5 = {
     sternkarte: { title: 'Sternkarte', svg: sternkarte },
     fernrohr: { title: 'Blick durch das Fernrohr', svg: fernrohr },
     kalender: { title: 'Mondkalender', svg: kalender },
-    truhe: { title: 'Truhe', svg: paper(560, 260, 'old', text(['Ordne meine Wandelsterne,', 'von der Sonne aus nach außen.'], { x: 280, y: 110, size: 34, font: F.hand, anchor: 'middle' })) },
+    truhe: { title: 'Truhe', svg: paper(560, 260, 'old', text(['Ordne die Planeten des Modells,', 'von der Sonne aus nach außen.'], { x: 280, y: 110, size: 34, font: F.hand, anchor: 'middle' })) },
   },
   locks: {
     truhe: {
       type: 'dial',
       title: 'Truhe mit Planetenschloss',
-      note: 'Ordne meine Wandelsterne, von der Sonne aus nach außen.',
+      note: 'Ordne die Planeten des Modells, von der Sonne aus nach außen.',
       wheels: 4,
       alphabet: planetAlphabet,
       code: ['merkur', 'venus', 'mars', 'saturn'],
       clues: ['tablett', 'planeten'],
-      solve: [['give', 'linse'], ['say', 'Die Truhe öffnet sich. Auf rotem Samt liegt eine Fernrohrlinse.']],
+      solve: [['give', 'linse'], ['say', 'Die Truhe öffnet sich. Auf rotem Samt liegt eine Fernrohrlinse – das Fernrohr wartet schon darauf.']],
     },
     kommode: {
       type: 'dial',
@@ -807,7 +817,7 @@ const room5 = {
       alphabet: moonAlphabet,
       code: ['voll', 'ab', 'neu', 'zu'],
       clues: ['kalender'],
-      solve: [['give', 'aufzieh'], ['say', 'Die Schublade öffnet sich. Darin liegt ein verzierter Aufziehschlüssel.']],
+      solve: [['give', 'aufzieh'], ['say', 'Die Schublade öffnet sich. Darin liegt ein verzierter Aufziehschlüssel – für eine sehr große, sehr stille Uhr.']],
     },
     herz: {
       type: 'clock',
@@ -871,7 +881,7 @@ export default {
     'Grauwald, Herbst 1899.',
     'Dein Großonkel Anselm Kessler, der berühmteste Uhrmacher des Landes, ist gestorben. Ihr habt euch kaum gekannt – umso überraschter bist du, als der Notar dir sein Haus vermacht.',
     'Dazu ein Brief, in zittriger Handschrift: „Mein Haus ist mein letztes Werk. Wer mein Erbe will, muss es verstehen. Finde das Herz der Zeit. – A. K.“',
-    'Kaum hast du die Eingangshalle betreten, fällt die Tür hinter dir ins Schloss …',
+    'Kaum hast du die Eingangshalle betreten, fällt die Tür hinter dir ins Schloss … Der einzige Weg führt tiefer ins Haus – zuerst durch die Tür zum Flur.',
   ],
   epilog: 'Das Herz der Zeit schlägt in deinen Händen. Hinter der Uhr öffnet sich eine verborgene Tür ins Freie – und in einem Fach liegt Anselms Testament: „Wer geduldig ist, dem gehört die Zeit.“ Das Haus gehört nun dir.',
   rooms: [room1, room2, room3, room4, room5],

@@ -68,7 +68,7 @@ const schleuse = {
     { prop: 'seawindow', at: { wall: 1, x: -1.0 }, p: { r: 0.6, y: 1.4 } },
     { prop: 'bench', at: { wall: 2, x: -0.8, z: 0.25 } },
     search('helm', 'Taucherhelm', 'divehelmet', { wall: 2, x: -0.8, y: 0.45, z: 0.3 }, 'spindschluessel', 'Im Helm klimpert etwas: ein kleiner Schlüssel, „Spind 2“.', 'Der Helm ist leer.', { s: 0.8 }),
-    useOn('spind', 'Spind 2', 'locker2', { wall: 3, x: 0.8, z: 0.05 }, 'spindschluessel', [['take', 'spindschluessel'], ['give', 'handrad'], ['sound', 'unlock'], ['say', 'Der Spind springt auf. Zwischen Neoprenanzügen hängt ein rotes Handrad.']], 'Ein Spind mit der Nummer 2. Abgeschlossen.', {}, { after: [['say', 'Nur nasse Neoprenanzüge.']] }),
+    useOn('spind', 'Spind 2', 'locker2', { wall: 3, x: 0.8, z: 0.05 }, 'spindschluessel', [['give', 'handrad'], ['sound', 'unlock'], ['say', 'Der Spind springt auf. Zwischen Neoprenanzügen hängt ein rotes Handrad.']], 'Ein Spind mit der Nummer 2. Abgeschlossen.', {}, { after: [['say', 'Nur nasse Neoprenanzüge.']] }),
     { prop: 'pipes', at: { wall: 3, x: 0, y: 2.4 }, p: { len: 4.5, color: '#3a6a7a' } },
     { prop: 'pipes', at: { wall: 0, x: -2.2, y: 0.1 }, p: { len: 2.6, vertical: true, color: '#3a6a7a' } },
     { prop: 'bubbles', at: { wall: 1, x: -1.0, y: 0.6, z: 0.3 } },
@@ -174,7 +174,7 @@ const labor = {
 // Raum 3: Die Crewquartiere
 // ===========================================================================
 const CREW = [['Dr. Lena Brandt', 'Kommandantin'], ['Yusuf Demir', 'Ingenieur'], ['Mia Kowalski', 'Ozeanologin'], ['Dr. Sofia Ruiz', 'Ärztin'], ['Tom Berger', 'Techniker'], ['Hana Sato', 'Biologin']];
-const besatzung = typed(['BESATZUNG ABYSSOS – Schicht 7', '', ...CREW.map(([n, b]) => `${n.padEnd(18, ' ')} ${b}`)], { w: 680, size: 26 });
+const besatzung = typed(['BESATZUNG ABYSSOS – Schicht 7', '', ...CREW.map(([n, b]) => `${n} – ${b}`)], { w: 680, size: 26 });
 const KOJEN = ['Tom', 'Sofia', 'Hana', 'Yusuf', 'Mia', 'Lena'];
 const kojenplan = svg(900, 520, `<rect width="900" height="520" fill="#e8eef0"/><text x="450" y="54" font-family="${F.sans}" font-size="32" font-weight="700" text-anchor="middle" fill="${INK}">KOJENBELEGUNG</text>
   ${KOJEN.map((n, i) => {
@@ -230,7 +230,7 @@ const quartiere = {
     { prop: 'tubelight', at: { ceiling: true, x: -1.8, z: 0 }, p: { w: 1.0 } },
   ],
   hints: [
-    hint('seen:spindzettel', 'Der Spind der Kommandantin hat einen Zettel.', 'Klicke auf den Spind.', 'Lies den Zettel.'),
+    hint('seen:spindzettel', 'Der Spind der Kommandantin hat einen Zettel.', 'Er verrät, wie sich der Code zusammensetzt.', 'Klicke auf den Spind der Kommandantin und lies den Zettel.'),
     hint('has:besatzung', 'Wer hat welchen Beruf?', 'An der Pinnwand hängt die Besatzungsliste.', 'Klicke auf die Liste an der Pinnwand.'),
     hint('ok:spind', 'Beruf → Name (Besatzungsliste) → Kojennummer (Kojenbelegung).', 'Ozeanologin: Mia, Ärztin: Sofia, Ingenieur: Yusuf.', 'Mia 5, Sofia 2, Yusuf 4 → 524.'),
     hint('pumpe_an', 'Hinter der Tür steht Wasser. Die Lenzpumpe braucht einen Hebel.', 'Wer räumt schon seine Wäsche auf?', 'Der Hebel liegt im Wäschesack. Benutze ihn an der Pumpe.'),
@@ -243,7 +243,7 @@ const quartiere = {
 // ===========================================================================
 // Raum 4: Der Maschinenraum
 // ===========================================================================
-const handbuch = typed(['REAKTOR-NEUSTART – genau vier Schritte', '', '1. Kühlmittel unter der Hälfte?', '      ja   → PUMPE', '      nein → VENTIL', '', '2. Warnleuchte am Reaktor rot?', '      ja   → FILTER', '      nein → SPÜLEN', '', '3. Das Gerät aus Schritt 1,', '   das du NICHT gewählt hast.', '', '4. ZÜNDUNG'], { w: 640, size: 26 });
+const handbuch = typed(['REAKTOR-NEUSTART – vier Schritte', '', '1. Kühlmittel unter der Hälfte?', '      ja   → PUMPE', '      nein → VENTIL', '', '2. Warnleuchte am Reaktor rot?', '      ja   → FILTER', '      nein → SPÜLEN', '', '3. Das Gerät aus Schritt 1,', '   das du NICHT gewählt hast.', '', '4. ZÜNDUNG'], { w: 640, size: 26 });
 const kuehlmittel = svg(500, 640, `<rect width="500" height="640" fill="#1a2228"/><text x="250" y="60" font-family="${F.mono}" font-size="30" text-anchor="middle" fill="#cde">KÜHLMITTEL</text>
   <rect x="170" y="90" width="160" height="480" rx="20" fill="#0a1014" stroke="#8a9aa4" stroke-width="6"/><rect x="178" y="${90 + 480 * 0.7}" width="144" height="${480 * 0.3 - 8}" rx="14" fill="#30c0ff" opacity="0.85"/>
   ${[0, 25, 50, 75, 100].map((v) => `<line x1="330" y1="${570 - v * 4.8}" x2="360" y2="${570 - v * 4.8}" stroke="#cde" stroke-width="3"/><text x="370" y="${578 - v * 4.8}" font-family="${F.mono}" font-size="24" fill="#cde">${v} %</text>`).join('')}`);
@@ -349,7 +349,7 @@ const sonar = screen(760, 760, (() => {
   const bx = 380 + Math.cos(rad) * 4 * 62;
   const by = 380 + Math.sin(rad) * 4 * 62;
   g += `<circle cx="${bx}" cy="${by}" r="12" fill="#8affc0"/><circle cx="${bx}" cy="${by}" r="26" fill="none" stroke="#8affc0" stroke-width="2"/><text x="${bx}" y="${by - 36}" font-family="${F.mono}" font-size="20" text-anchor="middle" fill="#8affc0">MS POSEIDON</text>`;
-  g += `<circle cx="380" cy="380" r="8" fill="#ffd060"/><text x="380" y="740" font-family="${F.mono}" font-size="22" text-anchor="middle" fill="#2ad08a">SONAR – PEILUNG IN GRAD</text>`;
+  g += `<circle cx="380" cy="380" r="8" fill="#ffd060"/><text x="40" y="56" font-family="${F.mono}" font-size="18" fill="#2ad08a">SONAR – PEILUNG IN GRAD</text>`;
   return g;
 })(), '#021a10');
 const tresorzettel = note(['Tresor (Startschlüssel der Kapsel):', '', 'Peilung des Mutterschiffs (3 Ziffern),', 'dahinter seine Entfernung in km.', '', 'Startwort kommt per Funk.'], { w: 600, size: 28, kind: 'white' });
@@ -389,7 +389,7 @@ const bucht = {
   hints: [
     hint('seen:tresorzettel', 'Der Startschlüssel liegt im Tresor.', 'Am Tresor klebt ein Zettel.', 'Klicke auf den Tresor.'),
     hint('ok:tresor', 'Wo ist das Mutterschiff?', 'Der Sonarbildschirm zeigt die MS Poseidon.', 'Peilung 270°, Entfernung 4 km → 2704.'),
-    hint('seen:funkstreifen', 'Das Startwort kommt per Funk.', 'Klicke auf das Funkgerät.', 'Ein Papierstreifen mit Punkten und Strichen kommt heraus.'),
+    hint('seen:funkstreifen', 'Das Startwort kommt per Funk.', 'Das Funkgerät auf dem Tisch hat eine Nachricht für dich.', 'Klicke auf das Funkgerät und lies den Papierstreifen.'),
     hint('ok:kapsel', 'Übersetze die Morsezeichen.', 'Die Morsetafel hängt an der Wand.', 'Das Startwort lautet PERLE.'),
     hint('schluessel_drin', 'Der Startschlüssel gehört in die Kapsel.', 'Benutze ihn an der Rettungskapsel.', 'Wähle den Startschlüssel und klicke auf die Kapsel.'),
   ],

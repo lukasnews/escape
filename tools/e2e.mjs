@@ -192,6 +192,7 @@ async function runRoom(room) {
     }
     step = 'Ende';
     await page.waitForSelector('.complete', { timeout: 6000 });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${room.id}_ende.png` });
     if (errors.length) throw new Error('Konsolenfehler: ' + errors.join(' | '));
     console.log(`\x1b[32m✓\x1b[0m ${room.id} ${room.title} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
   } catch (e) {

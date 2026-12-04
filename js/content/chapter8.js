@@ -41,6 +41,8 @@ const manege = {
   id: 'c8r1',
   title: 'Die Manege',
   intro: 'Die Vorstellung ist vorbei, das Publikum fort, die Lichter gedimmt. Der Ausgang zum Platz ist verriegelt – nur der Vorhang zur Bühne bleibt. Aber auch der ist mit einer Kette gesichert.',
+  auftrag: 'Du musst hinter den Vorhang zur Bühne – doch er ist doppelt gesichert: mit einem Farbschloss und einem Vorhängeschloss. Vielleicht hat jemand vom Zirkus eine Notiz hinterlassen.',
+  outro: 'Hinter dem Vorhang riecht es nach Puder und Haarspray. Du stehst in der Garderobe der Artistinnen und Artisten.',
   env: CIRCUS_ENV({ ambient: 0.2, lights: [{ pos: [0, 3.2, 0], color: '#fff0d0', intensity: 3.6, dist: 11, shadow: true }, { pos: [-2.4, 2.0, -2.4], color: '#ff6a8a', intensity: 1.2, dist: 6 }] }),
   items: {
     dressurzettel: { name: 'Zettel der Dompteurin', icon: 'dressurzettel', desc: 'Eine Notiz für Bruno.', view: 'dressurzettel' },
@@ -54,7 +56,7 @@ const manege = {
       type: 'sequence', mode: 'buttons', title: 'Vorhang – Farbschloss', length: 4,
       buttons: Object.keys(FARBE).map((id) => ({ id, label: FNAME[id], color: FARBE[id] })),
       code: DRESSUR, clues: ['dressurzettel'],
-      solve: gateSolve('aufgeschlossen', 'Das Farbschloss klickt auf.', 'Du ziehst den schweren Samtvorhang beiseite und schlüpfst hinter die Bühne.'),
+      solve: gateSolve('aufgeschlossen', 'Das Farbschloss klickt auf – Ilkas Seehunde hätten applaudiert.', 'Du ziehst den schweren Samtvorhang beiseite und schlüpfst hinter die Bühne.'),
     },
   },
   objects: [
@@ -65,7 +67,7 @@ const manege = {
     { prop: 'flagline', at: { wall: 0, x: 0, y: 0 }, p: { x0: 1.4, y0: 2.5, x1: 3.0, y1: 3.2 } },
     ...PODESTE.map(([col, h, x]) => ({ id: 'podest_' + col, name: 'Podest', prop: 'podium', at: { wall: 1, x, z: 0.6 }, p: { h, r: 0.32 }, rules: [{ do: [['say', `Ein Podest für die Seehunde. Darauf liegt ein ${FNAME[col].toLowerCase()}er Ball.`]] }] })),
     ...PODESTE.map(([col, h, x]) => ({ prop: 'circusball', at: { wall: 1, x, y: h, z: 0.6 }, p: { r: 0.18, colors: [FARBE[col], FARBE[col]] } })),
-    pickup('zettel', 'Zettel am Podest', 'paper', { wall: 2, x: -1.6, y: 1.3, z: 0.02 }, 'dressurzettel', 'Ein Zettel, mit Klebeband an den Pfosten geklebt.', { w: 0.34, h: 0.3, svg: dressurzettel }),
+    pickup('zettel', 'Zettel am Pfosten', 'paper', { wall: 2, x: -1.6, y: 1.3, z: 0.02 }, 'dressurzettel', 'Ein Zettel, mit Klebeband an den Pfosten geklebt.', { w: 0.34, h: 0.3, svg: dressurzettel }),
     { prop: 'box', at: { wall: 2, x: -1.6, y: 0, z: 0.05 }, p: { w: 0.12, h: 2.6, d: 0.12, color: '#c9a23a' } },
     { prop: 'table', at: { wall: 2, x: 0.8, z: 0.4 }, p: { w: 1.2, d: 0.6, h: 0.8, color: '#6a1a1a' } },
     pickup('nadelkissen', 'Nadelkissen', 'box', { wall: 2, x: 0.6, y: 0.8, z: 0.45 }, 'nadel', 'Du ziehst eine lange Nadel aus dem Nadelkissen.', { w: 0.14, h: 0.08, d: 0.14, color: '#d02a2a' }),
@@ -108,7 +110,7 @@ const COSTUMES = [
   ['clown', 7, (x) => `<path d="M${x + 30} 80 H${x + 170} L${x + 180} 340 H${x + 20} Z" fill="#f0e040"/>${[0, 1, 2].map((i) => `<circle cx="${x + 100}" cy="${130 + i * 70}" r="16" fill="#d02a2a"/>`).join('')}<path d="M${x + 30} 80 Q${x + 50} 50 ${x + 70} 80 Q${x + 90} 50 ${x + 110} 80 Q${x + 130} 50 ${x + 150} 80 Q${x + 170} 50 ${x + 180} 80" fill="#fff" stroke="#888" stroke-width="2"/>${[0, 1, 2, 3].map((i) => `<circle cx="${x + 45 + i * 40}" cy="${280 + (i % 2) * 30}" r="10" fill="#2a5ad0"/>`).join('')}`],
   ['jongleur', 5, (x) => `<path d="M${x + 40} 80 H${x + 160} L${x + 170} 320 H${x + 30} Z" fill="#fff"/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${x + 32}" y="${90 + i * 38}" width="136" height="16" fill="#2a5ad0"/>`).join('')}${[0, 1, 2].map((i) => `<circle cx="${x + 60 + i * 40}" cy="40" r="12" fill="${['#d02a2a', '#f0c020', '#2aa04a'][i]}"/>`).join('')}`],
   ['seiltaenzerin', 9, (x) => `<path d="M${x + 70} 80 H${x + 130} L${x + 140} 200 H${x + 60} Z" fill="#f0a0c0"/><path d="M${x + 10} 230 Q${x + 100} 180 ${x + 190} 230 Q${x + 100} 270 ${x + 10} 230 Z" fill="#f8c8d8" stroke="#e080a0" stroke-width="3"/><path d="M${x + 20} 230 Q${x + 100} 200 ${x + 180} 230" stroke="#fff" stroke-width="4" fill="none"/>`],
-  ['loewe', 2, (x) => `<path d="M${x + 30} 80 H${x + 170} L${x + 175} 330 H${x + 25} Z" fill="#b01a1a"/>${[0, 1, 2, 3].map((i) => `<path d="M${x + 50} ${120 + i * 50} H${x + 150}" stroke="#e0b030" stroke-width="8"/>`).join('')}<path d="M${x + 175} 300 Q${x + 230} 250 ${x + 200} 160 Q${x + 190} 120 ${x + 220} 90" stroke="#3a2a1a" stroke-width="6" fill="none"/>`],
+  ['loewe', 2, (x) => `<path d="M${x + 30} 80 H${x + 170} L${x + 175} 330 H${x + 25} Z" fill="#b01a1a"/>${[0, 1, 2, 3].map((i) => `<path d="M${x + 50} ${120 + i * 50} H${x + 150}" stroke="#e0b030" stroke-width="8"/>`).join('')}<path d="M${x + 175} 300 Q${x + 215} 250 ${x + 195} 160 Q${x + 188} 120 ${x + 205} 90" stroke="#d8b070" stroke-width="6" fill="none"/>`],
 ];
 const kostuemstaender = svg(1100, 520, `<rect width="1100" height="520" fill="#2a1a1a"/><path d="M20 40 H1080" stroke="#c9a23a" stroke-width="10"/>
   ${COSTUMES.map(([, n, draw], i) => {
@@ -121,6 +123,8 @@ const garderobe = {
   id: 'c8r2',
   title: 'Die Garderobe',
   intro: 'Schminkspiegel mit Glühbirnen, ein Kostümständer, überall Puder und Federn. Die Tür nach draußen hat ein Tastenschloss.',
+  auftrag: 'Die Garderobentür hat ein Tastenschloss und ist zusätzlich abgeschlossen. Lucias Sachen liegen überall – vielleicht verrät ihr Schminkspiegel etwas.',
+  outro: 'Der dunkle Gang führt dich an Kisten voller Requisiten vorbei. Am Ende flackert violettes Licht unter einer Tür hindurch.',
   env: CIRCUS_ENV({ size: [5.6, 5.6, 2.8], ceiling: { type: 'plaster', base: '#4a2a2a' }, wall: { type: 'wallpaper', base: '#5a2a4a', accent: '#c8a8b8' }, ambient: 0.2, lights: [{ pos: [0, 2.4, 0], color: '#ffd8b0', intensity: 3.2, dist: 9, shadow: true }] }),
   items: { garderobenschluessel: { name: 'Garderobenschlüssel', icon: 'garderobenschluessel', desc: 'Ein Schlüssel mit Anhänger „Hinterausgang“.' } },
   views: { spiegelschrift: { title: 'Schminkspiegel', svg: spiegelschrift }, pferdeposter: { title: 'Plakat', svg: pferdeposter }, kostuemstaender: { title: 'Kostümständer', svg: kostuemstaender }, tuerzettel: { title: 'Zettel an der Tür', svg: tuerzettel } },
@@ -128,7 +132,7 @@ const garderobe = {
     koffer: { type: 'text', title: 'Lucias Koffer', length: 5, code: 'BLITZ', clues: ['spiegelschrift', 'pferdeposter'],
       solve: [['give', 'garderobenschluessel'], ['sound', 'unlock'], ['say', 'Der Koffer springt auf. Zwischen Glitzerkostümen liegt ein Schlüssel: „Hinterausgang“.']] },
     tuer: { type: 'keypad', title: 'Garderobentür', length: 3, code: '729', clues: ['tuerzettel', 'kostuemstaender'],
-      solve: gateSolve('schluessel_drin', 'Das Tastenschloss piept.', 'Die Tür öffnet sich in einen dunklen Gang.') },
+      solve: gateSolve('schluessel_drin', 'Das Tastenschloss piept zufrieden. Clown, Löwenbändiger und Seiltänzerin haben dir den Weg gezeigt.', 'Die Tür öffnet sich in einen dunklen Gang.') },
   },
   objects: [
     gate({ id: 'tuer', name: 'Garderobentür', prop: 'door', at: { wall: 0, x: 1.4 }, p: { style: 'wood', deco: 'keypad', color: '#3a1a2a' }, lock: 'tuer', item: 'garderobenschluessel', flag: 'schluessel_drin',
@@ -146,10 +150,10 @@ const garderobe = {
     { prop: 'flowers', at: { wall: 1, x: 0.5, y: 0.85, z: 0.25 }, p: { vase: true } },
   ],
   hints: [
-    hint('seen:spiegelschrift', 'Auf dem Schminkspiegel steht etwas.', 'Klicke auf den Spiegel.', 'Die Schrift ist spiegelverkehrt.'),
-    hint('ok:koffer', 'Lucias erstes Pferd …', 'An der Wand hängt ein Plakat mit ihren Pferden.', 'Ihr erstes Pferd hieß BLITZ.'),
-    hint('seen:tuerzettel', 'Die Tür hat ein Tastenschloss. Neben der Tür hängt ein Zettel.', 'Klicke auf den Zettel.', 'Du brauchst drei Kostümnummern.'),
-    hint('ok:tuer', 'Am Kostümständer haben alle Kostüme Nummern.', 'Clown: Rüschenkragen und Bommeln. Löwenbändiger: rote Jacke mit Peitsche. Seiltänzerin: Tutu.', '7 – 2 – 9.'),
+    hint('seen:spiegelschrift', 'Auf dem Schminkspiegel steht etwas.', 'Die Schrift darauf ist spiegelverkehrt.', 'Klicke auf den Schminkspiegel.'),
+    hint('ok:koffer', 'Lucias erstes Pferd …', 'An der Wand hängt ein Plakat mit ihren Pferden.', 'Ihr erstes Pferd hieß Blitz – gib BLITZ am Koffer ein.'),
+    hint('seen:tuerzettel', 'Die Tür hat ein Tastenschloss. Neben der Tür hängt ein Zettel.', 'Er verrät, welche drei Kostümnummern du brauchst.', 'Klicke auf den Zettel an der Tür.'),
+    hint('ok:tuer', 'Am Kostümständer haben alle Kostüme Nummern.', 'Clown: Rüschenkragen und Bommeln. Löwenbändiger: rote Jacke mit Peitsche. Seiltänzerin: Tutu.', 'Clown 7, Löwenbändiger 2, Seiltänzerin 9 – tippe 729 ein.'),
     hint('schluessel_drin', 'Der Schlüssel aus dem Koffer gehört in die Tür.', 'Benutze ihn an der Garderobentür.', 'Wähle den Garderobenschlüssel und klicke auf die Tür.'),
   ],
   solution: [['click', 'spiegel'], ['click', 'poster'], ['click', 'koffer'], ['code', 'koffer', 'BLITZ'], ['click', 'tuerzettel'], ['click', 'kostueme'], ['use', 'garderobenschluessel', 'tuer'], ['click', 'tuer'], ['code', 'tuer', '729']],
@@ -169,22 +173,24 @@ const kartenfaecher = svg(800, 620, `<rect width="800" height="620" fill="#1a0a2
   <text x="400" y="590" font-family="${F.title}" font-size="30" text-anchor="middle" fill="#e8d8ff">Magnificos Glückskarten</text>`);
 const tresorzettel = note(['Mein Tresor:', '', 'die Werte meiner Glückskarten,', 'geordnet wie beim Skat:', '', '   Kreuz – Pik – Herz – Karo'], { w: 540, size: 30, kind: 'white' });
 const magierposter = poster(560, 760, `<text x="280" y="100" font-family="${F.title}" font-size="46" text-anchor="middle" fill="#5a1a8a">Der Große</text><text x="280" y="160" font-family="${F.title}" font-size="56" text-anchor="middle" fill="#a01a1a">MAGNIFICO</text>
-  <path d="M200 260 H360 L340 220 H220 Z" fill="#111"/><rect x="225" y="160" width="110" height="80" fill="#111"/><circle cx="280" cy="330" r="60" fill="#f0d0b0"/><path d="M180 560 L280 400 L380 560 Z" fill="#1a1a4a"/>
+  <path d="M200 285 H360 L340 245 H220 Z" fill="#111"/><rect x="225" y="185" width="110" height="80" fill="#111"/><circle cx="280" cy="345" r="55" fill="#f0d0b0"/><path d="M180 560 L280 400 L380 560 Z" fill="#1a1a4a"/>
   ${text(['Sein Zauberwort trägt er bei sich –', 'rückwärts, auf seinem Umhang.'].map(esc), { x: 280, y: 640, size: 26, font: F.serif, color: INK, anchor: 'middle', lh: 1.35 })}`, '#f0e8d0');
 const umhang = svg(700, 560, `<rect width="700" height="560" fill="#1a1020"/><path d="M80 40 Q350 0 620 40 L680 540 Q350 500 20 540 Z" fill="#2a1a6a"/><path d="M80 40 Q350 0 620 40" stroke="#c9a23a" stroke-width="8" fill="none"/>
-  <text x="350" y="300" font-family="${F.title}" font-size="64" text-anchor="middle" fill="#f0d040" letter-spacing="6">SUKOPSUKOH</text>
-  ${Array.from({ length: 14 }, (_, i) => `<circle cx="${100 + (i * 89) % 500}" cy="${120 + (i * 53) % 360}" r="4" fill="#f0d040" opacity="0.6"/>`).join('')}`);
+  ${Array.from({ length: 14 }, (_, i) => `<circle cx="${100 + (i * 89) % 500}" cy="${120 + (i * 53) % 360}" r="4" fill="#f0d040" opacity="0.6"/>`).join('')}
+  <text x="350" y="300" font-family="${F.title}" font-size="64" text-anchor="middle" fill="#f0d040" letter-spacing="6">SUKOPSUKOH</text>`);
 
 const kabinett = {
   id: 'c8r3',
   title: 'Das Zauberkabinett',
   intro: 'Spiegel, Säge-Kisten, ein Zylinderhut auf einem Tischchen. Hier probt der Große Magnifico seine Tricks. Die Tür am Ende des Kabinetts ist verschlossen.',
+  auftrag: 'Die Tür am Ende des Kabinetts ist verschlossen, ihr Schlüsselloch violett umrandet. Magnificos Tresor ist ein guter Anfang.',
+  outro: 'Die Wendeltreppe windet sich hinauf, immer höher, bis unter das Zeltdach.',
   env: CIRCUS_ENV({ size: [5.8, 5.8, 3.0], wall: { type: 'wallpaper', base: '#2a1a4a', accent: '#6a4a9a' }, ceiling: { type: 'stars', base: '#140a24' }, ambient: 0.18, lights: [{ pos: [0, 2.6, 0], color: '#d8c0ff', intensity: 3.0, dist: 9, shadow: true }, { pos: [1.6, 1.4, -1.8], color: '#ffd040', intensity: 1.2, dist: 5 }] }),
   items: { zauberstab: { name: 'Zauberstab', icon: 'zauberstab', desc: 'Schwarz mit weißer Spitze. Ein echter!' }, kabinettschluessel: { name: 'Violetter Schlüssel', icon: 'kabinettschluessel', desc: 'Das Kaninchen hat ihn herausgebracht.' } },
   views: { kartenfaecher: { title: 'Kartenfächer', svg: kartenfaecher }, tresorzettel: { title: 'Zettel am Tresor', svg: tresorzettel }, magierposter: { title: 'Plakat', svg: magierposter }, umhang: { title: 'Umhang des Magiers', svg: umhang } },
   locks: {
     tresor: { type: 'keypad', title: 'Tresor des Magiers', length: 4, code: '4279', clues: ['tresorzettel', 'kartenfaecher'],
-      solve: [['give', 'zauberstab'], ['sound', 'unlock'], ['say', 'Die Tresortür schwingt auf. Auf rotem Samt: ein Zauberstab!']] },
+      solve: [['give', 'zauberstab'], ['sound', 'unlock'], ['say', 'Die Tresortür schwingt auf. Auf rotem Samt: ein Zauberstab! Fehlt nur noch etwas, aus dem man zaubern kann …']] },
     spruch: { type: 'text', title: 'Der Hut wartet auf das Zauberwort', length: 10, code: 'HOKUSPOKUS', clues: ['magierposter', 'umhang'],
       solve: [['give', 'kabinettschluessel'], ['sound', 'chime'], ['say', 'Ein Funkenregen – und aus dem Hut hoppelt ein weißes Kaninchen! Im Maul trägt es einen violetten Schlüssel.']] },
   },
@@ -212,7 +218,7 @@ const kabinett = {
     { prop: 'bulbs', at: { wall: 0, x: 0, y: 2.6, z: 0.05 }, p: { w: 1.6, n: 9 } },
   ],
   hints: [
-    hint('seen:tresorzettel', 'Der Tresor hat einen Zettel.', 'Klicke auf den Tresor.', 'Du brauchst die Glückskarten.'),
+    hint('seen:tresorzettel', 'Der Tresor hat einen Zettel.', 'Er verlangt die Werte der Glückskarten.', 'Klicke auf den Tresor.'),
     hint('ok:tresor', 'An der Wand hängt ein Kartenfächer.', 'Sortiere die Karten nach Farben: Kreuz, Pik, Herz, Karo.', 'Kreuz 4, Pik 2, Herz 7, Karo 9 → 4279.'),
     hint('stab_bereit', 'Ein Zylinderhut – und ein Zauberstab …', 'Benutze den Zauberstab am Hut.', 'Wähle den Zauberstab und klicke auf den Zylinderhut.'),
     hint('ok:spruch', 'Wie lautet das Zauberwort? Das Plakat verrät, wo es steht.', 'Auf dem Umhang am Garderobenständer – rückwärts.', 'SUKOPSUKOH rückwärts: HOKUSPOKUS.'),
@@ -237,6 +243,8 @@ const kuppel = {
   id: 'c8r4',
   title: 'Die Zeltkuppel',
   intro: 'Hoch oben unter dem Zeltdach. Ein schmaler Steg, Trapeze, Scheinwerfer. Der einzige Weg nach unten ist der Lastenaufzug für die Requisiten.',
+  auftrag: 'Der einzige Weg nach unten ist der Lastenaufzug. Er fährt erst, wenn das Finale-Licht brennt und das Gegengewicht stimmt – der Regieplan an der Wand erklärt das Finale.',
+  outro: 'Langsam sinkt der Aufzug durch die Dunkelheit. Unten wartet der Wohnwagen des Direktors – und gleich dahinter das Haupttor.',
   env: CIRCUS_ENV({ size: [6.2, 6.2, 3.4], ambient: 0.16, lights: [{ pos: [0, 3.0, 0], color: '#ffe8c0', intensity: 2.8, dist: 10, shadow: true }, { pos: [0, 3.0, 0], color: '#a0c0ff', intensity: 2.0, dist: 9, when: 'ok:licht' }] }),
   items: Object.fromEntries([11, 17, 26, 32].map((n) => ['sack' + n, { name: `Sandsack (${n} kg)`, icon: 'sack' + n, desc: `Ein Sandsack. Aufgedruckt: ${n} kg.` }])),
   views: { fahne: { title: 'Zirkusfahne', svg: fahneSvg }, regieplan: { title: 'Lichtregie', svg: regieplan }, kistenschild: { title: 'Schild an der Kiste', svg: kistenschild }, aufzugsschild: { title: 'Schild am Aufzug', svg: aufzugsschild } },
@@ -275,7 +283,7 @@ const kuppel = {
     hint('seen:regieplan', 'Der Aufzug fährt erst beim Finale. Wie sieht das Finale aus?', 'Neben dem Lichtpult hängt der Regieplan.', 'Klicke auf den Regieplan.'),
     hint('ok:licht', 'Welche Farben hat die Zirkusfahne?', 'Sie hängt an der Wand.', 'Gelb, Blau und Weiß – nur diese Hebel nach oben.'),
     hint('seen:kistenschild', 'Das Gegengewicht muss so schwer sein wie die Last.', 'Auf der Requisitenkiste steht ihr Gewicht.', 'Klicke auf die Kiste.'),
-    hint('ok:gewicht', 'Sammle die Sandsäcke und finde 54 kg.', 'Einer liegt in der Trapezkiste.', '11 + 17 + 26 = 54.'),
+    hint('ok:gewicht', 'Sammle die Sandsäcke und finde 54 kg.', 'Einer liegt in der Trapezkiste. Drei Säcke ergeben zusammen 54 kg.', 'Lege die Säcke mit 11, 17 und 26 kg in den Korb: 11 + 17 + 26 = 54.'),
     hint('raus', 'Licht und Gewicht stimmen.', 'Der Aufzug fährt los.', 'Klicke auf den Aufzug.'),
   ],
   solution: [['click', 'regieplan'], ['click', 'fahne'], ['click', 'pult'], ['code', 'licht', SPOT_CODE], ['click', 'kiste'], ['click', 'sack11'], ['click', 'sack17'], ['click', 'trapezkiste'], ['click', 'sack32'], ['click', 'korb'], ['code', 'gewicht', ['sack11', 'sack17', 'sack26']]],
@@ -286,7 +294,7 @@ const kuppel = {
 // ===========================================================================
 const kassenbuch = svg(900, 560, `<rect width="900" height="560" fill="#f4eed8"/>${Array.from({ length: 12 }, (_, i) => `<path d="M40 ${110 + i * 38} H860" stroke="#b8c8d8" stroke-width="1.5"/>`).join('')}<path d="M260 70 V540 M560 70 V540" stroke="#c88" stroke-width="2"/>
   <text x="450" y="54" font-family="${F.serif}" font-size="32" text-anchor="middle" fill="${INK}">Kassenbuch – Zuschauer</text>
-  ${[['Fr 13. Juni', 'Nachmittag', '380'], ['', 'Abend', '702'], ['Sa 14. Juni', 'Nachmittag', '418'], ['', 'Abend', '795'], ['So 15. Juni', 'Nachmittag', '(ausverkauft?)'], ['', 'Abend', '–']].map(([d, v, n], i) => `<text x="60" y="${140 + i * 64}" font-family="${F.hand}" font-size="30" fill="${INK}">${d}</text><text x="290" y="${140 + i * 64}" font-family="${F.hand}" font-size="30" fill="${INK}">${v}</text><text x="600" y="${140 + i * 64}" font-family="${F.hand}" font-size="30" fill="#1a3a8a">${n}</text>`).join('')}`);
+  ${[['Fr 13. Juni', 'Nachmittag', '380'], ['', 'Abend', '702'], ['Sa 14. Juni', 'Nachmittag', '418'], ['', 'Abend', '795'], ['So 15. Juni', 'Zeltabbau', '–'], ['', '', '']].map(([d, v, n], i) => `<text x="60" y="${140 + i * 64}" font-family="${F.hand}" font-size="30" fill="${INK}">${d}</text><text x="290" y="${140 + i * 64}" font-family="${F.hand}" font-size="30" fill="${INK}">${v}</text><text x="600" y="${140 + i * 64}" font-family="${F.hand}" font-size="30" fill="#1a3a8a">${n}</text>`).join('')}`);
 const kalender = svg(300, 360, `<rect width="300" height="360" fill="#f4efe0"/><rect width="300" height="80" fill="#a01a1a"/><text x="150" y="56" font-family="${F.title}" font-size="40" text-anchor="middle" fill="#fff">JUNI</text><text x="150" y="250" font-family="${F.title}" font-size="150" text-anchor="middle" fill="#222">14</text><text x="150" y="320" font-family="${F.serif}" font-size="30" text-anchor="middle" fill="#555">Samstag</text>`);
 const safezettel = note(['Tresor:', '', 'die Zuschauer von heute,', 'alle Vorstellungen zusammen.'], { w: 520, size: 30, kind: 'white' });
 const ROLLE = ['E', 'G', 'C', 'A'];
@@ -308,6 +316,8 @@ const direktion = {
   id: 'c8r5',
   title: 'Der Direktionswagen',
   intro: 'Der Wohnwagen des Zirkusdirektors: Plüsch, Messing, eine alte Zirkusorgel. Draußen, nur ein paar Schritte entfernt: das große Tor zum Platz.',
+  auftrag: 'Das Haupttor liegt nur ein paar Schritte entfernt – doch die Wagentür hat ein Musikschloss und braucht den Torschlüssel. Der Tresor des Direktors ist ein guter Anfang.',
+  outro: 'Kühle Nachtluft schlägt dir entgegen. Draußen vor dem Tor schwankt ein Laternenschein auf dich zu …',
   env: CIRCUS_ENV({ size: [5.6, 5.6, 2.8], wall: { type: 'wood', base: '#5a2a1a' }, floor: { type: 'parquet', base: '#4a2a16' }, ceiling: { type: 'beams', base: '#3a1a10' }, ambient: 0.2, lights: [{ pos: [0, 2.3, 0], color: '#ffd090', intensity: 3.2, dist: 9, shadow: true }] }),
   items: { torschluessel: { name: 'Torschlüssel', icon: 'torschluessel', desc: 'Ein großer Schlüssel. Anhänger: „Haupttor“.' } },
   views: { kassenbuch: { title: 'Kassenbuch', svg: kassenbuch }, kalender: { title: 'Kalender', svg: kalender }, safezettel: { title: 'Zettel am Tresor', svg: safezettel }, notenrolle: { title: 'Lochstreifen', svg: notenrolle } },
@@ -333,10 +343,10 @@ const direktion = {
     { prop: 'cat', at: { wall: 3, x: -1.2, y: 0.45, z: 0.45 }, p: { color: '#f0f0f0' } },
   ],
   hints: [
-    hint('seen:safezettel', 'Der Tresor hat einen Zettel.', 'Klicke auf den Tresor.', 'Du musst Zuschauer zählen.'),
-    hint('ok:tresor', 'Welcher Tag ist heute? Und wie viele kamen?', 'Der Kalender zeigt Samstag, den 14. Das Kassenbuch liegt auf dem Schreibtisch.', '418 + 795 = 1213.'),
+    hint('seen:safezettel', 'Der Tresor hat einen Zettel.', 'Er verlangt die Zuschauerzahl von heute.', 'Klicke auf den Tresor.'),
+    hint('ok:tresor', 'Welcher Tag ist heute? Und wie viele kamen?', 'Der Kalender zeigt Samstag, den 14. Das Kassenbuch liegt auf dem Schreibtisch.', 'Samstag: 418 + 795 = 1213. Tippe 1213 am Tresor ein.'),
     hint('seen:notenrolle', 'Das Tor hat ein Musikschloss.', 'Die Orgel hat einen Lochstreifen.', 'Klicke auf die Zirkusorgel.'),
-    hint('ok:melodie', 'Lies die Löcher von links nach rechts.', 'Jede Zeile ist ein Ton.', 'E – G – C – A.'),
+    hint('ok:melodie', 'Lies die Löcher von links nach rechts.', 'Jede Zeile ist ein Ton.', 'Spiele am Musikschloss E – G – C – A.'),
     hint('tor_auf', 'Der Torschlüssel gehört in die Tür.', 'Benutze ihn an der Wagentür.', 'Wähle den Torschlüssel und klicke auf die Tür.'),
   ],
   solution: [['click', 'tresor'], ['click', 'kalender'], ['click', 'kassenbuch'], ['click', 'tresor'], ['code', 'tresor', '1213'], ['click', 'orgel'], ['use', 'torschluessel', 'tor'], ['click', 'tor'], ['code', 'melodie', ROLLE]],
@@ -355,7 +365,7 @@ export default {
     'Zirkus Fantastico, letzte Vorstellung der Saison.',
     'Du hast in der ersten Reihe gesessen, gestaunt, gelacht – und bist nach dem Finale noch kurz geblieben, um die Manege aus der Nähe zu sehen.',
     'Plötzlich: Licht aus. Türen zu. Der Zirkus schläft.',
-    'Gut, dass Zirkusleute ihre Geheimnisse gern in Rätsel packen …',
+    'Gut, dass Zirkusleute ihre Geheimnisse gern in Rätsel packen … Dein Weg hinaus beginnt hinter dem Vorhang zur Bühne.',
   ],
   epilog: 'Als das Haupttor aufschwingt, steht Direktor Fantastico mit einer Laterne davor. „Ich habe dich auf dem Monitor gesehen“, lacht er. „Noch nie hat jemand so schnell aus meinem Zirkus herausgefunden. Wie wäre es mit einer Rolle in der nächsten Saison?“',
   rooms: [manege, garderobe, kabinett, kuppel, direktion],

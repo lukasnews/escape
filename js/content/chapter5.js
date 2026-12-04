@@ -235,7 +235,7 @@ const wochenkalender = parchment(900, 560, `
       <text x="${x + 56}" y="380" font-family="${F.serif}" font-size="${d.length > 8 ? 19 : 22}" text-anchor="middle" fill="${INK}">${d}</text>`;
   }).join('')}
   <text x="450" y="548" font-family="${F.hand}" font-size="22" text-anchor="middle" fill="#5a4a30">Jeder Tag gehört einem der sieben Wandelsterne.</text>`);
-const schrankzettel = note(['Blaues Vitriol – nur für den Meister!', '', 'Das Schloss merkt sich die Metalle', 'des Rezepts:', '', '   Kupfer · Eisen · Zinn · Blei', '', 'Doch es kennt keine Metalle,', 'nur die Tage der Woche.'], { w: 560, size: 28 });
+const schrankzettel = note(['Blaues Vitriol – nur für den Meister!', '', 'Das Schloss merkt sich vier Metalle:', '', '   Kupfer · Eisen · Zinn · Blei', '', 'Doch es kennt keine Metalle,', 'nur die Tage der Woche.'], { w: 560, size: 28 });
 const rezepte = parchment(820, 620, `
   <text x="410" y="62" font-family="${F.title}" font-size="38" text-anchor="middle" fill="${INK}">Essenzen</text>
   ${text(['Grüne Essenz (öffnet die Tür nach oben):', '  Blaues Vitriol und Gelber Schwefelgeist', '  zu gleichen Teilen vermischen.', '', 'Gelber Schwefelgeist:', '  Ein Löffel Schwefel in den Kolben,', '  über der Flamme destillieren.', '  Kein anderes Pulver – sonst stinkt es', '  eine Woche lang!', '', 'Blaues Vitriol: im Eisenschrank.'].map(esc), { x: 50, y: 130, size: 28, font: F.hand, color: INK, lh: 1.35 })}`);
@@ -344,7 +344,7 @@ const elementbuch = parchment(900, 600, `
 const gedicht = parchment(760, 640, `
   <text x="380" y="60" font-family="${F.title}" font-size="34" text-anchor="middle" fill="${INK}">Die Ordnung der Tür</text>
   ${text(['Zuerst: Ich fließe ohne Füße', 'und trage doch die schwersten Schiffe.', '', 'Dann: Ich trage Wälder, Berge, Städte –', 'und auch dich, seit deinem ersten Schritt.', '', 'Dann: Ich fresse alles und werde nie satt.', 'Gib mir zu trinken, und ich sterbe.', '', 'Zuletzt: Du siehst mich nie,', 'doch ohne mich lebst du keine Minute.'].map(esc), { x: 60, y: 130, size: 28, font: F.hand, color: INK, lh: 1.35 })}`);
-const ELEM_BTN = [['erde', '#b8bcc4'], ['feuer', '#5a5f68'], ['luft', '#c9a23a'], ['wasser', '#b87333']];
+const ELEM_BTN = [['erde', '#e8dcc0'], ['feuer', '#e8dcc0'], ['luft', '#e8dcc0'], ['wasser', '#e8dcc0']];
 
 const bibliothek = {
   id: 'c5r3',
@@ -363,7 +363,7 @@ const bibliothek = {
   locks: {
     elemente: {
       type: 'sequence', mode: 'buttons', title: 'Elementschloss', length: 4,
-      buttons: ELEM_BTN.map(([id, color]) => ({ id, label: svg(100, 100, EMARK[id]('#1a1208')), color })),
+      buttons: ELEM_BTN.map(([id, color]) => ({ id, label: svg(100, 100, EMARK[id]('#1a1208')), color, svg: true })),
       code: ['wasser', 'erde', 'feuer', 'luft'], clues: ['gedicht', 'elementbuch'],
       solve: gateSolve('kristall_drin', 'Die vier Zeichen glühen nacheinander auf. Das Schloss gibt nach.', 'Mit einem Klirren dreht sich der Kristallschlüssel. Die Tür gleitet auf.'),
     },
@@ -426,9 +426,9 @@ const seiteA = page('14. März', ['Heute habe ich zum ersten Mal', 'den Stein in
 const seiteB = page('9. März', ['Erst jetzt begreife ich, warum', 'mein alter Lehrer immer sagte:', '„Die Hitze ist der Schlüssel –', 'und zugleich die Gefahr.“']);
 const almanach = parchment(820, 600, `
   <text x="410" y="60" font-family="${F.title}" font-size="36" text-anchor="middle" fill="${INK}">Almanach – Sonnenaufgang</text>
-  <path d="M120 100 H700 M120 150 H700" stroke="#8a6a3a" stroke-width="2"/>
-  <text x="200" y="135" font-family="${F.serif}" font-size="28" fill="${INK}">Tag</text><text x="520" y="135" font-family="${F.serif}" font-size="28" fill="${INK}">Die Sonne geht auf um</text>
-  ${[['1. März', '6 Uhr 55'], ['11. März', '6 Uhr 35'], ['21. März', '6 Uhr 15'], ['1. April', '5 Uhr 55'], ['11. April', '5 Uhr 35']].map(([d, t], i) => `<text x="200" y="${205 + i * 70}" font-family="${F.hand}" font-size="32" fill="${INK}">${d}</text><text x="560" y="${205 + i * 70}" font-family="${F.hand}" font-size="32" fill="${INK}">${t}</text>`).join('')}`);
+  <path d="M120 100 H740 M120 150 H740" stroke="#8a6a3a" stroke-width="2"/>
+  <text x="200" y="135" font-family="${F.serif}" font-size="28" fill="${INK}">Tag</text><text x="440" y="135" font-family="${F.serif}" font-size="28" fill="${INK}">Die Sonne geht auf um</text>
+  ${[['1. März', '6 Uhr 55'], ['11. März', '6 Uhr 35'], ['21. März', '6 Uhr 15'], ['1. April', '5 Uhr 55'], ['11. April', '5 Uhr 35']].map(([d, t], i) => `<text x="200" y="${205 + i * 70}" font-family="${F.hand}" font-size="32" fill="${INK}">${d}</text><text x="480" y="${205 + i * 70}" font-family="${F.hand}" font-size="32" fill="${INK}">${t}</text>`).join('')}`);
 const schranknotiz = note(['Mein Schrank kennt meine Gewohnheit:', '', 'Ich stehe auf, wenn die Sonne aufgeht.', 'Genau zweieinhalb Stunden später', 'beginne ich mit der Arbeit.', '', 'Zu dieser Stunde öffnet er sich.'], { w: 600, size: 28 });
 const kalender = svg(300, 380, `<rect width="300" height="380" fill="#f4efe0"/><rect width="300" height="90" fill="#8a1a1a"/><text x="150" y="62" font-family="${F.title}" font-size="44" text-anchor="middle" fill="#fff">MÄRZ</text>
   <text x="150" y="270" font-family="${F.title}" font-size="170" text-anchor="middle" fill="#222">21</text><text x="150" y="340" font-family="${F.serif}" font-size="30" text-anchor="middle" fill="#555">Frühlingsanfang</text>
@@ -497,8 +497,8 @@ const schlafgemach = {
     hint('has:tagebuchseite_a', 'Zwei Seiten fehlen. Wo schläft man mit seinen Geheimnissen?', 'Unter dem Kopfkissen …', 'Klicke auf das Himmelbett.'),
     hint('has:tagebuchseite_b', 'Eine Seite fehlt noch.', 'Die Spieluhr auf dem Nachttisch hat ein Geheimfach.', 'Klicke auf die Spieluhr.'),
     hint('ok:melodie', 'Ordne alle vier Einträge nach dem Datum.', 'Nimm von jedem Eintrag den ersten Buchstaben – das sind Noten.', '2. März (G), 9. März (E), 14. März (H), 19. März (A).'),
-    hint('seen:schranknotiz', 'Der Kleiderschrank hat ein Zifferblatt.', 'Klicke auf den Kleiderschrank.', 'Lies die Notiz am Schrank.'),
-    hint('ok:schrank', 'Wann ist der Meister heute aufgestanden?', 'Der Kalender zeigt das Datum, der Almanach auf dem Schreibtisch den Sonnenaufgang.', '21. März: 6:15 Uhr. Plus zweieinhalb Stunden = 8:45 Uhr.'),
+    hint('seen:schranknotiz', 'Der Kleiderschrank hat ein Zifferblatt – und eine Notiz.', 'Die Notiz verrät, zu welcher Stunde er sich öffnet.', 'Klicke auf den Kleiderschrank und lies die Notiz.'),
+    hint('ok:schrank', 'Zu welcher Stunde beginnt der Meister heute mit der Arbeit?', 'Der Kalender zeigt das Datum, der Almanach auf dem Schreibtisch den Sonnenaufgang.', '21. März: 6:15 Uhr. Plus zweieinhalb Stunden = 8:45 Uhr.'),
     hint('aufgeschlossen', 'Der Turmschlüssel passt in die Tür.', 'Benutze ihn an der Tür.', 'Wähle den Turmschlüssel und klicke auf die Tür.'),
   ],
   solution: [['click', 'tagebuch'], ['click', 'bett'], ['inspect', 'tagebuchseite_a'], ['click', 'spieluhr'], ['inspect', 'tagebuchseite_b'], ['click', 'tuer'], ['code', 'melodie', ['G', 'E', 'H', 'A']], ['click', 'kalender'], ['click', 'almanach'], ['click', 'kleiderschrank'], ['code', 'schrank', ['8', '45']], ['use', 'turmschluessel', 'tuer']],
@@ -605,7 +605,7 @@ const planetarium = {
   hints: [
     hint('seen:horoskop', 'Auf dem Schreibtisch liegt das Horoskop des Meisters.', 'Es erklärt die Drehscheiben.', 'Klicke auf den Schreibtisch.'),
     hint('ok:drehscheiben', 'Sonne, Mond, Mars – alle drei aus dem Geburtstag.', 'Der 15. August gehört zum Löwen. Der Mond: ein Zeichen weiter. Mars: gegenüber vom Mond.', 'Sonne: Löwe, Mond: Jungfrau, Mars: Fische.'),
-    hint('seen:kistennotiz', 'Die Sternenkiste trägt einen Zettel.', 'Klicke auf die Sternenkiste.', 'Lies den Zettel.'),
+    hint('seen:kistennotiz', 'Die Sternenkiste trägt einen Zettel.', 'Er verrät, wo die Zahl für die Kiste steht.', 'Klicke auf die Sternenkiste und lies den Zettel.'),
     hint('has:linse|linse_drin', 'Dem Fernrohr fehlt die Linse.', 'Sie liegt bei den Schriftrollen.', 'Klicke auf den Korb mit den Schriftrollen.'),
     hint('linse_drin', 'Die Linse gehört ins Fernrohr.', 'Benutze sie am Fernrohr.', 'Wähle die Linse und klicke auf das Fernrohr.'),
     hint('ok:sternenkiste', 'Schau durch das Fernrohr.', 'Die Sterne formen drei Ziffern.', '4 – 7 – 2.'),
@@ -624,10 +624,10 @@ const PIPES = [
   { v: [4], pts: [[90, 260], [300, 260], [300, 540], [470, 540]], end: 'Kühlbecken', ex: 480, ey: 546 },
   { v: [5], pts: [[90, 340], [260, 340], [260, 40]], end: 'Gewölbe', ex: 200, ey: 30 },
   { v: [6, 7], pts: [[90, 420], [560, 420], [560, 200], [760, 200], [760, 400], [800, 400]] },
-  { v: [8], pts: [[90, 490], [640, 490], [640, 560]], end: 'Brunnen', ex: 655, ey: 585 },
+  { v: [8], pts: [[90, 490], [640, 490], [640, 560]], end: 'Brunnen', ex: 655, ey: 564 },
 ];
 const VALVE_POS = { 1: [200, 100], 2: [200, 180], 3: [520, 300], 4: [200, 260], 5: [200, 340], 6: [200, 420], 7: [560, 300 + 20], 8: [200, 490] };
-VALVE_POS[7] = [560, 270];
+VALVE_POS[7] = [560, 365];
 const rohrplan = (() => {
   let g = `<rect width="900" height="600" fill="#1a2a3a"/>${Array.from({ length: 30 }, (_, i) => `<path d="M${i * 30} 0 V600" stroke="#2a3a4a" stroke-width="1"/>`).join('')}${Array.from({ length: 20 }, (_, i) => `<path d="M0 ${i * 30} H900" stroke="#2a3a4a" stroke-width="1"/>`).join('')}`;
   g += `<rect x="30" y="70" width="60" height="450" rx="10" fill="#3a5a7a" stroke="#d8e4f0" stroke-width="4"/><text x="60" y="300" font-family="${F.sans}" font-size="20" fill="#d8e4f0" text-anchor="middle" transform="rotate(-90 60 300)">KÜHLWASSER</text>`;
@@ -637,7 +637,7 @@ const rohrplan = (() => {
     if (p.end) g += `<text x="${p.ex}" y="${p.ey}" font-family="${F.sans}" font-size="20" fill="#f0c860">${p.end}</text>`;
   }
   for (const [n, [x, y]] of Object.entries(VALVE_POS)) {
-    g += `<circle cx="${x}" cy="${y}" r="20" fill="#1a2a3a" stroke="#f0c860" stroke-width="4"/><path d="M${x - 12} ${y - 10} L${x + 12} ${y + 10} M${x - 12} ${y + 10} L${x + 12} ${y - 10}" stroke="#f0c860" stroke-width="3"/><text x="${x}" y="${y - 28}" font-family="${F.sans}" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">${n}</text>`;
+    g += `<circle cx="${x}" cy="${y}" r="20" fill="#1a2a3a" stroke="#f0c860" stroke-width="4"/><path d="M${x - 12} ${y - 10} L${x + 12} ${y + 10} M${x - 12} ${y + 10} L${x + 12} ${y - 10}" stroke="#f0c860" stroke-width="3"/><text x="${n === '7' ? x + 36 : x}" y="${n === '7' ? y + 7 : y - 28}" font-family="${F.sans}" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">${n}</text>`;
   }
   g += `<text x="450" y="590" font-family="${F.mono}" font-size="16" text-anchor="middle" fill="#8aa0b8">Rohrplan Turmspitze – Leitungen kreuzen sich ohne Verbindung</text>`;
   return svg(900, 600, g);
@@ -715,7 +715,7 @@ const turmspitze = {
   hints: [
     hint('has:meisternotiz_item', 'Der Meister hat eine Notfallanweisung hinterlassen.', 'Sie hängt an der Wand links vom Athanor.', 'Klicke auf die Notfallanweisung.'),
     hint('ok:ventile', 'Verfolge auf dem Rohrplan jede Leitung vom Tank aus.', 'Kreuzungen sind keine Verbindungen – die Leitungen laufen geradeaus weiter.', 'Nur die Ventile 2, 3, 6 und 7 führen in den Athanor. Oben: 2 und 3, unten: 6 und 7.'),
-    hint('has:gew7|ok:waage', 'Für das Sicherheitsventil brauchst du Gewichte. Sie liegen überall im Raum.', 'Schau in die Truhe, auf den Tisch und auf die Kiste.', 'Eins liegt in der Glut – dafür brauchst du den Handschuh.'),
+    hint('has:gew4&has:gew7|ok:waage', 'Für das Sicherheitsventil brauchst du Gewichte. Sie liegen überall im Raum.', 'Eins liegt auf dem Tisch, eins in der Truhe, eins auf der Kiste – und eins in der Glut.', 'Nimm das kleine Gewicht vom Tisch und klicke auf die Truhe.'),
     hint('has:gew10|ok:waage', 'In der Glut liegt ein Gewicht.', 'Der Lederhandschuh hängt an der Wand.', 'Benutze den Handschuh am Glutbecken.'),
     hint('ok:waage', 'Wie viel Gewicht braucht das Ventil?', 'Das Manometer zeigt die Grenze mit einem roten Strich.', '21 Unzen: 4 + 7 + 10.'),
   ],

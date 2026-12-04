@@ -50,6 +50,8 @@ const foyer = {
   id: 'c15r1',
   title: 'Die Eingangshalle',
   intro: 'Du bist auf einer Bank eingenickt – und jetzt ist das Museum dunkel und leer. Notbeleuchtung, das Ticken der Uhr, über dir ein riesiges Dinosaurierskelett. Der Haupteingang ist verriegelt, nur die Tür zum Ostflügel hat ein Kartenlesegerät.',
+  auftrag: 'Raus aus der Eingangshalle – der Weg führt durch den Ostflügel. Dafür brauchst du eine Schlüsselkarte und den Alarmcode. Auf der Infotheke klebt eine Notiz des Wachdienstes.',
+  outro: 'Die Tür gleitet hinter dir zu. Im Ostflügel ist es warm und still, und im Schein der Notbeleuchtung glänzt Gold: die Ägyptische Abteilung.',
   env: MUSEUM_ENV({ size: [7.4, 7.4, 4.4], wall: { type: 'panels', base: '#5a544c' }, floor: { type: 'tiles', base: '#c8c0b0' }, lights: [{ pos: [0, 4.0, 0], color: '#c0c8e0', intensity: 2.0, dist: 12, shadow: true }, { pos: [2.0, 3.0, 0], color: '#ffe0b0', intensity: 1.4, dist: 6 }] }),
   items: { marke: { name: 'Garderobenmarke', icon: 'marke', desc: 'Messingmarke Nr. 23.' }, keycard: { name: 'Schlüsselkarte', icon: 'keycard', desc: 'Wachdienst – Sommer.' } },
   views: { ...Object.fromEntries(EXPONATE.map((e) => ['ex' + e[0], { title: `Exponat ${e[0]}`, svg: schildEx(e) }])), notiz: { title: 'Haftnotiz', svg: sommerNotiz }, geburtstage: { title: 'Geburtstagsliste', svg: geburtstage } },
@@ -57,7 +59,7 @@ const foyer = {
     theke: { type: 'keypad', title: 'Schublade der Infotheke', length: 3, code: ALT, clues: ['notiz', ...EXPONATE.map((e) => 'ex' + e[0])],
       solve: [['give', 'marke'], ['sound', 'unlock'], ['say', 'Die Schublade springt auf. Darin: Kaugummis, ein Kugelschreiber – und eine Garderobenmarke mit der Nummer 23.']] },
     alarm: { type: 'keypad', title: 'Alarmanlage Ostflügel', length: 4, code: ALARM, clues: ['notiz', 'geburtstage'], style: 'station',
-      solve: gateSolve('karte_drin', 'Piep. Die Alarmanlage des Ostflügels ist aus.', 'Die Tür zum Ostflügel gleitet auf. Dahinter: Sand, Gold und Hieroglyphen.') },
+      solve: gateSolve('karte_drin', 'Piep. Die Alarmanlage des Ostflügels ist aus – Direktor Hahn hätte sich ruhig einen sichereren Code ausdenken können.', 'Die Tür zum Ostflügel gleitet auf. Dahinter: Sand, Gold und Hieroglyphen.') },
   },
   objects: [
     gate({ id: 'osttuer', name: 'Tür zum Ostflügel', prop: 'door', at: { wall: 0, x: 1.4 }, p: { style: 'metal', color: '#4a4a52', deco: 'card' }, lock: 'alarm', item: 'keycard', flag: 'karte_drin',
@@ -123,12 +125,14 @@ const augeBase = '<path d="M180 200 Q300 120 420 200 Q300 260 180 200 Z" fill="n
 const augeInfo = karte(820, 600, `${head(820, 'Das Auge des Horus')}<g transform="translate(-20 60)">${augeBase}${Object.values(augeTeile).join('')}</g>${AUGE.map(([n, f], i) => `<text x="${i < 3 ? 60 : 450}" y="${470 + (i % 3) * 38}" font-family="${F.serif}" font-size="24" fill="${INK}">${esc(n)}: ${f}</text>`).join('')}
   <text x="410" y="580" font-family="${F.serif}" font-size="20" font-style="italic" text-anchor="middle" fill="#4a4a52">Die Ägypter rechneten mit den Teilen des Auges wie mit Brüchen.</text>`);
 const relief = svg(600, 460, `<rect width="600" height="460" fill="#c8a870"/><rect x="14" y="14" width="572" height="432" fill="none" stroke="#8a6a3a" stroke-width="6"/>${augeBase}${Object.entries(augeTeile).filter(([n]) => !FEHLT.includes(n)).map(([, d]) => d).join('')}
-  ${text(['Wie viel vom Auge fehlt?', '(in Vierundsechzigsteln)'].map(esc), { x: 300, y: 380, size: 26, font: F.serif, color: '#3a2a10', anchor: 'middle', lh: 1.3 })}`);
+  ${text(['Wie viel vom Auge fehlt?', '(in Vierundsechzigsteln)'].map(esc), { x: 300, y: 396, size: 24, font: F.serif, color: '#3a2a10', anchor: 'middle', lh: 1.25 })}`);
 
 const aegypten = {
   id: 'c15r2',
   title: 'Die Ägyptische Abteilung',
   intro: 'Goldene Masken, ein Sarkophag, vier merkwürdige Krüge. Die Tür zum nächsten Saal ist als Tempelrelief gestaltet – mit einem Zahlenfeld und einer Vertiefung, groß wie ein Käfer.',
+  auftrag: 'Die Relieftür zur Gemäldegalerie verlangt einen Käfer aus Stein und eine Zahl. Der Skarabäus liegt in einer verriegelten Vitrine – was hat wohl der Opfertisch damit zu tun?',
+  outro: 'Hinter dem Relief knarrt Parkett. Goldene Rahmen hängen an roten Wänden – die Gemäldegalerie.',
   env: MUSEUM_ENV({ wall: { type: 'sandstone', base: '#b89868' }, floor: { type: 'stonefloor', base: '#8a7a5a' }, lights: [{ pos: [0, 3.4, 0], color: '#ffd8a0', intensity: 2.2, dist: 10, shadow: true }, { pos: [-2.0, 2.0, 2.0], color: '#ffb060', intensity: 1.0, dist: 5 }] }),
   items: { skarabaeus: { name: 'Skarabäus', icon: 'skarabaeus', desc: 'Ein Käfer aus grünem Stein.' } },
   views: { kanopeninfo: { title: 'Die Kanopenkrüge', svg: kanopenInfo }, anatomie: { title: 'Wo liegt was?', svg: anatomie }, papyrus: { title: 'Papyrus', svg: papyrus }, augeinfo: { title: 'Das Auge des Horus', svg: augeInfo }, relief: { title: 'Relief an der Tür', svg: relief } },
@@ -168,12 +172,12 @@ const aegypten = {
 // ===========================================================================
 // Raum 3: Die Gemäldegalerie
 // ===========================================================================
-const hund = (x, y, s = 1, c = '#8a5a2a') => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="22" ry="11" fill="${c}"/><circle cx="22" cy="-10" r="9" fill="${c}"/><path d="M26 -16 L32 -24 L30 -12 Z" fill="${c}"/><rect x="-16" y="6" width="5" height="14" fill="${c}"/><rect x="12" y="6" width="5" height="14" fill="${c}"/><path d="M-22 -2 Q-34 -12 -30 -20" stroke="${c}" stroke-width="4" fill="none"/></g>`;
+const hund = (x, y, s = 1, c = '#8a5a2a') => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="22" ry="11" fill="${c}"/><circle cx="22" cy="-12" r="9" fill="${c}"/><ellipse cx="33" cy="-9" rx="9" ry="5" fill="${c}"/><circle cx="41" cy="-10" r="2.6" fill="#111"/><circle cx="24" cy="-15" r="1.6" fill="#111"/><path d="M17 -19 Q11 -12 13 -2 Q19 -6 21 -16 Z" fill="#3a2414" opacity="0.7"/><path d="M14 -4 Q22 0 30 -4" stroke="#c82a1a" stroke-width="3" fill="none"/><rect x="-16" y="6" width="5" height="14" fill="${c}"/><rect x="12" y="6" width="5" height="14" fill="${c}"/><path d="M-20 -4 L-34 -16" stroke="${c}" stroke-width="4" stroke-linecap="round" fill="none"/></g>`;
 const BILDER = [
   ['Bauernhof im Sommer', 1887, true, `<rect width="600" height="420" fill="#a8d0f0"/><rect y="260" width="600" height="160" fill="#7ab050"/><path d="M80 260 V170 L160 120 L240 170 V260 Z" fill="#b8482a"/><rect x="140" y="200" width="40" height="60" fill="#4a2a14"/><circle cx="480" cy="80" r="40" fill="#ffe070"/><path d="M300 260 q30 -90 60 0 Z" fill="#3a7a2a"/>${hund(420, 320, 1.1)}<circle cx="520" cy="330" r="12" fill="#fff"/><circle cx="550" cy="340" r="12" fill="#fff"/>`],
   ['Stillleben mit Äpfeln', 1902, false, `<rect width="600" height="420" fill="#3a2a20"/><rect y="280" width="600" height="140" fill="#6a4a2a"/><path d="M180 280 Q160 180 230 160 Q300 180 280 280 Z" fill="#c8c0a8"/><circle cx="340" cy="260" r="34" fill="#c82a1a"/><circle cx="400" cy="270" r="30" fill="#8ab02a"/><circle cx="370" cy="230" r="28" fill="#d84a1a"/><path d="M450 280 L500 200 L520 280 Z" fill="#e8d8a0"/>`],
   ['Die Jagdgesellschaft', 1764, true, `<rect width="600" height="420" fill="#6a7a5a"/><rect y="300" width="600" height="120" fill="#4a5a2a"/>${[60, 200, 360, 500].map((x) => `<path d="M${x} 300 V140" stroke="#3a2a1a" stroke-width="14"/><circle cx="${x}" cy="130" r="56" fill="#2a4a2a"/>`).join('')}<path d="M260 300 V220 Q260 190 290 190 H330 V300 Z" fill="#6a2a1a"/><circle cx="300" cy="170" r="16" fill="#e8c8a0"/>${hund(150, 350, 0.9, '#c8a878')}${hund(420, 360, 0.8, '#5a3a1a')}`],
-  ['Bildnis einer Dame', 1815, true, `<rect width="600" height="420" fill="#2a3a4a"/><path d="M200 420 Q200 260 300 240 Q400 260 400 420 Z" fill="#6a2a4a"/><circle cx="300" cy="180" r="56" fill="#f0d0b0"/><path d="M244 170 Q260 100 300 110 Q350 100 356 170 Q340 130 300 130 Q260 130 244 170 Z" fill="#4a2a14"/>${hund(300, 360, 0.55, '#f0f0f0')}`],
+  ['Bildnis einer Dame', 1815, true, `<rect width="600" height="420" fill="#2a3a4a"/><path d="M200 420 Q200 260 300 240 Q400 260 400 420 Z" fill="#6a2a4a"/><circle cx="300" cy="180" r="56" fill="#f0d0b0"/><path d="M244 170 Q260 100 300 110 Q350 100 356 170 Q340 130 300 130 Q260 130 244 170 Z" fill="#4a2a14"/>${hund(300, 360, 0.8, '#f0f0f0')}`],
   ['Sturm auf See', 1840, false, `<rect width="600" height="420" fill="#4a5a6a"/><path d="M0 260 Q80 200 160 260 T320 260 T480 260 T640 260 V420 H0 Z" fill="#2a3a4a"/><path d="M240 250 L300 140 L310 250 Z" fill="#e8e0d0"/><path d="M220 250 H340 L320 280 H240 Z" fill="#4a2a14"/><path d="M80 60 L120 140 L100 140 L140 220" stroke="#fff8a0" stroke-width="5" fill="none"/>`],
 ];
 const TRESOR = BILDER.filter((b) => b[2]).map((b) => String(b[1]).slice(-1)).join('');
@@ -182,7 +186,7 @@ const UVWORT = 'NACHT';
 const UV_POS = [[3, 70, 380], [1, 520, 60], [5, 300, 300], [2, 90, 120], [4, 540, 390]];
 const bildView = (i, uv = false) => {
   const [t, j, , inner] = BILDER[i];
-  return svg(680, 560, `<rect width="680" height="560" fill="#1a1410"/><rect x="30" y="20" width="620" height="440" fill="#c9a23a"/><g transform="translate(40 30)">${inner}${uv ? UV_POS.map(([n, x, y]) => `<text x="${x}" y="${y}" font-family="${F.title}" font-size="44" fill="#d0a0ff">${UVWORT[n - 1]}<tspan font-size="20" dy="-20">${n}</tspan></text>`).join('') : ''}</g>
+  return svg(680, 560, `<rect width="680" height="560" fill="#1a1410"/><rect x="30" y="20" width="620" height="440" fill="#c9a23a"/><g transform="translate(40 30)"><svg width="600" height="420" overflow="hidden">${inner}</svg>${uv ? UV_POS.map(([n, x, y]) => `<text x="${x}" y="${y}" font-family="${F.title}" font-size="44" fill="#d0a0ff">${UVWORT[n - 1]}<tspan font-size="20" dy="-20">${n}</tspan></text>`).join('') : ''}</g>
     <rect x="200" y="476" width="280" height="64" fill="#f4f0e6"/><text x="340" y="502" font-family="${F.serif}" font-size="20" text-anchor="middle" fill="${INK}">${esc(t)}</text><text x="340" y="528" font-family="${F.serif}" font-size="18" text-anchor="middle" fill="#4a4a52">Öl auf Leinwand, ${j}</text>`);
 };
 const kuratorNotiz = karte(600, 400, lines(['Für den Tresor brauche ich nur', 'unsere Galerie anzusehen:', '', 'Für jedes Bild, auf dem ein Hund', 'zu sehen ist, die letzte Ziffer seines', 'Jahres – von links nach rechts.', '                        – Lind'], 40, 60, 27, { font: F.hand }));
@@ -191,6 +195,8 @@ const galerie = {
   id: 'c15r3',
   title: 'Die Gemäldegalerie',
   intro: 'Goldene Rahmen, rote Samtkordeln, ein Parkett, das bei jedem Schritt knarrt. Fünf Gemälde hängen in einer Reihe, gegenüber steht der Tresor der Kuratorin. Die Tür zum nächsten Saal verlangt ein Wort.',
+  auftrag: 'Die Saaltür verlangt ein Losungswort. Die Kuratorin hat sich etwas notiert – und die Bilder an der Wand verbergen mehr, als man auf den ersten Blick sieht.',
+  outro: 'Hinter der Saaltür riecht es nach Moos und altem Fell. Ausgestopfte Tiere starren dich aus dem Halbdunkel an.',
   env: MUSEUM_ENV({ wall: { type: 'wallpaper', base: '#5a1a1a' }, lights: [{ pos: [0, 3.4, 0], color: '#ffe8c8', intensity: 1.8, dist: 10, shadow: true }, { pos: [2.6, 2.6, 0], color: '#fff0d0', intensity: 1.6, dist: 5 }] }),
   items: { uvlampe: { name: 'UV-Lampe', icon: 'uvlampe', desc: 'Für Echtheitsprüfungen.' } },
   views: { ...Object.fromEntries(BILDER.map((_, i) => ['bild' + i, i === FAELSCHUNG ? { title: BILDER[i][0], svg: bildView(i), reveal: { item: 'uvlampe', mode: 'uv', svg: bildView(i, true), label: 'Mit UV-Licht prüfen' } } : { title: BILDER[i][0], svg: bildView(i) }])), kurator: { title: 'Notiz der Kuratorin', svg: kuratorNotiz } },
@@ -253,6 +259,8 @@ const natur = {
   id: 'c15r4',
   title: 'Der Naturkundesaal',
   intro: 'Ausgestopfte Tiere starren dich mit Glasaugen an. Ein großes Wiesen-Diorama, ein Schrank mit Schmetterlingssammlungen. Die Tür zum Technikflügel ist abgeschlossen.',
+  auftrag: 'Die Tür zum Technikflügel ist doppelt gesichert: mit einem Schlüssel und mit dem Diorama. Am Schmetterlingsschrank klebt ein Zettel – ein guter Anfang.',
+  outro: 'Im Technikflügel riecht es nach Öl und Metall. Eine riesige Dampfmaschine ragt vor dir auf.',
   env: MUSEUM_ENV({ wall: { type: 'wallpaper', base: '#2a4a3a' }, lights: [{ pos: [0, 3.4, 0], color: '#e0f0d0', intensity: 1.8, dist: 10, shadow: true }, { pos: [0, 2.0, 2.4], color: '#fff0c0', intensity: 1.2, dist: 5 }] }),
   items: { museumskey: { name: 'Museumsschlüssel', icon: 'museumskey', desc: 'Lag zwischen den Nachtfaltern.' } },
   views: { ...Object.fromEntries(KETTE.map((k) => ['tier_' + k, { title: TIERE[k][0], svg: tierSchild(k) }])), kettentafel: { title: 'Diorama', svg: kettenTafel }, falterbuch: { title: 'Schmetterlingsbuch', svg: falterbuch }, schublade: { title: 'Zettel', svg: schubladenZettel } },
@@ -327,6 +335,8 @@ const technik = {
   id: 'c15r5',
   title: 'Die Technikhalle',
   intro: 'Eine Dampfmaschine, so groß wie ein Lieferwagen, Zahnräder an den Wänden, ein alter Telegraf. Die Tür zum Rittersaal ist elektrisch – und ohne Strom.',
+  auftrag: 'Die Tür zum Rittersaal ist elektrisch – und ohne Strom. Der Maschinist hat eine Notiz hinterlassen, wo es Ersatz gibt.',
+  outro: 'Hinter der Tür hallen deine Schritte auf Steinboden. Rüstungen, Banner, Schwerter – du stehst im Rittersaal.',
   env: MUSEUM_ENV({ wall: { type: 'brick', base: '#6a4a3a' }, floor: { type: 'grating', base: '#4a4a4a' }, ceiling: { type: 'beams', base: '#3a3030' }, lights: [{ pos: [0, 3.4, 0], color: '#f0e0c0', intensity: 2.0, dist: 10, shadow: true }] }),
   items: { sicherung: { name: 'Sicherung', icon: 'sicherung', desc: 'Eine alte Porzellansicherung, 16 Ampere.' } },
   views: { streifen: { title: 'Lochstreifen', svg: streifen }, morsetafel: { title: 'Morsealphabet', svg: morsetafel }, maschinist: { title: 'Notiz des Maschinisten', svg: maschinist }, ...Object.fromEntries(MANO.map((v, i) => ['mano' + (i + 1), { title: `Manometer Kessel ${i + 1}`, svg: manometer(v, i + 1) }])) },
@@ -338,7 +348,7 @@ const technik = {
   },
   objects: [
     gate({ id: 'elektrotuer', name: 'Elektrische Tür', prop: 'door', at: { wall: 0, x: 0.8 }, p: { style: 'metal', color: '#5a5a62', deco: 'keypad' }, lock: 'morse', item: 'sicherung', flag: 'strom',
-      useMsg: 'Du setzt die Sicherung in den Kasten neben der Tür. Die Türsteuerung erwacht flackernd zum Leben – und fragt nach einem Kennwort.', needItemMsg: 'Kennwort korrekt – aber die Tür hat keinen Strom.', exitMsg: 'Summend gleitet die Tür zum Rittersaal zur Seite.' }),
+      useMsg: 'Du setzt die Sicherung in den Kasten neben der Tür. Die Türsteuerung erwacht flackernd zum Leben – und fragt nach einem Kennwort.', needItemMsg: 'Kennwort korrekt – aber die Tür hat keinen Strom.', exitMsg: 'Summend gleitet die Tür zum Rittersaal zur Seite.', pre: [{ if: '!strom', do: [['say', 'Die Türsteuerung ist dunkel – ohne Strom tut sich hier gar nichts. Daneben ein Sicherungskasten mit einer durchgebrannten Hauptsicherung.']] }] }),
     { prop: 'fusebox', at: { wall: 0, x: 2.0, y: 1.2, z: 0.02 } },
     looker('maschinist', 'Notiz', 'paper', { wall: 0, x: -1.4, y: 1.3, z: 0.02 }, 'maschinist', { w: 0.5, h: 0.35, svg: maschinist }),
     { prop: 'steamengine', at: { wall: 1, x: 0, z: 0.7 } },
@@ -381,6 +391,8 @@ const rittersaal = {
   id: 'c15r6',
   title: 'Der Rittersaal',
   intro: 'Vier Rüstungen stehen Spalier, darüber hängen Banner und gekreuzte Schwerter. Die Tür zum Planetarium hat ein Brett mit vier leeren Wappenfeldern – und ein großes, altes Schlüsselloch.',
+  auftrag: 'Die Tür zum Planetarium hat ein Wappenbrett und ein großes, altes Schlüsselloch. Der Wandteppich verrät, wann die Burg erbaut wurde – vielleicht hilft das bei der Truhe.',
+  outro: 'Hinter der schweren Tür wird es dunkel – dann gehen über dir tausend Sterne auf. Du bist im Planetarium.',
   env: MUSEUM_ENV({ wall: { type: 'brick', base: '#6a6460' }, floor: { type: 'stonefloor', base: '#5a5650' }, ceiling: { type: 'beams', base: '#3a2a1a' }, lights: [{ pos: [0, 3.4, 0], color: '#ffe0b0', intensity: 2.0, dist: 10, shadow: true }] }),
   items: { burgschluessel: { name: 'Burgschlüssel', icon: 'burgschluessel', desc: 'Groß, schwer, aus Eisen.' } },
   views: { chronik: { title: 'Chronik', svg: chronik }, heraldik: { title: 'Wappenkunde', svg: heraldik }, teppich: { title: 'Wandteppich', svg: teppich }, roemisch: { title: 'Römische Zahlen', svg: roemisch } },
@@ -442,6 +454,8 @@ const planetarium = {
   id: 'c15r7',
   title: 'Das Planetarium',
   intro: 'Eine Kuppel voller Sterne, ein mächtiger Projektor in der Mitte, Sitze ringsum. Die Tür zur Schatzkammer ist verriegelt, daneben eine Kuppeluhr.',
+  auftrag: 'Die Tür zur Schatzkammer öffnet sich erst, wenn der Projektor läuft und die Kuppeluhr richtig steht. Am Projektor klebt ein Zettel.',
+  outro: 'Hinter der Kuppeltür liegt ein Tresorraum aus Stahl. Die Vitrine in der Mitte ist leer – hier ist es passiert.',
   env: MUSEUM_ENV({ size: [7.0, 7.0, 4.2], wall: { type: 'panels', base: '#1a1e30' }, floor: { type: 'rubber', base: '#1a1a24' }, ceiling: { type: 'stars', base: '#04060e' }, fog: '#04060e', trim: null, particles: 'stars', ambient: 0.22, lights: [{ pos: [0, 3.8, 0], color: '#a0b0ff', intensity: 1.6, dist: 12, shadow: true }, { pos: [0, 1.6, 0], color: '#ffe0a0', intensity: 1.2, dist: 5 }] }),
   items: {},
   views: { uhrface: { title: 'Kuppeluhr', svg: uhrface }, tierkreis: { title: 'Tierkreis', svg: tierkreisTafel }, personal: { title: 'Geburtstagsliste', svg: personal }, projektor: { title: 'Zettel am Projektor', svg: projektorZettel }, programm: { title: 'Programm', svg: programm } },
@@ -488,6 +502,8 @@ const schatz = {
   id: 'c15r8',
   title: 'Die Schatzkammer',
   intro: 'Die Vitrine der Sternenkrone – leer, das Glas zerkratzt. Ein Fußabdruck auf dem Marmor. Dahinter ein Tresor mit Waage. Jemand aus dem Museum war das. Aber wer?',
+  auftrag: 'Finde heraus, wer die Sternenkrone gestohlen hat, und setze einen Notruf ab. Wer auch immer es war, hat Spuren hinterlassen – an der Vitrine und auf dem Boden.',
+  outro: 'Blaulicht flackert durch die Fenster, als die Panzertür aufschwingt. Die Nacht im Museum ist vorbei – und die Sternenkrone ist wieder in Sicherheit.',
   env: MUSEUM_ENV({ wall: { type: 'metal', base: '#3a3c44' }, floor: { type: 'tiles', base: '#e8e4dc' }, ceiling: { type: 'panels', base: '#2a2c34' }, lights: [{ pos: [0, 3.4, 0], color: '#e0e8ff', intensity: 2.0, dist: 10, shadow: true }, { pos: [0, 2.6, -1.6], color: '#ffe0a0', intensity: 1.4, dist: 4 }] }),
   items: Object.fromEntries(GEWICHTE.map((n) => ['gew' + n, { name: `Messinggewicht ${n} g`, icon: 'gew' + n, desc: `${n} Gramm.` }])),
   views: { personalakte: { title: 'Personalakte', svg: personalakte }, spur: { title: 'Fußabdruck', svg: spur }, labor: { title: 'Laborbefund', svg: labor }, kratzer: { title: 'Kratzspuren', svg: kratzer }, katalog: { title: 'Katalog', svg: katalog } },
@@ -495,7 +511,7 @@ const schatz = {
     notruf: { type: 'text', title: 'Notrufsystem – Name der Täterin oder des Täters', length: TAETER.length, code: TAETER, clues: ['personalakte', 'spur', 'labor', 'kratzer'], style: 'terminal',
       solve: [['sound', 'beep'], ['say', 'NOTRUF GESENDET: „Täter: Berger“. Irgendwo draußen heulen Sirenen auf.'], ['if', 'ok:waage', EXIT_FX('Die Polizei stürmt herein – und findet dich, die Sternenkrone in den Händen. Berger wird noch am Hinterausgang geschnappt.', 'success')]] },
     waage: { type: 'subset', title: 'Tresorwaage', unit: 'g', target: 1250, weights: GEWICHTE.map((n) => ({ item: 'gew' + n, value: n })), code: KRONE.map((n) => 'gew' + n), needItems: KRONE.map((n) => 'gew' + n), clues: ['katalog'],
-      solve: [...KRONE.map((n) => ['take', 'gew' + n]), ['sound', 'unlock'], ['say', 'Die Waage pendelt sich ein. Der Tresor öffnet sich – und darin liegt, funkelnd, die Sternenkrone! Berger wollte sie wohl später abholen.'], ['if', 'ok:notruf', EXIT_FX('Die Polizei stürmt herein – und findet dich, die Sternenkrone in den Händen. Berger wird noch am Hinterausgang geschnappt.', 'success')]] },
+      solve: [...KRONE.map((n) => ['take', 'gew' + n]), ['sound', 'unlock'], ['say', 'Die Waage pendelt sich ein. Der Tresor öffnet sich – und darin liegt, funkelnd, die Sternenkrone! Wer auch immer sie gestohlen hat, wollte sie wohl später abholen.'], ['if', 'ok:notruf', EXIT_FX('Die Polizei stürmt herein – und findet dich, die Sternenkrone in den Händen. Berger wird noch am Hinterausgang geschnappt.', 'success')]] },
   },
   objects: [
     { id: 'ausgang', name: 'Panzertür', prop: 'door', at: { wall: 0, x: 0.8 }, p: { style: 'metal', color: '#4a4c54', open: 'raus' }, rules: [{ do: [['say', 'Fest verriegelt. Nur die Polizei kann sie von außen öffnen.']] }] },
@@ -531,8 +547,8 @@ export default {
   prolog: [
     'Ein langer Tag im Stadtmuseum. Du setzt dich nur kurz auf eine Bank in der Eingangshalle, unter das große Dinosaurierskelett …',
     'Als du aufwachst, ist es Nacht. Die Türen sind verriegelt, die Lichter aus. Und aus dem Funkgerät eines Wachmanns knistert es: „Alarm im Westflügel – die Sternenkrone ist weg!“',
-    'Draußen hört dich niemand. Wenn du hier rauswillst, musst du dich durch das ganze Museum arbeiten – Saal für Saal. Und vielleicht findest du dabei sogar die Krone.',
+    'Draußen hört dich niemand. Wenn du hier rauswillst, musst du dich durch das ganze Museum arbeiten – Saal für Saal. Und vielleicht findest du dabei sogar die Krone. Der erste Schritt: die Tür zum Ostflügel mit ihrem Kartenleser.',
   ],
-  epilog: 'Am nächsten Morgen steht es in allen Zeitungen: „Besucher fasst Kronendieb im Museum!“ Direktor Hahn schüttelt dir die Hand und schenkt dir eine Jahreskarte. Und die Bank unter dem Dinosaurier trägt seitdem ein kleines Messingschild – mit deinem Namen.',
+  epilog: 'Am nächsten Morgen steht es in allen Zeitungen: „Museumsgast fasst Kronendieb!“ Direktor Hahn schüttelt dir die Hand und schenkt dir eine Jahreskarte. Und die Bank unter dem Dinosaurier trägt seitdem ein kleines Messingschild – mit deinem Namen.',
   rooms: [foyer, aegypten, galerie, natur, technik, rittersaal, planetarium, schatz],
 };

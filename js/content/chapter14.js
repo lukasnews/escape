@@ -68,11 +68,14 @@ const futhark = leder(860, 420, `${kopf(860, 'Die Runenreihe (Futhark)')}${FUTHA
   <text x="430" y="370" font-family="${F.hand}" font-size="26" text-anchor="middle" fill="${INK}">Der Skalde zählt sie von links: Die erste Rune ist die Eins.</text>`);
 const balkenSvg = svg(900, 200, `<rect width="900" height="200" fill="#4a2a14"/><rect y="0" width="900" height="200" fill="#000" opacity="0.15"/>${BALKEN.map((k, i) => rune(k, 200 + i * 200, 50, 1, '#ffb060', 9)).join('')}<text x="450" y="190" font-family="${F.serif}" font-size="20" font-style="italic" text-anchor="middle" fill="#ffb060">Truhe des Jarls</text>`);
 const schildCell = (t) => t;
+const MIT_DEM = { Rabe: 'einem Raben', Wolf: 'einem Wolf', Bock: 'einem Bock', Eber: 'einem Eber', Pferd: 'einem Pferd', Katze: 'einer Katze' };
 
 const langhaus = {
   id: 'c14r1',
   title: 'Das Langhaus',
   intro: 'Du erwachst auf einem Fell. Ein dunkles Langhaus, kalt, die Feuerstelle erloschen. An der Wand hängen bunte Schilde, am Ende der Halle ein riesiges, verriegeltes Tor.',
+  auftrag: 'Das große Hallentor ist verriegelt. Zuerst brauchst du Licht und Wärme – in der kalten, dunklen Halle ist kaum etwas zu erkennen.',
+  outro: 'Draußen weht ein eisiger Wind. Aus einem Nebengebäude riecht es nach Ruß und Eisen – die Schmiede des Dorfes.',
   env: HALL_ENV({ ambient: 0.2, lights: [{ pos: [0, 2.8, 0], color: '#a0b0d0', intensity: 1.6, dist: 9, shadow: true }, { pos: [-0.9, 1.0, 1.6], color: '#ff9040', intensity: 3.0, dist: 7, when: 'feuer' }] }),
   items: {
     feuerstein: { name: 'Feuerstein', icon: 'feuerstein', desc: 'Schlägt Funken.' },
@@ -84,7 +87,7 @@ const langhaus = {
   combos: [{ a: 'feuerstein', b: 'zunder', do: [['take', 'zunder'], ['give', 'glut'], ['sound', 'fire'], ['say', 'Ein paar Schläge mit dem Feuerstein – Funken springen, der Zunder glimmt.']] }],
   locks: {
     schilde: { type: 'switches', title: 'Schildwall – welche Schilde drehen?', rows: 2, cols: 3, look: 'tile', cells: TIERE.map(schildCell), code: SCHILD_CODE, clues: ['skaldenlied'], hint: 'Klicke die Schilde an, die du umdrehen willst.',
-      solve: [['sound', 'mech'], ['say', 'Drei Schilde drehen sich mit einem Ruck. Hinter dem Tor rasselt eine Kette – der Riegel hebt sich.']] },
+      solve: [['sound', 'mech'], ['say', 'Drei Schilde drehen sich mit einem Ruck. Hinter dem Tor rasselt eine Kette – der Riegel hebt sich. Jetzt fehlt nur noch ein Ruf, den man bis Asgard hört.']] },
     truhe: { type: 'keypad', title: 'Truhe des Jarls', length: 3, code: TRUHE_CODE, clues: ['balken', 'futhark'],
       solve: [['give', 'horn'], ['sound', 'unlock'], ['say', 'Die Truhe springt auf. Auf rotem Tuch liegt ein gewaltiges, verziertes Horn.']] },
   },
@@ -98,7 +101,7 @@ const langhaus = {
     { prop: 'torch', at: { wall: 0, x: -1.4, y: 1.6, z: 0 }, p: { lit: true } },
     { prop: 'torch', at: { wall: 0, x: 1.4, y: 1.6, z: 0 }, p: { lit: true } },
     { id: 'schildwall', name: 'Schildwall', prop: 'box', at: { wall: 1, x: 0, y: 2.6, z: 0.02 }, p: { w: 3.2, h: 0.1, d: 0.08, color: '#3a2414' }, rules: [{ if: '!ok:schilde', do: [['lock', 'schilde']] }, { do: [['say', 'Odins Schilde zeigen nun zur Halle.']] }] },
-    ...TIERE.map((t, i) => ({ id: 'schild_' + t, name: `Schild mit ${t}`, prop: 'shield', at: { wall: 1, x: -1.3 + (i % 3) * 1.3, y: 1.95 - Math.floor(i / 3) * 0.75, z: 0.02 }, p: { r: 0.3, colors: [['#c82a1a', '#e8d8a0'], ['#2a5ab0', '#e8c030'], ['#2a8a3a', '#e8d8a0']][i % 3], rune: t[0] }, rules: [{ if: '!ok:schilde', do: [['lock', 'schilde']] }, { do: [['say', `Ein Schild mit einem ${t}.`]] }] })),
+    ...TIERE.map((t, i) => ({ id: 'schild_' + t, name: `Schild mit ${t}`, prop: 'shield', at: { wall: 1, x: -1.3 + (i % 3) * 1.3, y: 1.95 - Math.floor(i / 3) * 0.75, z: 0.02 }, p: { r: 0.3, colors: [['#c82a1a', '#e8d8a0'], ['#2a5ab0', '#e8c030'], ['#2a8a3a', '#e8d8a0']][i % 3], rune: t[0] }, rules: [{ if: '!ok:schilde', do: [['lock', 'schilde']] }, { do: [['say', `Ein Schild mit ${MIT_DEM[t]}.`]] }] })),
     { id: 'feuer', name: 'Feuerstelle', prop: 'campfire', at: { wall: 2, x: 1.0, z: 0.75 }, p: { lit: 'feuer' }, rules: [
       { use: 'glut', do: [['take', 'glut'], ['set', 'feuer'], ['sound', 'fire'], ['say', 'Du legst den glimmenden Zunder ins Holz und pustest. Flammen schlagen hoch – und auf dem Querbalken über dem Feuer leuchten plötzlich drei Runen auf!']] },
       { use: 'zunder', do: [['say', 'Der Zunder allein brennt nicht. Du brauchst Funken.']] },
@@ -157,6 +160,8 @@ const schmiede = {
   id: 'c14r2',
   title: 'Die Schmiede',
   intro: 'Ruß, Eisen, der Geruch nach kaltem Rauch. Die Esse ist fast erloschen, der Blasebalg hängt schlaff. Die Tür nach draußen hat ein bronzenes Schloss – aber nirgends einen Schlüssel.',
+  auftrag: 'Die Tür hat ein Bronzeschloss, aber keinen Schlüssel – du wirst dir selbst einen machen müssen. Dafür muss die Esse erst wieder richtig heiß werden.',
+  outro: 'Hinter der Tür führt ein Steg hinunter zum Wasser. Im Bootshaus schaukelt ein Langschiff, draußen hängt dichter Nebel.',
   env: HALL_ENV({ wall: { type: 'brick', base: '#4a3a30' }, floor: { type: 'stonefloor', base: '#4a4440' }, lights: [{ pos: [0, 2.8, 0], color: '#c0a888', intensity: 1.6, dist: 9, shadow: true }, { pos: [0, 1.2, -2.0], color: '#ff6020', intensity: 1.0, dist: 4 }, { pos: [0, 1.2, -2.0], color: '#ff7020', intensity: 3.0, dist: 6, when: 'glut' }] }),
   items: {
     leder: { name: 'Lederstück', icon: 'leder', desc: 'Ein Stück festes Leder.' },
@@ -251,6 +256,8 @@ const bootshaus = {
   id: 'c14r3',
   title: 'Das Bootshaus',
   intro: 'Ein Langschiff mit Drachenkopf schaukelt im Wasser, das Seetor zum Fjord ist geschlossen. Draußen liegt dichter Nebel. Ohne Kurs kommt hier niemand weit.',
+  auftrag: 'Bring das Langschiff hinaus auf den Fjord. Dafür brauchst du einen Kurs durch den Nebel und ein offenes Seetor. Die Ruder an der Wand tragen mehr als nur Zahlen.',
+  outro: 'Das Schiff gleitet stundenlang durch den Nebel. Schließlich läuft es an einer Felsküste auf – vor dir öffnet sich eine Höhle, aus der grünes Licht schimmert.',
   env: HALL_ENV({ size: [7.0, 6.4, 3.8], wall: { type: 'planks', base: '#3a3024' }, floor: { type: 'planks', base: '#2a2418' }, fog: '#0a0e12', lights: [{ pos: [0, 3.0, 0], color: '#b0c0d0', intensity: 1.8, dist: 10, shadow: true }, { pos: [-2.2, 1.6, 1.4], color: '#ffb060', intensity: 1.4, dist: 4 }] }),
   items: {
     sonnenstein: { name: 'Sonnenstein', icon: 'sonnenstein', desc: 'Ein klarer Kristall. Man sieht durch ihn die Sonne – selbst im Nebel.' },
@@ -308,7 +315,7 @@ const WELT_INFO = {
   Jötunheim: 'Land der Eis- und Bergriesen.',
   Midgard: 'Die mittlere Welt, Heimat der Sterblichen.',
   Svartalfheim: 'Unter den Bergen – Werkstatt der Zwerge.',
-  Muspelheim: 'Welt aus Feuer. Von hier kommt Surtr mit flammendem Schwert.',
+  Muspelheim: 'Welt aus Feuer. Von hier kommt Surtr.',
   Niflheim: 'Eis und Nebel, die älteste aller Welten.',
   Helheim: 'Reich der Toten.',
 };
@@ -319,6 +326,8 @@ const weltenbaum = {
   id: 'c14r4',
   title: 'Der Weltenbaum',
   intro: 'Eine Höhle, in deren Mitte eine gewaltige Esche wächst. In ihren Wurzeln funkeln neun Kristalle. Vor dir versperrt eine Wand aus blauem Eis den Weg – und auf einem Felsen liegt ein Hammer.',
+  auftrag: 'Eine Wand aus Eis versperrt den Weg. Mit bloßen Händen kommst du nicht hindurch – vielleicht hilft der Weltenbaum. Die Seherin hat einen Spruch in ihren Runenstein geritzt.',
+  outro: 'Hinter der zersplitterten Eiswand steigt ein Pfad aus der Höhle. An seinem Ende funkelt es in allen Farben: Bifröst, die Regenbogenbrücke.',
   env: HALL_ENV({ size: [6.6, 6.6, 4.0], wall: { type: 'brick', base: '#3a3a44' }, floor: { type: 'stonefloor', base: '#3a3a40' }, ceiling: { type: 'stars', base: '#0a0a1a' }, fog: '#06080e', rough: 0.06, particles: 'stars', lights: [{ pos: [0, 3.2, 0], color: '#8090ff', intensity: 1.6, dist: 10, shadow: true }, { pos: [0, 2.0, 2.0], color: '#80ffd0', intensity: 1.4, dist: 6, when: 'ok:welten' }] }),
   items: { handschuhe: { name: 'Eisenhandschuhe', icon: 'handschuhe', desc: 'Schwer, aber passen erstaunlich gut.' }, guertel: { name: 'Kraftgürtel', icon: 'guertel', desc: 'Man fühlt sich stärker, wenn man ihn hält.' }, mjolnir: { name: 'Mjölnir', icon: 'mjolnir', desc: 'Thors Hammer. Er summt.' } },
   views: { weltentafel: { title: 'Die neun Welten', svg: weltentafel }, voelva: { title: 'Spruch der Seherin', svg: voelva } },
@@ -363,7 +372,7 @@ const BRUECKE = FARBEN.map((f) => f[0]);
 const prisma = svg(760, 460, `<rect width="760" height="460" fill="#0a0a1a"/><path d="M20 200 L300 236" stroke="#fff" stroke-width="10"/><path d="M300 120 L400 330 L200 330 Z" fill="#a0c0ff" fill-opacity="0.3" stroke="#d0e0ff" stroke-width="3"/>
   ${FARBEN.map(([, c], i) => `<path d="M330 246 L740 ${110 + i * 46}" stroke="${c}" stroke-width="14"/>`).join('')}
   <text x="380" y="420" font-family="${F.serif}" font-size="24" font-style="italic" text-anchor="middle" fill="#d0d8ff">Heimdalls Kristall bricht das Licht.</text>`);
-const heimdall = leder(700, 460, `${kopf(700, 'Heimdall, Wächter der Brücke')}${text(['Betritt Bifröst, wie der Kristall das Licht', 'zerlegt – von oben nach unten.', '', 'Und am Tor nenne das Ziel deiner Reise:', 'Sechs Steine sagen es dir. Zähle ihre Kerben,', 'und nimm von jedem Bild den ersten Laut.'].map(esc), { x: 50, y: 124, size: 26, font: F.hand, color: INK, lh: 1.35 })}`);
+const heimdall = leder(700, 460, `${kopf(700, 'Heimdall, Wächter der Brücke')}${text(['Betritt Bifröst, wie der Kristall das Licht', 'zerlegt – von oben nach unten.', '', 'Und am Tor nenne das Ziel deiner Reise:', 'Sechs Steine sagen es dir. Ordne sie nach ihren', 'Kerben und nimm von jedem Bild den ersten Buchstaben.'].map(esc), { x: 50, y: 124, size: 26, font: F.hand, color: INK, lh: 1.35 })}`);
 const BILDER = [['Adler', `<path d="M10 50 Q30 20 50 44 Q70 20 90 50 Q70 40 56 54 L50 74 L44 54 Q30 40 10 50 Z" fill="#6a4a2a"/><circle cx="50" cy="40" r="7" fill="#e8e0d0"/><path d="M50 42 L56 46 L50 48" fill="#e8b030"/>`], ['Schiff', `<path d="M10 60 H90 Q80 80 20 80 Z" fill="#6a4424"/><path d="M90 60 Q96 40 86 34" stroke="#6a4424" stroke-width="5" fill="none"/><path d="M50 60 V14" stroke="#4a3020" stroke-width="4"/><path d="M28 20 H72 V50 H28 Z" fill="#c82a1a"/>`], ['Gans', `<ellipse cx="44" cy="62" rx="28" ry="16" fill="#f0f0e8"/><path d="M64 58 Q74 40 70 22" stroke="#f0f0e8" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M72 22 L86 26 L72 30 Z" fill="#e88020"/>`], ['Axt', `<rect x="46" y="14" width="8" height="74" fill="#6a4a2a"/><path d="M54 20 Q80 10 86 34 Q80 56 54 46 Z" fill="#9a9aa4"/>`], ['Rabe', `<path d="M14 60 Q30 36 56 40 L74 30 L88 36 L74 42 Q74 62 50 70 L30 78 Z" fill="#1a1a22"/><circle cx="72" cy="36" r="2.5" fill="#fff"/>`], ['Drache', `<path d="M10 70 Q30 40 50 60 Q70 80 80 50 Q84 30 70 24 L80 16 L86 26 Q96 40 88 60 Q74 92 46 76 Q30 66 18 80 Z" fill="#2a6a3a"/><circle cx="78" cy="30" r="3" fill="#ff3"/>`]];
 const ZIEL = BILDER.map((b) => b[0][0]).join('').toUpperCase();
 const STEIN_ORDER = [3, 0, 5, 1, 4, 2];
@@ -374,6 +383,8 @@ const bruecke = {
   id: 'c14r5',
   title: 'Die Regenbogenbrücke',
   intro: 'Du stehst am Fuß von Bifröst, der schimmernden Brücke nach Asgard. Sechs Runensteine säumen den Weg. Am anderen Ende wartet ein goldenes Tor – und davor eine hohe Gestalt mit einem Horn.',
+  auftrag: 'Überquere Bifröst und öffne das goldene Tor nach Asgard. Heimdall, der Wächter der Brücke, hat aufgeschrieben, was er von dir erwartet.',
+  outro: 'Heimdall tritt zur Seite und neigt den Kopf. Du gehst durch das goldene Tor – und das Licht wird so hell, dass du die Augen schließen musst.',
   env: HALL_ENV({ size: [7.0, 7.0, 4.0], wall: { type: 'mountains', base: '#2a3050', sky: '#0a1030', horizon: '#4a3a8a', mist: 0.25, glow: 0.6 }, floor: { type: 'stonefloor', base: '#4a4a5a' }, ceiling: { type: 'stars', base: '#050818' }, fog: '#0a0c20', trim: null, rough: 0, particles: 'stars', ambient: 0.3, lights: [{ pos: [0, 3.2, 0], color: '#c0c8ff', intensity: 2.0, dist: 12, shadow: true }, { pos: [0, 1.6, -2.4], color: '#ffd080', intensity: 1.6, dist: 5, when: 'ok:bruecke' }] }),
   items: {},
   views: { prisma: { title: 'Heimdalls Kristall', svg: prisma }, heimdall: { title: 'Heimdalls Spruch', svg: heimdall }, ...Object.fromEntries(BILDER.map((b, i) => ['stein' + i, { title: 'Runenstein', svg: steinView(i) }])) },
@@ -412,7 +423,7 @@ export default {
   prolog: [
     'Grabung bei Haithabu. Unter einer Schicht aus Ruß und Muscheln findest du einen kleinen Runenstein – warm, als hätte ihn jemand gerade erst aus der Hand gelegt.',
     'Du streichst über die Zeichen. Ein Brausen wie von Sturm und Meer, dann wird alles schwarz.',
-    'Als du aufwachst, riecht es nach Rauch und Met. Eine Stimme flüstert: „Finde den Weg nach Asgard – nur dort führt ein Weg zurück.“',
+    'Als du aufwachst, riecht es nach Rauch und Met. Eine Stimme flüstert: „Finde den Weg nach Asgard – nur dort führt ein Weg zurück.“ Doch zuerst musst du hinaus aus diesem kalten, dunklen Langhaus.',
   ],
   epilog: 'Hinter dem goldenen Tor: Wind, Möwen, das Klappern von Grabungswerkzeug. Du liegst neben deinem Fundstück im Gras, die Sonne steht schon tief. Der kleine Runenstein in deiner Hand zeigt nun eine neue, frisch eingeritzte Rune: die Rune für „Reise“.',
   rooms: [langhaus, schmiede, bootshaus, weltenbaum, bruecke],

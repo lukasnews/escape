@@ -55,6 +55,8 @@ const palmenhaus = {
   id: 'c10r1',
   title: 'Das Palmenhaus',
   intro: 'Feuchte Wärme, riesige Palmwedel, Vogelgezwitscher hinter dem Glas. Die Tür zum Tropenhaus hat ein Farbschloss – und zusätzlich ein altmodisches Schlüsselloch.',
+  auftrag: 'Du musst ins Tropenhaus – doch die Glastür hat ein Farbschloss und ein Schlüsselloch. Lies zuerst das Schild an der Tür und schau dir die Blumen im Raum genau an.',
+  outro: 'Feuchte Tropenluft umfängt dich. Irgendwo hinter den Orchideen summt eine Klimaschleuse – der Weg tiefer ins Gewächshaus.',
   env: GREEN_ENV({ lights: [{ pos: [0, 3.0, 0], color: '#fff8e0', intensity: 3.2, dist: 10, shadow: true }, { pos: [1.8, 2.4, -1.8], color: '#d0ffd0', intensity: 1.2, dist: 6 }] }),
   items: {
     giesskanne: { name: 'Leere Gießkanne', icon: 'giesskanne', desc: 'Eine grüne Gießkanne, leer.' },
@@ -67,7 +69,7 @@ const palmenhaus = {
     farben: { type: 'sequence', mode: 'buttons', title: 'Farbschloss zum Tropenhaus', length: 5,
       buttons: Object.entries(FARBEN_BTN).map(([id, color]) => ({ id, label: id === 'weiss' ? 'Weiß' : id[0].toUpperCase() + id.slice(1), color })),
       code: BLUEHFOLGE.map((k) => (PFLANZEN1[k][1] === 'weiß' ? 'weiss' : PFLANZEN1[k][1])), clues: ['tuerschild1', 'bluehkalender'],
-      solve: gateSolve('schluessel_drin', 'Das Farbschloss klickt.', 'Die Glastür schwingt auf. Ein Schwall feuchtwarmer Luft – das Tropenhaus.') },
+      solve: gateSolve('schluessel_drin', 'Das Farbschloss klickt – die Blüten haben dich verraten. Bleibt noch das altmodische Schlüsselloch.', 'Die Glastür schwingt auf. Ein Schwall feuchtwarmer Luft – das Tropenhaus.') },
   },
   objects: [
     gate({ id: 'tuer', name: 'Glastür zum Tropenhaus', prop: 'door', at: { wall: 0, x: 0.6 }, p: { style: 'wood', deco: 'colors', color: '#3a5a2a' }, lock: 'farben', item: 'gartenschluessel', flag: 'schluessel_drin',
@@ -96,7 +98,7 @@ const palmenhaus = {
     { prop: 'parrot', at: { wall: 1, x: -0.6, y: 1.6, z: 0.3 } },
   ],
   hints: [
-    hint('seen:tuerschild1', 'An der Tür hängt ein Schild.', 'Klicke auf die Glastür.', 'Gesucht: Blütenfarben in der Reihenfolge der Blütezeit.'),
+    hint('seen:tuerschild1', 'An der Tür hängt ein Schild.', 'Es verrät, was das Farbschloss will.', 'Klicke auf die Glastür und lies das Schild: Blütenfarben in der Reihenfolge der Blütezeit.'),
     hint('seen:bluehkalender', 'Wann blüht was? Es gibt einen Kalender.', 'Er hängt an der Wand bei der Bank.', 'Klicke auf den Blühkalender.'),
     hint('ok:farben', 'Klicke die Blumen an – jede hat ein Namensschild und eine Farbe.', 'Februar Strelitzie, Mai Passionsblume, Juli Hibiskus, September Bougainvillea, November Frangipani.', 'Orange – Lila – Rot – Pink – Weiß.'),
     hint('gegossen', 'Im großen Kübel glitzert etwas, aber die Erde ist steinhart.', 'Weich wird sie mit Wasser. Die Gießkanne steht auf der Bank, die Regentonne an der Wand.', 'Kanne an der Regentonne füllen, dann den Kübel gießen.'),
@@ -130,22 +132,24 @@ const pflanzplan = herbBg(560, 520, `<text x="280" y="74" font-family="${F.title
   ${ORCHIDEEN.map(([n], i) => `<text x="70" y="${170 + i * 80}" font-family="${F.serif}" font-size="32" fill="${INK}">Platz ${i + 1}:</text><text x="230" y="${170 + i * 80}" font-family="${F.serif}" font-size="32" font-style="italic" fill="${INK}">${n}</text>`).join('')}`);
 const pflegekartei = herbBg(700, 560, `<text x="350" y="74" font-family="${F.title}" font-size="36" text-anchor="middle" fill="#3a5a2a">Pflegekartei – Orchideen</text>
   ${[...ORCHIDEEN].sort((a, b) => a[0].localeCompare(b[0])).map(([n, t, h], i) => `<text x="70" y="${170 + i * 84}" font-family="${F.serif}" font-size="32" font-style="italic" fill="${INK}">${n}</text><text x="420" y="${170 + i * 84}" font-family="${F.mono}" font-size="30" fill="${INK}">${t} °C</text><text x="560" y="${170 + i * 84}" font-family="${F.mono}" font-size="30" fill="${INK}">${h} %</text>`).join('')}`);
-const schleusennotiz = note(['Klimaschleuse:', '', 'Stell das Klima für die Orchidee ein,', 'deren Topf hier leer ist.', 'Sie wartet nebenan auf dich.'], { w: 600, size: 28, kind: 'white' });
+const schleusennotiz = note(['Klimaschleuse:', '', 'Bitte das Klima für die Orchidee', 'einstellen, deren Topf hier leer ist.'], { w: 600, size: 28, kind: 'white' });
 const leertopf = schild('Platz 3', '(leer)');
 
 const tropenhaus = {
   id: 'c10r2',
   title: 'Das Tropenhaus',
   intro: 'Die Luft ist schwer und nass. Schmetterlinge taumeln zwischen Orchideen. Am anderen Ende: eine Klimaschleuse mit Kartenleser und Reglern.',
+  auftrag: 'Die Klimaschleuse am anderen Ende führt weiter – sie verlangt eine Zugangskarte und das richtige Klima. Fang beim Zuchtkasten mit den hungrigen Raupen an.',
+  outro: 'Hinter der Schleuse wird es trocken und heiß. Sand knirscht unter deinen Schuhen – das Wüstenhaus.',
   env: GREEN_ENV({ fog: '#0e1a10', ambient: 0.26, lights: [{ pos: [0, 2.9, 0], color: '#f0fff0', intensity: 3.0, dist: 10, shadow: true }, { pos: [-1.8, 1.6, 1.2], color: '#a0ffc0', intensity: 1.0, dist: 5 }] }),
   items: { schleusenkarte: { name: 'Schleusenkarte', icon: 'schleusenkarte', desc: 'Eine grüne Zugangskarte: „Dr. F. Lindqvist“.' } },
   views: { raupenbuch: { title: 'Zuchtbuch', svg: raupenbuch }, blattTafel: { title: 'Blättertafel', svg: blattTafel }, pflanzplan: { title: 'Orchideenbank', svg: pflanzplan }, pflegekartei: { title: 'Pflegekartei', svg: pflegekartei }, schleusennotiz: { title: 'Notiz an der Schleuse', svg: schleusennotiz }, leertopf: { title: 'Schild im leeren Topf', svg: leertopf } },
   locks: {
     zucht: { type: 'connect', title: 'Zuchtkasten – Raupen zuordnen', left: RAUPEN.map(([b, c, s]) => ({ id: 'r_' + b, label: 'Raupe', svg: raupeSvg(b, c, s) })),
       right: ['zitronenfalter', 'trauermantel', 'kohlweissling', 'admiral', 'tagpfauenauge', 'schwalbenschwanz'].map((id) => ({ id, label: FALTERNAME[id] })), code: FALTER, clues: ['raupenbuch', 'blattTafel'],
-      solve: [['give', 'schleusenkarte'], ['sound', 'chime'], ['say', 'Ein leises Summen – das Fach unter dem Zuchtkasten öffnet sich. Darin liegt eine grüne Schleusenkarte.']] },
+      solve: [['give', 'schleusenkarte'], ['sound', 'chime'], ['say', 'Ein leises Summen – das Fach unter dem Zuchtkasten öffnet sich. Darin liegt eine grüne Schleusenkarte mit dem Namen der Botanikerin.']] },
     klima: { type: 'dial', title: 'Klimaschleuse', wheels: 2, wheelLabels: ['°C', '% Feuchte'], alphabets: [['18', '20', '22', '24', '26', '28'], ['40', '50', '60', '70', '80', '90']], code: ['24', '80'], clues: ['schleusennotiz', 'leertopf', 'pflanzplan', 'pflegekartei'],
-      solve: gateSolve('karte_drin', 'Feiner Nebel zischt aus den Düsen. Die Schleuse meldet: Klima bereit.', 'Die Schleuse öffnet sich mit einem Seufzen. Trockene, heiße Luft schlägt dir entgegen.', 'hiss') },
+      solve: gateSolve('karte_drin', 'Feiner Nebel zischt aus den Düsen. Die Schleuse meldet: Klima bereit – Zugangskarte erforderlich.', 'Die Schleuse öffnet sich mit einem Seufzen. Trockene, heiße Luft schlägt dir entgegen.', 'hiss') },
   },
   objects: [
     gate({ id: 'schleuse', name: 'Klimaschleuse', prop: 'door', at: { wall: 0, x: 1.0 }, p: { style: 'metal', deco: 'card', color: '#4a6a4a' }, lock: 'klima', item: 'schleusenkarte', flag: 'karte_drin',
@@ -207,15 +211,17 @@ const sonnenuhr = svg(600, 600, (() => {
     }
   });
   const s = (-180 + 9.5 * 15) * (Math.PI / 180);
-  g += `<path d="M300 300 L${300 + Math.cos(s) * 235} ${300 + Math.sin(s) * 235}" stroke="#2a1a08" stroke-width="16" stroke-linecap="round" opacity="0.6"/><path d="M300 300 L300 60" stroke="#7a5a1a" stroke-width="10"/><circle cx="300" cy="300" r="14" fill="#7a5a1a"/>`;
+  g += `<path d="M300 300 L${300 + Math.cos(s) * 235} ${300 + Math.sin(s) * 235}" stroke="#2a1a08" stroke-width="16" stroke-linecap="round" opacity="0.6"/><path d="M292 300 L300 70 L308 300 Z" fill="#7a5a1a" stroke="#5a3a08" stroke-width="2"/><circle cx="300" cy="300" r="14" fill="#7a5a1a"/>`;
   return g;
 })());
-const tuerschild3 = note(['Diese Tür öffnet sich', 'zu der Stunde, die meine', 'Sonnenuhr zeigt.'], { w: 480, size: 30, kind: 'white' });
+const tuerschild3 = note(['Diese Tür öffnet sich', 'zu der Uhrzeit, die der Schatten', 'meiner Sonnenuhr zeigt.'], { w: 480, size: 30, kind: 'white' });
 
 const wuestenhaus = {
   id: 'c10r3',
   title: 'Das Wüstenhaus',
   intro: 'Sand, Hitze und Stacheln. Riesige Säulenkakteen, ein Beet neben dem anderen. In der Mitte steht eine Sonnenuhr – doch unter dem Glasdach ist es dunkel: Die Sonnenlampe ist aus.',
+  auftrag: 'Die Tür zur Kuppel öffnet sich nur zur richtigen Uhrzeit – und ist zusätzlich abgeschlossen. Ohne Licht verrät die Sonnenuhr nichts: Bring zuerst die Sonnenlampe wieder zum Leuchten.',
+  outro: 'Kühle Nachtluft strömt dir entgegen. Über dir wölbt sich eine gläserne Kuppel voller Sterne – und in ihrer Mitte wartet die Mondlilie.',
   env: GREEN_ENV({ wall: { type: 'sandstone', base: '#c8a878' }, floor: { type: 'stonefloor', base: '#b89868' }, fog: '#1a1208', ambient: 0.2, lights: [{ pos: [0, 3.0, 0], color: '#ffe8c0', intensity: 2.0, dist: 9, shadow: true }, { pos: [0, 3.0, 0], color: '#fff0c0', intensity: 3.5, dist: 10, when: 'lampe_an' }] }),
   items: { handschuhe: { name: 'Lederhandschuhe', icon: 'handschuhe', desc: 'Dicke Gartenhandschuhe.' }, gluehbirne: { name: 'Glühbirne', icon: 'gluehbirne', desc: 'Eine große Tageslichtbirne.' }, wuestenschluessel: { name: 'Messingschlüssel', icon: 'wuestenschluessel', desc: 'Er hing an einem Schwimmer.' } },
   views: { rohrplan: { title: 'Rohrplan', svg: rohrplan }, giessregel: { title: 'Notiz am Ventilbrett', svg: giessregel }, sonnenuhr: { title: 'Sonnenuhr', svg: sonnenuhr }, tuerschild3: { title: 'Schild an der Tür', svg: tuerschild3 } },
@@ -224,7 +230,7 @@ const wuestenhaus = {
       hint: 'Hebel oben = Ventil offen.',
       solve: [['give', 'wuestenschluessel'], ['set', 'becken_voll'], ['sound', 'hiss'], ['say', 'Es gluckert in den Rohren, die Beete werden dunkel vor Nässe – und das Auffangbecken läuft voll. Ein Holzschwimmer treibt nach oben; daran hängt ein Messingschlüssel. Du nimmst ihn.']] },
     stunde: { type: 'clock', title: 'Sonnentür', wheels: 2, alphabets: [['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']], code: SONNE_STUNDE, clues: ['tuerschild3', 'sonnenuhr'],
-      solve: gateSolve('schluessel_drin', 'Die Zeiger rasten ein.', 'Die schwere Tür gleitet auf. Dahinter: Dunkelheit, Sterne – und ein silbriger Schimmer.') },
+      solve: gateSolve('schluessel_drin', 'Die Zeiger rasten ein – die Sonnentür erkennt ihre Stunde. Doch abgeschlossen ist sie noch immer.', 'Die schwere Tür gleitet auf. Dahinter: Dunkelheit, Sterne – und ein silbriger Schimmer.') },
   },
   objects: [
     gate({ id: 'tuer', name: 'Tür zur Kuppel', prop: 'door', at: { wall: 0, x: 0 }, p: { style: 'wood', deco: 'clock', color: '#6a4a2a' }, lock: 'stunde', item: 'wuestenschluessel', flag: 'schluessel_drin',
@@ -236,7 +242,7 @@ const wuestenhaus = {
     ] },
     { prop: 'tubelight', at: { ceiling: true, x: 0, z: 0.8 }, p: { on: 'lampe_an' } },
     { id: 'lampenschalter', name: 'Fassung der Sonnenlampe', prop: 'fusebox', at: { wall: 0, x: -1.8, y: 1.2 }, p: { on: 'lampe_an' }, rules: [
-      { use: 'gluehbirne', do: [['take', 'gluehbirne'], ['set', 'lampe_an'], ['sound', 'power'], ['say', 'Du schraubst die Birne in den Ersatzsockel am Schaltkasten und legst den Schalter um. Gleißendes Licht flutet das Wüstenhaus!']] },
+      { use: 'gluehbirne', do: [['take', 'gluehbirne'], ['set', 'lampe_an'], ['sound', 'power'], ['say', 'Du schraubst die Birne in den Ersatzsockel am Schaltkasten und legst den Schalter um. Gleißendes Licht flutet das Wüstenhaus – und auf der Sonnenuhr erscheint ein scharfer Schatten.']] },
       { if: '!lampe_an', do: [['say', 'Der Schaltkasten der Sonnenlampe. Im Prüfsockel fehlt die Birne – ohne sie springt nichts an.']] },
       { do: [['say', 'Die Sonnenlampe strahlt.']] },
     ] },
@@ -285,7 +291,7 @@ const herbarium = herbBg(680, 820, `<text x="340" y="80" font-family="${F.title}
     return `<path d="M${x} ${y + 120} Q${x + 10} ${y + 40} ${x} ${y}" stroke="#5a7a3a" stroke-width="5" fill="none"/>${bluete(x, y, 50, col, 5 + (i % 3))}<ellipse cx="${x + 26}" cy="${y + 80}" rx="22" ry="9" fill="#6a8a4a" transform="rotate(-30 ${x + 26} ${y + 80})"/><circle cx="${x + 80}" cy="${y + 120}" r="26" fill="#fff" stroke="#3a5a2a" stroke-width="3"/><text x="${x + 80}" y="${y + 131}" font-family="${F.serif}" font-size="30" text-anchor="middle" fill="${INK}">${n}</text>`;
   }).join('')}
   ${text(['Die Anfangsbuchstaben meiner gepressten', 'Lieblinge – der Reihe nach – öffnen die Vitrine.'].map(esc), { x: 340, y: 750, size: 24, font: F.hand, color: '#3a5a2a', anchor: 'middle', lh: 1.3 })}`);
-const brief = note(['Liebe Besucherin, lieber Besucher,', '', 'heute Nacht blüht die Mondlilie –', 'nur einmal in hundert Jahren.', 'Öffne das Kuppeldach, damit das', 'Mondlicht sie erreicht.', '', 'Die Kurbel liegt in Teilen bereit.', '                   – Flora Lindqvist'], { w: 640, size: 28 });
+const brief = note(['Liebe Besucherin, lieber Besucher,', '', 'heute Nacht blüht die Mondlilie –', 'nur einmal in hundert Jahren.', 'Öffnen Sie das Kuppeldach, damit', 'das Mondlicht sie erreicht.', '', 'Die Kurbel liegt in Teilen bereit.', '                   – Flora Lindqvist'], { w: 640, size: 28 });
 const BLUMEN_POS = [[1, -1.6], [0, 1.3], [1, 1.6], [3, -1.6], [3, 0], [3, 1.6]];
 const SHUF = ['narzisse', 'rose', 'lavendel', 'amaryllis', 'tulpe', 'usambara'];
 
@@ -293,13 +299,15 @@ const kuppel = {
   id: 'c10r4',
   title: 'Die Kuppel der Mondlilie',
   intro: 'Eine gläserne Kuppel unter dem Sternenhimmel. In der Mitte, auf einem Steinsockel: eine geschlossene, silbrig schimmernde Knospe. Ringsum Blumen, Motten, das leise Rufen einer Eule.',
+  auftrag: 'Die Mondlilie braucht Mondlicht – öffne das Kuppeldach. Der Brief der Botanikerin an der Wand verrät, was dafür fehlt.',
+  outro: 'Mondlicht flutet die Kuppel, und hinter dir öffnet sich leise eine Tür …',
   env: GREEN_ENV({ size: [6.2, 6.2, 3.6], wall: { type: 'painted', base: '#2a3a4a' }, ceiling: { type: 'stars', base: '#0a1020' }, floor: { type: 'stonefloor', base: '#6a6a70' }, fog: '#060a14', ambient: 0.14, exposure: 1.0, lights: [{ pos: [0, 3.2, 0], color: '#a8c0ff', intensity: 2.2, dist: 10, shadow: true }, { pos: [0, 1.4, 0], color: '#e0f0ff', intensity: 1.0, dist: 4 }] }),
   items: { kurbelgriff: { name: 'Kurbelgriff', icon: 'kurbelgriff', desc: 'Ein hölzerner Griff mit Gewinde.' }, kurbelwelle: { name: 'Kurbelwelle', icon: 'kurbelwelle', desc: 'Eine gebogene Eisenwelle.' }, kurbel: { name: 'Kurbel', icon: 'kurbel', desc: 'Griff und Welle – eine vollständige Kurbel.' } },
   views: { herbarium: { title: 'Herbarium', svg: herbarium }, brief: { title: 'Brief der Botanikerin', svg: brief } },
   combos: [{ a: 'kurbelgriff', b: 'kurbelwelle', do: [['take', 'kurbelgriff'], ['take', 'kurbelwelle'], ['give', 'kurbel'], ['sound', 'mech'], ['say', 'Du schraubst den Griff auf die Welle. Eine Kurbel!']] }],
   locks: {
     vitrine: { type: 'text', title: 'Vitrine – vier Buchstaben', length: 4, code: 'LUNA', clues: ['herbarium'],
-      solve: [['give', 'kurbelgriff'], ['sound', 'chime'], ['say', 'Das Glas der Vitrine gleitet zur Seite. Auf Samt liegt ein hölzerner Kurbelgriff.']] },
+      solve: [['give', 'kurbelgriff'], ['sound', 'chime'], ['say', 'Das Glas der Vitrine gleitet zur Seite. Auf Samt liegt ein hölzerner Kurbelgriff – nur ein Teil der Kurbel, von der der Brief spricht.']] },
   },
   objects: [
     { id: 'dachwerk', name: 'Mechanik des Kuppeldachs', prop: 'gearwork', at: { wall: 0, x: 0, y: 1.0 }, p: { running: 'raus' }, rules: [
@@ -344,7 +352,7 @@ export default {
   prolog: [
     'Ein Brief, handgeschrieben, ohne Absender: „Kommen Sie heute Abend in mein Gewächshaus. Sie werden etwas sehen, das nur alle hundert Jahre geschieht. – F. L.“',
     'Dr. Flora Lindqvist ist die berühmteste Botanikerin des Landes – und bekannt für ihre verschrobenen Spiele.',
-    'Kaum bist du durch die Tür, fällt sie hinter dir ins Schloss.',
+    'Kaum bist du durch die Tür, fällt sie hinter dir ins Schloss. Vor dir liegt das Palmenhaus – und der einzige Weg weiter führt durch eine Glastür mit Farbschloss.',
   ],
   epilog: 'Silbernes Licht erfüllt die Kuppel. Die Mondlilie öffnet sich, Blatt für Blatt, und verströmt einen Duft wie Regen und Honig. Hinter dir räuspert sich jemand: Flora Lindqvist, mit zwei Gläsern Tee. „Ich wusste, dass Sie es schaffen“, sagt sie lächelnd. „Willkommen bei den wenigen, die sie blühen gesehen haben.“',
   rooms: [palmenhaus, tropenhaus, wuestenhaus, kuppel],

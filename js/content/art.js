@@ -18,7 +18,7 @@ export function svg(w, h, inner, defs = '') {
 // Mehrzeiliger Text
 export function text(lines, { x = 40, y = 60, size = 28, lh = 1.35, font = F.serif, color = '#2b1d12', anchor = 'start', weight = 400, style = '' } = {}) {
   return lines
-    .map((l, i) => `<text x="${x}" y="${y + i * size * lh}" font-family="${font}" font-size="${size}" fill="${color}" text-anchor="${anchor}" font-weight="${weight}" ${style}>${l}</text>`)
+    .map((l, i) => `<text x="${x}" y="${y + i * size * lh}" font-family="${font}" font-size="${size}" fill="${color}" text-anchor="${anchor}" font-weight="${weight}" xml:space="preserve" ${style}>${l}</text>`)
     .join('');
 }
 

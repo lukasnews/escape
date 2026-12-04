@@ -316,3 +316,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .wheel-btn { width: 52px; }
   .seq-pad { grid-template-columns: repeat(3, 84px); }
 }
+
+/* ---------- Geschichte: Auftrag, Übergang, Notizbuch ---------- */
+.auftrag { text-align: left; margin: 0 auto 18px; max-width: 620px; padding: 12px 16px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, 0.05); border-radius: 0 10px 10px 0; font-size: 18px; line-height: 1.45; }
+.auftrag small { display: block; font-family: var(--title); color: var(--accent); letter-spacing: 0.2em; font-size: 12px; margin-bottom: 2px; }
+.hint-box .auftrag { font-size: 16px; margin-bottom: 12px; }
+.card .exit-text { font-style: italic; }
+.card .outro { font-size: 18px; opacity: 0.9; }
+.journal { text-align: left; margin-top: 14px; font-size: 15px; line-height: 1.45; }
+.journal summary { cursor: pointer; color: var(--accent); font-family: var(--title); letter-spacing: 0.08em; font-size: 13px; }
+.journal p { margin: 6px 0; padding-left: 10px; border-left: 2px solid var(--line); opacity: 0.85; }

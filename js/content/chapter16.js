@@ -2,6 +2,7 @@
 import { F, svg, text, esc, I } from './art.js';
 import { addIcons, ico, pickup, search, looker, locked, gate, gateSolve, EXIT_FX, hint } from './kit.js';
 
+const gateWeiter = (flag, msg, nudge, exitMsg, sound = 'door') => [['if', flag, [['say', msg], ...EXIT_FX(exitMsg, sound)], [['say', `${msg} ${nudge}`]]]];
 const INK = '#2a1a0a';
 const WEST_ENV = (extra = {}) => ({
   size: [6.4, 6.4, 3.4],
@@ -68,14 +69,16 @@ const saloon = {
   id: 'c16r1',
   title: 'Der Saloon',
   intro: 'Staub, Spinnweben, ein verstimmtes Klavier. Der Saloon von Silver Creek sieht aus, als hätten die Gäste ihn mitten im Spiel verlassen. Hinter der Theke führt eine Tür ins Hinterzimmer.',
+  auftrag: 'Finde den Weg durch das Hinterzimmer hinaus auf die Hauptstraße. Auf der Theke hat Sam, der Barkeeper, einen Zettel liegen lassen – ein guter Anfang.',
+  outro: 'Der Flur führt dich hinaus auf die staubige Hauptstraße und geradewegs ins Sheriffbüro. Kaum bist du drin, fällt hinter dir die Tür ins Schloss – und der Riegel schnappt zu.',
   env: WEST_ENV({ lights: [{ pos: [0, 3.0, 0], color: '#ffc080', intensity: 2.4, dist: 9, shadow: true }, { pos: [1.6, 1.6, 1.6], color: '#ffe0a0', intensity: 1.0, dist: 4 }] }),
   items: { hinterschluessel: { name: 'Schlüssel zum Hinterzimmer', icon: 'hinterschluessel', desc: 'Lag in der Kasse.' } },
   views: { zielscheiben: { title: 'Zielscheiben', svg: zielscheiben }, wette: { title: 'Zettel', svg: wette }, pokertisch: { title: 'Pokertisch', svg: pokertisch }, pokerregeln: { title: 'Hausregeln', svg: pokerregeln }, hinterzimmer: { title: 'Schild', svg: hinterzimmerSchild } },
   locks: {
     kasse: { type: 'keypad', title: 'Registrierkasse', length: 2, code: KASSE, clues: ['wette', 'zielscheiben'],
-      solve: [['give', 'hinterschluessel'], ['sound', 'chime'], ['say', 'Kling! Die Schublade springt heraus. Zwischen Dollarnoten liegt ein Schlüssel.']] },
+      solve: [['give', 'hinterschluessel'], ['sound', 'chime'], ['say', 'Kling! Die Schublade springt heraus. Zwischen Dollarnoten liegt ein Schlüssel mit einem Anhänger: „Hinterzimmer“.']] },
     poker: { type: 'text', title: 'Hinterzimmer – Kennwort', length: POKERWORT.length, code: POKERWORT, clues: ['hinterzimmer', 'pokertisch', 'pokerregeln'],
-      solve: gateSolve('hinter_drin', 'Das Kennwort stimmt.', 'Die Tür zum Hinterzimmer knarrt auf. Dahinter führt ein Flur hinaus auf die Hauptstraße – direkt zum Sheriffbüro.') },
+      solve: gateWeiter('hinter_drin', 'Das Kennwort stimmt – das Buchstabenschloss klickt.', 'Abgeschlossen ist die Tür aber noch.', 'Die Tür zum Hinterzimmer knarrt auf. Dahinter führt ein Flur hinaus auf die Hauptstraße – direkt zum Sheriffbüro.') },
   },
   objects: [
     gate({ id: 'hintertuer', name: 'Hinterzimmertür', prop: 'door', at: { wall: 0, x: 1.6 }, p: { style: 'wood', color: '#4a2a14', deco: 'letters' }, lock: 'poker', item: 'hinterschluessel', flag: 'hinter_drin',
@@ -97,9 +100,9 @@ const saloon = {
     { prop: 'cobweb', at: { wall: 2, x: 2.6, y: 2.9 } },
   ],
   hints: [
-    hint('ok:kasse', 'Auf der Theke liegt ein Zettel des Barkeepers.', 'An der Wand hängen drei Zielscheiben. Zähle die Treffer jedes Schützen.', 'Doc 23, Jesse 25, Wyatt 23 – Jesse gewinnt: 25.'),
+    hint('ok:kasse', 'Auf der Theke liegt ein Zettel des Barkeepers.', 'An der Wand hängen drei Zielscheiben. Die Ringe zählen von außen 1 bis zur Mitte 10 (beschriftet sind nur die ungeraden). Addiere die Treffer jedes Schützen.', 'Doc 23, Jesse 25, Wyatt 23 – Jesse gewinnt: 25.'),
     hint('hinter_drin', 'Der Schlüssel aus der Kasse …', 'passt in die Hinterzimmertür.', 'Benutze ihn an der Tür.'),
-    hint('ok:poker', 'Das Kennwort ist der Name des Siegers der letzten Pokerrunde.', 'Vergleiche die Hände am Tisch mit den Hausregeln.', 'Belle hat einen Flush – der schlägt Straße, Drilling und zwei Paare.'),
+    hint('ok:poker', 'Das Kennwort ist der Name des Siegers der letzten Pokerrunde.', 'Vergleiche die Hände am Tisch mit den Hausregeln.', 'Belle hat einen Flush – der schlägt Wyatts Straße, Jesses Drilling und Docs zwei Paare. Kennwort: BELLE.'),
   ],
   solution: [['click', 'wette'], ['click', 'scheiben'], ['click', 'kasse'], ['code', 'kasse', KASSE], ['use', 'hinterschluessel', 'hintertuer'], ['click', 'hintertuer'], ['click', 'poker'], ['click', 'regeln'], ['click', 'hintertuer'], ['code', 'poker', POKERWORT]],
 };
@@ -121,18 +124,20 @@ const sheriff = {
   id: 'c16r2',
   title: 'Das Sheriffbüro',
   intro: 'Ein Schreibtisch, Steckbriefe an der Wand, hinter Gitterstäben eine leere Zelle. Die Bürotür ist von innen verriegelt – und abgeschlossen. Den Schlüssel siehst du sofort: Er hängt in der Zelle an einem Nagel.',
+  auftrag: 'Hol dir den Büroschlüssel aus der Zelle und öffne den Riegel der Bürotür. Die Notiz des Sheriffs auf dem Schreibtisch ist ein guter Anfang.',
+  outro: 'Endlich wieder frische Luft. Gegenüber lockt Miller’s Store – im Gemischtwarenladen hat Opa Eli früher seine Vorräte gekauft.',
   env: WEST_ENV({ wall: { type: 'planks', base: '#8a6a44' }, lights: [{ pos: [0, 3.0, 0], color: '#ffd090', intensity: 2.2, dist: 9, shadow: true }] }),
   items: { lasso: { name: 'Lasso', icon: 'lasso', desc: 'Ein festes Seil mit Schlinge.' }, bueroschluessel: { name: 'Büroschlüssel', icon: 'bueroschluessel', desc: 'Endlich!' } },
   views: { ...Object.fromEntries(STECKBRIEFE.map((s, i) => ['brief' + i, { title: 'Steckbrief', svg: steckbrief(s) }])), notiz: { title: 'Notiz', svg: sheriffNotiz }, sattel: { title: 'Sattel', svg: sattel }, riegelzettel: { title: 'Zettel an der Tür', svg: riegelzettel } },
   locks: {
     schublade: { type: 'keypad', title: 'Schreibtischschublade', length: 3, code: PRAEMIE, clues: ['notiz', ...STECKBRIEFE.map((_, i) => 'brief' + i)],
-      solve: [['give', 'lasso'], ['sound', 'unlock'], ['say', 'Die Schublade gleitet auf. Darin: ein aufgerolltes Lasso.']] },
+      solve: [['give', 'lasso'], ['sound', 'unlock'], ['say', 'Die Schublade gleitet auf. Darin: ein aufgerolltes Lasso – damit ließe sich so manches aus der Ferne angeln.']] },
     riegel: { type: 'keypad', title: 'Riegelschloss', length: 4, code: RIEGEL, clues: ['riegelzettel', 'sattel'],
-      solve: gateSolve('buero_drin', 'Der Riegel schnappt zurück.', 'Die Bürotür schwingt auf. Gegenüber leuchtet das Schild des Gemischtwarenladens.') },
+      solve: gateWeiter('buero_drin', 'Der Riegel schnappt zurück.', 'Jetzt fehlt nur noch der Büroschlüssel.', 'Die Bürotür schwingt auf. Gegenüber leuchtet das Schild des Gemischtwarenladens.') },
   },
   objects: [
     gate({ id: 'buerotuer', name: 'Bürotür', prop: 'door', at: { wall: 0, x: 0.6 }, p: { style: 'wood', color: '#5a3a1a', deco: 'keypad' }, lock: 'riegel', item: 'bueroschluessel', flag: 'buero_drin',
-      useMsg: 'Der Schlüssel dreht sich. Jetzt noch der Riegel.', needItemMsg: 'Der Riegel ist offen – aber abgeschlossen ist sie noch.', exitMsg: 'Die Bürotür schwingt auf. Gegenüber leuchtet das Schild des Gemischtwarenladens.' }),
+      useMsg: 'Der Schlüssel dreht sich. Jetzt noch der Riegel.', needItemMsg: 'Der Riegel ist offen – aber die Tür ist noch abgeschlossen.', exitMsg: 'Die Bürotür schwingt auf. Gegenüber leuchtet das Schild des Gemischtwarenladens.' }),
     looker('riegelzettel', 'Zettel an der Tür', 'paper', { wall: 0, x: -0.4, y: 1.4, z: 0.02 }, 'riegelzettel', { w: 0.36, h: 0.21, svg: riegelzettel }),
     ...STECKBRIEFE.map((s, i) => looker('brief' + i, 'Steckbrief', 'paper', { wall: 1, x: -2.0 + i * 1.0, y: 1.4, z: 0.02 }, 'brief' + i, { w: 0.4, h: 0.56, svg: steckbrief(s) })),
     locked('schreibtisch', 'Schreibtisch', 'desk', { wall: 2, x: 0, z: 0.4 }, 'schublade', 'Nur alte Akten.', { w: 1.6, color: '#4a2a14', lockDrawer: true }),
@@ -175,14 +180,16 @@ const laden = {
   id: 'c16r3',
   title: 'Der Gemischtwarenladen',
   intro: 'Regale bis unter die Decke: Mehl, Bohnen, Nägel, Kerzen. Auf dem Tresen eine Kasse, an der Wand eine stehengebliebene Uhr. Die Hintertür hat ein seltsames Uhrenschloss.',
+  auftrag: 'Öffne die Hintertür des Ladens – sie braucht Mr. Millers Schlüssel und die richtige Uhrzeit. Die Einkaufsliste auf dem Tresen ist ein guter Anfang.',
+  outro: 'Hinter dem Laden windet sich ein Pfad den Hügel hinauf zur alten Silbermine, in der Opa Eli einst geschürft hat.',
   env: WEST_ENV({ wall: { type: 'planks', base: '#9a7a50' }, lights: [{ pos: [0, 3.0, 0], color: '#fff0d0', intensity: 2.2, dist: 9, shadow: true }] }),
   items: { ladenschluessel: { name: 'Ladenschlüssel', icon: 'ladenschluessel', desc: 'Mr. Millers Schlüssel.' } },
   views: { regal1: { title: 'Preisschild', svg: preisRegal(PREISE.slice(0, 4)) }, regal2: { title: 'Preisschild', svg: preisRegal(PREISE.slice(4)) }, liste: { title: 'Einkaufsliste', svg: einkaufsliste }, zeitung: { title: 'Zeitung', svg: zeitung } },
   locks: {
     kasse: { type: 'keypad', title: 'Ladenkasse', length: 3, code: RECHNUNG, clues: ['liste', 'regal1'],
-      solve: [['give', 'ladenschluessel'], ['sound', 'chime'], ['say', 'Kling! In der Kassenschublade liegt Mr. Millers Schlüsselbund.']] },
+      solve: [['give', 'ladenschluessel'], ['sound', 'chime'], ['say', 'Kling! In der Kassenschublade liegt Mr. Millers Schlüsselbund. Ein Schlüssel trägt die Aufschrift „Hintertür“.']] },
     uhr: { type: 'clock', title: 'Uhrenschloss der Hintertür', wheels: 2, alphabets: [['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']], code: UEBERFALL, clues: ['zeitung'],
-      solve: gateSolve('laden_drin', 'Die Zeiger rasten ein.', 'Die Hintertür öffnet sich. Ein Pfad führt zum Eingang der alten Silbermine.') },
+      solve: gateWeiter('laden_drin', 'Die Zeiger rasten ein.', 'Jetzt braucht die Hintertür nur noch ihren Schlüssel.', 'Die Hintertür öffnet sich. Ein Pfad führt zum Eingang der alten Silbermine.') },
   },
   objects: [
     gate({ id: 'hintertuer', name: 'Hintertür', prop: 'door', at: { wall: 0, x: 1.0 }, p: { style: 'wood', color: '#5a3a1a', deco: 'keyhole' }, lock: 'uhr', item: 'ladenschluessel', flag: 'laden_drin',
@@ -204,7 +211,7 @@ const laden = {
   ],
   hints: [
     hint('ok:kasse', 'Auf dem Tresen liegt die Einkaufsliste der Witwe Miller.', 'Die Preise stehen an den Schildern über den Regalen.', '2 × 115 + 35 + 3 × 15 + 75 = 385 Cent.'),
-    hint('ok:uhr', 'Die Zeitung berichtet vom Überfall.', 'Die Postkutsche kam um 3 Uhr, der Überfall eine Dreiviertelstunde früher.', '2:15.'),
+    hint('ok:uhr', 'Die Zeitung berichtet vom Überfall.', 'Die Postkutsche kam um 3 Uhr, der Überfall eine Dreiviertelstunde früher.', 'Stelle das Uhrenschloss auf 2:15.'),
     hint('laden_drin', 'Der Ladenschlüssel …', 'gehört in die Hintertür.', 'Benutze den Schlüssel an der Hintertür.'),
   ],
   solution: [['click', 'liste'], ['click', 'regal1'], ['click', 'regal2'], ['click', 'kasse'], ['code', 'kasse', RECHNUNG], ['use', 'ladenschluessel', 'hintertuer'], ['click', 'zeitung'], ['click', 'hintertuer'], ['code', 'uhr', UEBERFALL]],
@@ -215,7 +222,7 @@ laden.views.uhrface = { title: 'Ladenuhr', svg: svg(400, 400, `<circle cx="200" 
 // Raum 4: Die Silbermine
 // ===========================================================================
 const WEICHEN_CODE = '100100';
-const weg = (x1, y1, x2, y2, lbl) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#5a4a3a" stroke-width="10"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="#c8b898" stroke-width="3" stroke-dasharray="10 8"/>${lbl ? `<text x="${(x1 + x2) / 2 + 6}" y="${(y1 + y2) / 2 - 10}" font-family="${F.hand}" font-size="22" fill="#2a4a8a">${lbl}</text>` : ''}`;
+const weg = (x1, y1, x2, y2, lbl) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#5a4a3a" stroke-width="10"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="#c8b898" stroke-width="3" stroke-dasharray="10 8"/>${lbl ? `<text x="${x1 + (x2 - x1) * 0.38 + (y2 > y1 ? 22 : y2 < y1 ? -22 : 0)}" y="${y1 + (y2 - y1) * 0.38 - 10}" font-family="${F.hand}" font-size="22" text-anchor="middle" fill="#2a4a8a" stroke="#e8d8b0" stroke-width="5" paint-order="stroke">${lbl}</text>` : ''}`;
 const knoten = (x, y, t, col = '#e8d8b0') => `<circle cx="${x}" cy="${y}" r="28" fill="${col}" stroke="#3a2a1a" stroke-width="3"/><text x="${x}" y="${y + 8}" font-family="${F.title}" font-size="22" text-anchor="middle" fill="${INK}">${t}</text>`;
 const ziel = (x, y, t, col) => `<rect x="${x - 70}" y="${y - 24}" width="140" height="48" rx="8" fill="${col}"/><text x="${x}" y="${y + 8}" font-family="${F.serif}" font-size="21" text-anchor="middle" fill="#fff">${t}</text>`;
 const streckenplan = papier(960, 640, `${kopf(960, 'Streckenplan der Silbermine', 56, 32)}
@@ -234,13 +241,15 @@ const mine = {
   id: 'c16r4',
   title: 'Die Silbermine',
   intro: 'Feuchte Felswände, knarrende Stützbalken, das Tropfen von Wasser. Eine Lore steht auf den Schienen. Der Hauptstollen ist verschüttet – aber vielleicht führt ein anderer Weg hinaus.',
+  auftrag: 'Bring die Lore sicher aus der Mine: Der Stollen muss frei werden, und die Weichen müssen richtig stehen. Sieh dir zuerst den Streckenplan an der Wand an.',
+  outro: 'Die Lore rattert den Hang hinunter und kommt mitten in der Stadt zum Stehen – direkt vor der Silver Creek Bank, in der Opa Eli laut Notar etwas hinterlegt hat.',
   env: WEST_ENV({ size: [6.6, 6.6, 3.2], wall: { type: 'sandstone', base: '#5a4a3a' }, floor: { type: 'stonefloor', base: '#4a3e34' }, ceiling: { type: 'beams', base: '#3a2a1a' }, rough: 0.1, fog: '#0a0806', ambient: 0.14, lights: [{ pos: [0, 2.8, 0], color: '#ffb060', intensity: 1.8, dist: 8, shadow: true }, { pos: [-2.0, 1.4, 1.6], color: '#ff9040', intensity: 1.2, dist: 4 }] }),
   items: { dynamit: { name: 'Dynamit', icon: 'dynamit', desc: 'Drei Stangen. Vorsicht!' }, zuendschnur: { name: 'Zündschnur', icon: 'zuendschnur', desc: 'Eine Rolle Zündschnur.' }, ladung: { name: 'Sprengladung', icon: 'ladung', desc: 'Dynamit mit Zündschnur.' }, streichhoelzer: { name: 'Streichhölzer', icon: 'streichhoelzer', desc: 'Eine Schachtel, noch trocken.' } },
   views: { streckenplan: { title: 'Streckenplan', svg: streckenplan }, weichenschild: { title: 'Schild', svg: weichenSchild } },
   combos: [{ a: 'dynamit', b: 'zuendschnur', do: [['take', 'dynamit'], ['take', 'zuendschnur'], ['give', 'ladung'], ['sound', 'click'], ['say', 'Du steckst die Zündschnur vorsichtig ins Dynamit.']] }],
   locks: {
     weichen: { type: 'switches', title: 'Weichenhebel', rows: 2, cols: 3, look: 'lever', cells: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'], code: WEICHEN_CODE, clues: ['streckenplan', 'weichenschild'], hint: 'Lege die Hebel um, deren Weiche abbiegen soll.',
-      solve: [['sound', 'mech'], ['say', 'Klack, klack. Die Weichen stehen.'], ['if', 'frei', [['say', 'Weichen gestellt, Weg frei – jetzt nur noch in die Lore!']]]] },
+      solve: [['sound', 'mech'], ['if', 'frei', [['say', 'Klack, klack. Weichen gestellt, Weg frei – jetzt nur noch in die Lore!']], [['say', 'Klack, klack. Die Weichen stehen. Fehlt nur noch ein Weg durch das Geröll.']]]] },
   },
   objects: [
     { id: 'geroell', name: 'Verschütteter Stollen', prop: 'rubble', at: { wall: 0, x: 0 }, show: '!frei', p: { color: '#6a5a4a' }, rules: [
@@ -281,7 +290,7 @@ const KONTEN = [['318', 'J. McCoy', '1200 Dollar'], ['742', 'M. O’Hara', '75 U
 const REICHSTER = '742';
 const kontobuch = papier(800, 480, `${kopf(800, 'Kontobuch – Silver Creek Bank')}${KONTEN.map(([n, k, b], i) => `<text x="60" y="${150 + i * 70}" font-family="${F.mono}" font-size="28" fill="${INK}">Nr. ${n}</text><text x="250" y="${150 + i * 70}" font-family="${F.hand}" font-size="32" fill="${INK}">${esc(k)}</text><text x="740" y="${150 + i * 70}" font-family="${F.serif}" font-size="28" text-anchor="end" fill="#2a4a1a">${b}</text>`).join('')}`);
 const kurstafel = svg(600, 360, `<rect width="600" height="360" fill="#1a2a1a"/><rect x="14" y="14" width="572" height="332" fill="none" stroke="#c9a23a" stroke-width="4"/>${zeilen(['Ankaufskurs heute:', '', '1 Unze Gold = 20 Dollar'], 300, 100, 34, { anchor: 'middle', color: '#f0e8d0', font: F.hand })}`);
-const tresorschild = papier(560, 300, zeilen(['TRESOR', 'Zahlenrad: Kontonummer des', 'reichsten Kunden.', 'Zeitschloss: siehe Bankdirektion.'], 280, 70, 26, { anchor: 'middle' }));
+const tresorschild = papier(560, 300, zeilen(['TRESOR', 'Zahlenrad: Kontonummer des', 'reichsten Kunden.', 'Zeitschloss: Die Uhrzeit steht im', 'Kleingedruckten unserer Banknoten.'], 280, 70, 26, { anchor: 'middle' }));
 const ZEIT = ['4', '10'];
 const banknote = (micro) => svg(800, 380, `<rect width="800" height="380" fill="#c8d8b0"/><rect x="20" y="20" width="760" height="340" rx="16" fill="none" stroke="#2a4a2a" stroke-width="6"/><ellipse cx="400" cy="190" rx="110" ry="130" fill="#a8c098"/><circle cx="400" cy="160" r="50" fill="#6a8a5a"/><text x="140" y="110" font-family="${F.title}" font-size="60" fill="#2a4a2a">20</text><text x="660" y="320" font-family="${F.title}" font-size="60" fill="#2a4a2a">20</text><text x="400" y="340" font-family="${F.title}" font-size="26" text-anchor="middle" fill="#2a4a2a">SILVER CREEK BANK</text>
   <path d="M120 250 H320" stroke="#5a7a4a" stroke-width="3"/>${micro ? `<text x="220" y="246" font-family="${F.mono}" font-size="20" text-anchor="middle" fill="#1a2a1a">ZEITSCHLOSS: 10 NACH 4</text>` : ''}`);
@@ -289,15 +298,17 @@ const banknote = (micro) => svg(800, 380, `<rect width="800" height="380" fill="
 const bank = {
   id: 'c16r5',
   title: 'Die Bank',
-  intro: 'Marmorboden, ein Schalter mit Messinggitter, dahinter der berühmte Tresor von Silver Creek. Großvater hat hier einst etwas hinterlegt – das steht in seinem Brief. Der Tresor hat ein Zahlenrad und ein Zeitschloss.',
+  intro: 'Marmorboden, ein Schalter mit Messinggitter, dahinter der berühmte Tresor von Silver Creek. Opa Eli hat hier einst etwas hinterlegt – so steht es im Brief des Notars. Der Tresor hat ein Zahlenrad und ein Zeitschloss.',
+  auftrag: 'Öffne den Tresor mit seinem Zahlenrad und seinem Zeitschloss. Das Schild neben dem Tresor verrät, was beide verlangen.',
+  outro: 'Mit Opa Elis Schatzkarte in der Tasche machst du dich auf den Weg zur Hütte am Coyote Creek, draußen am Rand der Wüste.',
   env: WEST_ENV({ wall: { type: 'wallpaper', base: '#3a4a3a' }, floor: { type: 'tiles', base: '#d8d0c0' }, ceiling: { type: 'plaster', base: '#c8c0b0' }, lights: [{ pos: [0, 3.0, 0], color: '#fff0d0', intensity: 2.2, dist: 9, shadow: true }] }),
   items: { lupe: { name: 'Lupe', icon: 'lupe', desc: 'Eine starke Lupe.' } },
   views: { kontobuch: { title: 'Kontobuch', svg: kontobuch }, kurstafel: { title: 'Kurstafel', svg: kurstafel }, tresorschild: { title: 'Schild am Tresor', svg: tresorschild }, banknote: { title: 'Banknote', svg: banknote(false), reveal: { item: 'lupe', mode: 'lens', svg: banknote(true), label: 'Mit der Lupe betrachten' } } },
   locks: {
     zahlenrad: { type: 'dial', title: 'Tresor – Zahlenrad', wheels: 3, alphabet: '0123456789'.split(''), code: REICHSTER.split(''), clues: ['tresorschild', 'kontobuch', 'kurstafel'],
-      solve: [['sound', 'mech'], ['say', 'Klack – klack – klack. Das Zahlenrad ist offen.'], ['if', 'ok:zeit', EXIT_FX('Die tonnenschwere Tresortür schwingt auf. Im Schließfach Nr. 7 liegt Großvaters Schatzkarte – und eine Notiz: „Die Hütte am Coyote Creek.“', 'mech')]] },
+      solve: [['sound', 'mech'], ['if', 'ok:zeit', [['say', 'Klack – klack – klack. Das Zahlenrad ist offen.'], ...EXIT_FX('Die tonnenschwere Tresortür schwingt auf. Im Schließfach Nr. 7 liegt Opa Elis Schatzkarte – und eine Notiz: „Die Hütte am Coyote Creek.“', 'mech')], [['say', 'Klack – klack – klack. Das Zahlenrad ist offen – doch das Zeitschloss hält die Tür noch zu.']]]] },
     zeit: { type: 'clock', title: 'Zeitschloss', wheels: 2, alphabets: [['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']], code: ZEIT, clues: ['banknote+'],
-      solve: [['sound', 'tick'], ['say', 'Das Zeitschloss tickt und gibt nach.'], ['if', 'ok:zahlenrad', EXIT_FX('Die tonnenschwere Tresortür schwingt auf. Im Schließfach Nr. 7 liegt Großvaters Schatzkarte – und eine Notiz: „Die Hütte am Coyote Creek.“', 'mech')]] },
+      solve: [['sound', 'tick'], ['if', 'ok:zahlenrad', [['say', 'Das Zeitschloss tickt und gibt nach.'], ...EXIT_FX('Die tonnenschwere Tresortür schwingt auf. Im Schließfach Nr. 7 liegt Opa Elis Schatzkarte – und eine Notiz: „Die Hütte am Coyote Creek.“', 'mech')], [['say', 'Das Zeitschloss tickt und gibt nach. Jetzt fehlt nur noch das Zahlenrad.']]]] },
   },
   objects: [
     { id: 'tresor', name: 'Tresor', prop: 'safe', at: { wall: 0, x: 0, y: 0.9, z: 0.02 }, p: { color: '#3a3a42', open: 'raus' }, rules: [{ if: '!ok:zahlenrad', do: [['lock', 'zahlenrad']] }, { if: '!ok:zeit', do: [['lock', 'zeit']] }] },
@@ -305,7 +316,7 @@ const bank = {
     { prop: 'counter', at: { wall: 1, x: 0, z: 1.0 }, p: { w: 3.0, color: '#4a2a14' } },
     { prop: 'jailbars', at: { wall: 1, x: 0, y: 1.06, z: 0.85 }, p: { w: 3.0, h: 0.9 } },
     looker('kontobuch', 'Kontobuch', 'book', { wall: 1, x: -0.8, y: 1.06, z: 0.9 }, 'kontobuch', { color: '#2a4a2a' }),
-    search('schalter', 'Schalterschublade', 'box', { wall: 1, x: 0.8, y: 0.6, z: 1.48 }, 'lupe', 'In der Schublade des Kassierers liegt eine Lupe.', 'Leer.', { w: 0.5, h: 0.14, d: 0.06, color: '#3a2010' }),
+    search('schalter', 'Schalterschublade', 'box', { wall: 1, x: 0.8, y: 0.6, z: 1.48 }, 'lupe', 'In der Schublade des Kassierers liegt eine Lupe – wie gemacht für Kleingedrucktes.', 'Leer.', { w: 0.5, h: 0.14, d: 0.06, color: '#3a2010' }),
     looker('kurstafel', 'Kurstafel', 'paper', { wall: 2, x: -1.0, y: 1.4, z: 0.02 }, 'kurstafel', { w: 0.6, h: 0.36, svg: kurstafel }),
     looker('banknote', 'Banknote', 'paper', { wall: 2, x: 1.0, y: 0.77, z: 0.5 }, 'banknote', { flat: true, w: 0.24, h: 0.11, svg: banknote(false) }),
     { prop: 'table', at: { wall: 2, x: 1.0, z: 0.2 }, p: { w: 1.0, d: 0.6, color: '#3a2010' } },
@@ -314,7 +325,7 @@ const bank = {
   ],
   hints: [
     hint('ok:zahlenrad', 'Das Zahlenrad will die Kontonummer des reichsten Kunden.', 'Manche Guthaben sind in Gold angegeben. Die Kurstafel nennt den Wechselkurs.', 'O’Hara: 75 Unzen = 1500 Dollar – Nr. 742.'),
-    hint('ok:zeit', 'Wann öffnet das Zeitschloss?', 'Auf dem Tisch liegt eine Banknote. Mit einer Lupe sieht man winzige Schrift. Die Lupe liegt in der Schalterschublade.', '10 nach 4: 4:10.'),
+    hint('ok:zeit', 'Wann öffnet das Zeitschloss?', 'Auf dem Tisch liegt eine Banknote. Mit einer Lupe sieht man winzige Schrift. Die Lupe liegt in der Schalterschublade.', 'Auf der Banknote steht „10 nach 4“: Stelle das Zeitschloss auf 4:10.'),
   ],
   solution: [['click', 'tresorschild'], ['click', 'kontobuch'], ['click', 'kurstafel'], ['click', 'tresor'], ['code', 'zahlenrad', REICHSTER.split('')], ['click', 'schalter'], ['click', 'banknote'], ['reveal', 'banknote'], ['click', 'tresor'], ['code', 'zeit', ZEIT]],
 };
@@ -334,9 +345,9 @@ const landmarkSvg = {
   Hütte: `<path d="M20 74 V44 L45 24 L70 44 V74 Z" fill="#8a5a3a"/><rect x="38" y="54" width="14" height="20" fill="#3a2010"/>`,
 };
 const schatzkarte = svg(700, 700, `<rect width="700" height="700" fill="#e0cc98"/>${Array.from({ length: N + 1 }, (_, i) => `<path d="M80 ${80 + i * C} H${80 + N * C}" stroke="#a88a58" stroke-width="2"/><path d="M${80 + i * C} 80 V${80 + N * C}" stroke="#a88a58" stroke-width="2"/>`).join('')}
-  ${LANDMARKEN.map(([n, x, y]) => `<g transform="translate(${80 + x * C} ${80 + y * C})">${landmarkSvg[n]}<text x="45" y="88" font-family="${F.hand}" font-size="16" text-anchor="middle" fill="${INK}">${esc(n)}</text></g>`).join('')}
+  ${LANDMARKEN.map(([n, x, y]) => `<g transform="translate(${80 + x * C} ${80 + y * C})">${landmarkSvg[n]}<text x="45" y="84" font-family="${F.hand}" font-size="16" text-anchor="middle" fill="${INK}">${esc(n)}</text></g>`).join('')}
   <text x="350" y="50" font-family="${F.title}" font-size="34" text-anchor="middle" fill="${INK}">Coyote Creek</text><text x="660" y="130" font-family="${F.title}" font-size="28" fill="${INK}">N</text><path d="M670 140 V200" stroke="${INK}" stroke-width="3"/>`);
-const grossvater = papier(720, 560, `${kopf(720, 'Lieber Enkel,')}${zeilen(['das Gold liegt dort, wo sich zwei Linien kreuzen:', 'die vom Kreuzfelsen zum Brunnen', 'und die von der toten Eiche zur Hütte.', '', 'Der Spaten liegt in meiner Werkzeugkiste.', 'Ihr Schloss: die Brandzeichen meiner drei Pferde,', 'so wie sie auf dem Foto stehen – von links.', '', '                                  Dein Opa Eli'], 50, 130, 25, { font: F.hand })}`);
+const grossvater = papier(720, 560, `${kopf(720, 'Liebes Enkelkind,')}${zeilen(['das Gold liegt dort, wo sich zwei Linien kreuzen:', 'die vom Kreuzfelsen zum Brunnen', 'und die von der toten Eiche zur Hütte.', '', 'Der Spaten liegt in meiner Werkzeugkiste.', 'Ihr Schloss: die Brandzeichen der drei Pferde,', 'so wie sie auf dem Foto stehen – von links.', '', '                                  Dein Opa Eli'], 50, 130, 25, { font: F.hand })}`);
 const BRAND = {
   stern: `<path d="M50 14 L60 40 L88 40 L66 58 L74 86 L50 70 L26 86 L34 58 L12 40 L40 40 Z" fill="none" stroke="#5a2a0a" stroke-width="7"/>`,
   hufeisen: `<path d="M26 80 V44 Q26 16 50 16 Q74 16 74 44 V80" fill="none" stroke="#5a2a0a" stroke-width="9"/>`,
@@ -356,15 +367,17 @@ const bSym = (k) => ({ id: k, label: k, svg: svg(100, 100, `<rect width="100" he
 const huette = {
   id: 'c16r6',
   title: 'Die Hütte am Coyote Creek',
-  intro: 'Eine windschiefe Hütte am Rand der Wüste, Kakteen, ein ausgetrockneter Bach. Hier hat dein Großvater gelebt. Irgendwo hier draußen liegt sein Gold – aber wo?',
+  intro: 'Eine windschiefe Hütte am Rand der Wüste, Kakteen, ein ausgetrockneter Bach. Hier hat Opa Eli gelebt. Irgendwo hier draußen liegt sein Gold – aber wo?',
+  auftrag: 'Finde heraus, wo Opa Elis Gold vergraben liegt, und besorge dir etwas zum Graben. Opa hat auf dem Tisch einen Brief für dich hinterlassen.',
+  outro: 'Das Gold ist gehoben, Opa Elis letztes Rätsel gelöst. Zeit, Silver Creek Lebewohl zu sagen.',
   env: WEST_ENV({ size: [7.0, 7.0, 3.6], wall: { type: 'desert', base: '#c89060', sky: '#3a6ab0', horizon: '#f0b070', stars: false, mist: 0.1, glow: 0.7 }, floor: { type: 'sandstone', base: '#c8a070' }, ceiling: { type: 'plaster', base: '#5a8ac8' }, fog: '#e0b080', trim: null, ambient: 0.55, particles: 'dust', lights: [{ pos: [2.0, 3.2, 1.0], color: '#fff0d0', intensity: 2.6, dist: 14, shadow: true }] }),
   items: { spaten: { name: 'Spaten', icon: 'spaten', desc: 'Opas alter Spaten.' } },
   views: { schatzkarte: { title: 'Schatzkarte', svg: schatzkarte }, grossvater: { title: 'Brief', svg: grossvater }, foto: { title: 'Foto', svg: foto }, koppel: { title: 'Koppelbuch', svg: koppel } },
   locks: {
     grabfeld: { type: 'switches', title: 'Wo graben? (Karte in Feldern)', rows: N, cols: N, look: 'tile', code: KARTE_CODE, clues: ['grossvater', 'schatzkarte'], hint: 'Markiere das eine Feld, auf dem du graben willst.',
-      solve: [['sound', 'chime'], ['say', 'Du steckst einen Pflock in die Erde – genau dort, wo sich die Linien kreuzen.']] },
+      solve: [['sound', 'chime'], ['if', 'has:spaten', [['say', 'Du steckst einen Pflock in die Erde – genau dort, wo sich die Linien kreuzen. Den Spaten hast du schon: Los, grab!']], [['say', 'Du steckst einen Pflock in die Erde – genau dort, wo sich die Linien kreuzen. Jetzt brauchst du nur noch einen Spaten.']]]] },
     kiste: { type: 'dial', title: 'Werkzeugkiste – drei Brandzeichen', wheels: 3, alphabet: Object.keys(BRAND).map(bSym), code: BRAND_CODE, clues: ['grossvater', 'foto', 'koppel'],
-      solve: [['give', 'spaten'], ['sound', 'unlock'], ['say', 'Die Kiste springt auf. Darin: ein alter, aber stabiler Spaten.']] },
+      solve: [['give', 'spaten'], ['sound', 'unlock'], ['if', 'ok:grabfeld', [['say', 'Die Kiste springt auf. Darin: Opas alter, aber stabiler Spaten. Ab zur markierten Stelle!']], [['say', 'Die Kiste springt auf. Darin: Opas alter, aber stabiler Spaten. Jetzt musst du nur noch wissen, wo du graben sollst.']]]] },
   },
   objects: [
     { id: 'graben', name: 'Grabstelle', prop: 'boulders', at: { wall: 0, x: 0, z: 1.4 }, p: { n: 5, color: '#a88a60', r: 0.25 }, rules: [
@@ -390,7 +403,7 @@ const huette = {
   ],
   hints: [
     hint('seen:grossvater', 'Opa hat einen Brief hinterlassen.', 'Er liegt auf dem Tisch.', 'Lies den Brief.'),
-    hint('ok:grabfeld', 'Zwei Linien auf der Schatzkarte: Kreuzfelsen–Brunnen und Eiche–Hütte.', 'Verbinde die Felder der Landmarken mit Linien. Wo kreuzen sie sich?', 'Viertes Feld von links, vierte Reihe von oben.'),
+    hint('ok:grabfeld', 'Zwei Linien auf der Schatzkarte: Kreuzfelsen–Brunnen und Eiche–Hütte.', 'Verbinde die Felder der Landmarken mit Linien. Wo kreuzen sie sich?', 'Markiere das vierte Feld von links in der vierten Reihe von oben (dort kreuzen sich die Diagonalen).'),
     hint('ok:kiste', 'Die Kiste öffnet sich mit Brandzeichen.', 'Auf dem Foto stehen drei Pferde. Im Koppelbuch steht, welches Pferd welches Brandzeichen trägt.', 'Pepper (weiß): Stern, Daisy (goldbraun): Hufeisen, Thunder (schwarz): Blitz.'),
     hint('raus', 'Ort gefunden, Spaten in der Hand?', 'Dann grab!', 'Benutze den Spaten an der Grabstelle.'),
   ],
@@ -409,9 +422,9 @@ export default {
     <path d="M300 148 V110 M300 124 H290 V114 M300 130 H312 V118" stroke="#2a5a2a" stroke-width="6" fill="none" stroke-linecap="round"/>
     <rect y="148" width="400" height="22" fill="#a86a3a"/></svg>`,
   prolog: [
-    'Ein Brief vom Notar: Dein Ur-Urgroßvater Eli hat dir etwas vererbt – „alles, was in Silver Creek auf dich wartet“.',
+    'Ein Brief vom Notar: Dein Ur-Urgroßvater Eli – in der Familie nur „Opa Eli“ genannt – hat dir etwas vererbt: „alles, was in Silver Creek auf dich wartet“.',
     'Silver Creek ist heute eine Geisterstadt. Wind pfeift durch die Straßen, Steppenläufer rollen vorbei. Und doch fühlt es sich an, als wäre die Zeit hier 1872 stehengeblieben.',
-    'Opa Eli liebte Rätsel. Und er hat dafür gesorgt, dass nur jemand mit klarem Kopf an sein Gold kommt.',
+    'Opa Eli liebte Rätsel. Und er hat dafür gesorgt, dass nur jemand mit klarem Kopf an sein Gold kommt. Deine Suche beginnt im verlassenen Saloon an der Hauptstraße.',
   ],
   epilog: 'Die Sonne geht über Silver Creek unter. In deinen Händen: eine Kassette voller Gold und ein vergilbtes Foto. Auf der Rückseite steht in krakeliger Schrift: „Ich wusste, du schaffst es. Gib nicht alles für Bohnen aus. – Eli“',
   rooms: [saloon, sheriff, laden, mine, bank, huette],

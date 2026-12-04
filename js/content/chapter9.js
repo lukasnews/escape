@@ -50,7 +50,7 @@ addIcons({
 const fahrkarte = svg(760, 400, `<rect width="760" height="400" rx="18" fill="#e8d8b0"/><rect x="16" y="16" width="728" height="368" rx="12" fill="none" stroke="#7a5a30" stroke-width="4" stroke-dasharray="14 8"/>
   <text x="380" y="76" font-family="${F.title}" font-size="38" text-anchor="middle" fill="#5a1a10">FAHRKARTE · 1. KLASSE</text>
   ${text(['Von:  Wien Westbahnhof', 'Nach: Venedig S. Lucia', 'Abfahrt: 22:40 Uhr', 'Wagen 4 · Abteil 3 · Platz 15'].map(esc), { x: 60, y: 150, size: 34, font: F.serif, color: INK, lh: 1.45 })}
-  <circle cx="660" cy="300" r="56" fill="none" stroke="#a02a2a" stroke-width="5" opacity="0.7"/><text x="660" y="310" font-family="${F.sans}" font-size="22" text-anchor="middle" fill="#a02a2a" opacity="0.8">ENTWERTET</text>`);
+  <circle cx="660" cy="300" r="56" fill="none" stroke="#a02a2a" stroke-width="5" opacity="0.7"/><text x="660" y="310" font-family="${F.sans}" font-size="17" text-anchor="middle" fill="#a02a2a" opacity="0.8">ENTWERTET</text>`);
 const ABFAHRTEN = [['21:55', 'D 245', 'München Hbf'], ['22:40', 'EN 466', 'Zürich HB'], ['22:40', 'D 317', 'Venedig S. Lucia'], ['22:52', 'D 128', 'Prag hl. n.'], ['23:15', 'D 531', 'Venedig S. Lucia'], ['23:30', 'EN 290', 'Budapest Keleti']];
 const fahrplan = svg(880, 620, `<rect width="880" height="620" fill="#1a2a5a"/><rect x="14" y="14" width="852" height="592" fill="none" stroke="#e8d8a8" stroke-width="4"/>
   <text x="440" y="74" font-family="${F.title}" font-size="40" text-anchor="middle" fill="#f0e0b0">Wien Westbahnhof – Abfahrt</text>
@@ -62,6 +62,8 @@ const abteil = {
   id: 'c9r1',
   title: 'Das Abteil',
   intro: 'Du wachst in deinem Schlafabteil auf. Draußen rauscht die Nacht vorbei. Jemand hat die Abteiltür von außen abgeschlossen – der Schlüssel steckt noch im Schloss, auf der anderen Seite.',
+  auftrag: 'Jemand hat dich in deinem Abteil eingeschlossen, der Schlüssel steckt draußen. Finde einen Weg, ihn hereinzuholen – dein eigener Koffer ist ein guter Anfang.',
+  outro: 'Der Gang ist menschenleer, alle Abteiltüren sind zu. Du tastest dich Richtung Zugspitze, bis in den Speisewagen.',
   env: TRAIN_ENV({ lights: [{ pos: [0, 2.3, 0], color: '#ffd8a0', intensity: 2.8, dist: 8, shadow: true }, { pos: [0, 1.4, 2.0], color: '#6a80c0', intensity: 0.8, dist: 4 }] }),
   items: {
     fahrkarte: { name: 'Fahrkarte', icon: 'fahrkarte', desc: 'Deine Fahrkarte.', view: 'fahrkarte' },
@@ -73,7 +75,7 @@ const abteil = {
   views: { fahrkarte: { title: 'Fahrkarte', svg: fahrkarte }, fahrplan: { title: 'Abfahrtstafel', svg: fahrplan }, anhaenger: { title: 'Kofferanhänger', svg: anhaenger } },
   locks: {
     koffer: { type: 'dial', title: 'Kofferschloss', wheels: 3, alphabet: '0123456789'.split(''), code: '317', clues: ['anhaenger', 'fahrkarte', 'fahrplan'],
-      solve: [['give', 'schraubenzieher'], ['sound', 'unlock'], ['say', 'Der Koffer springt auf. Zwischen Hemden liegt ein Schraubenzieher.']] },
+      solve: [['give', 'schraubenzieher'], ['sound', 'unlock'], ['say', 'Der Koffer springt auf. Zwischen Hemden liegt ein Schraubenzieher – irgendwo hier ist doch etwas festgeschraubt?']] },
   },
   objects: [
     { id: 'tuer', name: 'Abteiltür', prop: 'door', at: { wall: 0, x: 1.0 }, p: { style: 'wood', color: '#4a2412', open: 'raus' }, rules: [
@@ -98,8 +100,8 @@ const abteil = {
   ],
   hints: [
     hint('zeitung_drunter|has:abteilschluessel', 'Der Schlüssel steckt draußen. Wie bekommst du ihn herein?', 'Unter der Tür ist ein Spalt. Etwas Flaches könnte den Schlüssel auffangen.', 'Benutze die Zeitung an der Tür.'),
-    hint('ok:koffer', 'Der Koffer hat ein Zahlenschloss – und einen Anhänger.', 'Welcher Zug ist deiner? Deine Fahrkarte steckt im Mantel, die Abfahrtstafel hängt an der Wand.', 'Venedig, 22:40 → D 317.'),
-    hint('has:draht|has:abteilschluessel', 'Mit dem Schraubenzieher lässt sich etwas abschrauben.', 'Über der Tür ist ein Lüftungsgitter.', 'Benutze den Schraubenzieher am Gitter.'),
+    hint('ok:koffer', 'Der Koffer hat ein Zahlenschloss – und einen Anhänger.', 'Welcher Zug ist deiner? Deine Fahrkarte steckt im Mantel, die Abfahrtstafel hängt an der Wand.', 'Venedig, 22:40 → D 317. Stelle am Koffer 317 ein.'),
+    hint('has:draht|has:abteilschluessel', 'Mit dem Schraubenzieher lässt sich etwas abschrauben.', 'Oben an der Wand, über der Abfahrtstafel, ist ein Lüftungsgitter.', 'Benutze den Schraubenzieher am Gitter.'),
     hint('has:abteilschluessel', 'Jetzt liegt die Zeitung unter dem Schlüssel.', 'Stoß den Schlüssel mit dem Draht aus dem Schloss.', 'Benutze den Draht an der Tür.'),
     hint('raus', 'Du hast den Schlüssel!', 'Schließ die Tür auf.', 'Benutze den Abteilschlüssel an der Tür.'),
   ],
@@ -135,6 +137,8 @@ const speisewagen = {
   id: 'c9r2',
   title: 'Der Speisewagen',
   intro: 'Weiße Tischdecken, Silberbesteck, gedimmte Lämpchen. Niemand ist hier. Die Durchgangstür zum nächsten Wagen hat ein Vierkantschloss und ein Tastenfeld.',
+  auftrag: 'Die Durchgangstür zum nächsten Wagen braucht einen Vierkantschlüssel und einen Code. Irgendwo hier hat die Kellnerin eine Notiz liegen lassen.',
+  outro: 'Kalter Fahrtwind zerrt an dir, als du über die Kupplung balancierst. Dahinter: der dunkle Gepäckwagen.',
   env: TRAIN_ENV({ size: [4.6, 6.0, 2.6], wall: { type: 'wood', base: '#6a3018' }, lights: [{ pos: [0, 2.3, -1], color: '#ffd8a0', intensity: 2.4, dist: 7, shadow: true }, { pos: [0, 2.3, 1.4], color: '#ffd8a0', intensity: 2.0, dist: 6 }] }),
   items: { vierkant: { name: 'Vierkantschlüssel', icon: 'vierkant', desc: 'Ein Schaffner-Vierkant für die Durchgangstüren.' } },
   views: { brett: { title: 'Platzkartenbrett', svg: brettSvg }, sitzplan: { title: 'Zettel der Kellnerin', svg: sitzplan }, speisekarte: { title: 'Speisekarte', svg: speisekarte }, tafel: { title: 'Kreidetafel', svg: tafel }, durchgangszettel: { title: 'Zettel an der Tür', svg: durchgangszettel } },
@@ -143,7 +147,7 @@ const speisewagen = {
       right: ['tisch1', 'tisch2', 'tisch3', 'tisch4'].map((id, i) => ({ id, label: `Tisch ${i + 1}` })), code: SITZ, clues: ['sitzplan'],
       solve: [['give', 'vierkant'], ['sound', 'unlock'], ['say', 'Kaum steckt die letzte Karte, klappt unten am Brett ein Fach auf. Darin: der Vierkantschlüssel des Oberkellners.']] },
     tuer: { type: 'keypad', title: 'Durchgangstür', length: 2, code: '37', clues: ['durchgangszettel', 'tafel', 'speisekarte'],
-      solve: gateSolve('vierkant_drin', 'Das Tastenfeld piept zweimal.', 'Die Durchgangstür gleitet auf. Kalter Fahrtwind, dann der nächste Wagen.') },
+      solve: gateSolve('vierkant_drin', 'Das Tastenfeld piept zweimal – der Koch hätte sich über deinen Appetit gefreut.', 'Die Durchgangstür gleitet auf. Kalter Fahrtwind, dann der nächste Wagen.') },
   },
   objects: [
     gate({ id: 'tuer', name: 'Durchgangstür', prop: 'door', at: { wall: 0, x: 0 }, p: { style: 'wood', deco: 'keypad', color: '#3a1a0a' }, lock: 'tuer', item: 'vierkant', flag: 'vierkant_drin',
@@ -168,7 +172,7 @@ const speisewagen = {
     hint('has:sitzplan_item', 'Die Platzkarten der Gäste sind durcheinander.', 'Auf dem Beistelltisch liegt ein Zettel.', 'Nimm den Zettel vom Beistelltisch.'),
     hint('ok:platzkarten', 'Beginne mit dem Kapitän und der Sängerin.', 'Die Sängerin sitzt an Tisch 2 oder 3, der Kapitän an 2 oder 4. Probiere die Fälle durch.', 'Professor 1, Sängerin 2, Gräfin 3, Kapitän 4.'),
     hint('seen:tafel', 'Die Tür will den Preis eines Menüs.', 'Welches Menü? An der Wand hängt eine Kreidetafel.', 'Klicke auf die Kreidetafel.'),
-    hint('ok:tuer', 'Suche die Preise in der Speisekarte auf dem Tisch.', 'Gulaschsuppe + Tafelspitz + Sachertorte.', '6 + 24 + 7 = 37.'),
+    hint('ok:tuer', 'Suche die Preise in der Speisekarte auf dem Tisch.', 'Gulaschsuppe + Tafelspitz + Sachertorte.', '6 + 24 + 7 = 37. Tippe 37 an der Durchgangstür ein.'),
     hint('vierkant_drin', 'Der Vierkantschlüssel gehört in die Durchgangstür.', 'Benutze ihn an der Tür.', 'Wähle den Vierkant und klicke auf die Tür.'),
   ],
   solution: [['click', 'tablett'], ['inspect', 'sitzplan_item'], ['click', 'brett'], ['code', 'platzkarten', SITZ], ['click', 'tafel'], ['click', 'speisekarte'], ['use', 'vierkant', 'tuer'], ['click', 'tuer'], ['click', 'tuer'], ['code', 'tuer', '37']],
@@ -203,6 +207,8 @@ const gepaeckwagen = {
   id: 'c9r3',
   title: 'Der Gepäckwagen',
   intro: 'Kisten, Koffer, Postsäcke bis unter die Decke. Und ein großer Hund, der vor einem Schrankkoffer liegt und dich misstrauisch ansieht. Die Schiebetür nach vorn ist mit einer Kette gesichert.',
+  auftrag: 'Die Schiebetür nach vorn ist mit einer Kette gesichert. Im Schrankkoffer steckt vielleicht, was du brauchst – aber zuerst muss der Hund Platz machen.',
+  outro: 'Hinter dem Gepäckwagen beginnt der Schlafwagen. Hinter jeder Abteiltür könnte jemand schlafen – oder auch nicht.',
   env: TRAIN_ENV({ size: [4.6, 6.0, 2.8], wall: { type: 'planks', base: '#5a4430' }, floor: { type: 'planks', base: '#4a3a28' }, ceiling: { type: 'beams', base: '#3a2a1a' }, ambient: 0.16, lights: [{ pos: [0, 2.4, 0], color: '#ffd090', intensity: 2.4, dist: 7, shadow: true }] }),
   items: { wurst: { name: 'Wurst', icon: 'wurst', desc: 'Eine dicke Wurst aus einem Proviantkorb.' }, bolzenschneider: { name: 'Bolzenschneider', icon: 'bolzenschneider', desc: 'Schneidet jede Kette.' } },
   views: { kofferseite: { title: 'Aufkleber auf dem Schrankkoffer', svg: kofferseite }, kofferschild: { title: 'Schild am Schrankkoffer', svg: kofferschild } },
@@ -224,7 +230,7 @@ const gepaeckwagen = {
       { do: [['say', 'Nur noch Reisekleider.']] },
     ] },
     { id: 'hund', name: 'Großer Hund', prop: 'dog', at: { wall: 1, x: 0.4, z: 1.0 }, show: '!hund_weg', p: { color: '#8a6a3a', lying: true, s: 1.5 }, rules: [
-      { use: 'wurst', do: [['take', 'wurst'], ['set', 'hund_weg'], ['sound', 'chime'], ['say', 'Der Hund schnappt sich die Wurst, wedelt mit dem Schwanz und trottet zufrieden in eine Ecke.']] },
+      { use: 'wurst', do: [['take', 'wurst'], ['set', 'hund_weg'], ['sound', 'chime'], ['say', 'Der Hund schnappt sich die Wurst, wedelt mit dem Schwanz und trottet zufrieden in eine Ecke. Der Weg zum Schrankkoffer ist frei.']] },
       { do: [['say', 'Der Hund knurrt leise. Er schnüffelt aber auffällig in Richtung der Körbe.']] },
     ] },
     { prop: 'dog', at: { wall: 3, x: 1.5, z: 0.5 }, show: 'hund_weg', p: { color: '#8a6a3a', lying: true, s: 1.5 } },
@@ -271,6 +277,8 @@ const schlafwagen = {
   id: 'c9r4',
   title: 'Der Schlafwagen',
   intro: 'Der Gang des Schlafwagens, nur von Notlämpchen erhellt. Am Ende: das Dienstabteil des Schaffners – leer. Die Tür zum Salonwagen hat eine merkwürdige Zeituhr.',
+  auftrag: 'Die Tür zum Salonwagen hat eine Zeituhr und ein Schloss für den Schaffnerschlüssel. Schau dich im leeren Dienstabteil des Schaffners um.',
+  outro: 'Im Salonwagen riecht es nach Zigarren und Cognac. Auf dem Sekretär liegt ein Telegramm, das nichts Gutes verheißt.',
   env: TRAIN_ENV({ size: [4.4, 5.6, 2.5], wall: { type: 'wood', base: '#4a2a18' }, floor: { type: 'parquet', base: '#3a1a10' }, ambient: 0.14, lights: [{ pos: [0, 2.2, 0], color: '#ffc890', intensity: 2.0, dist: 7, shadow: true }, { pos: [0, 2.2, 0], color: '#ffe0b0', intensity: 1.6, dist: 6, when: 'ok:lichter' }] }),
   items: { schaffnerschluessel: { name: 'Schaffnerschlüssel', icon: 'schaffnerschluessel', desc: 'Ein Dienstschlüssel an einer Kette.' } },
   views: { kursbuch: { title: 'Fahrplan', svg: kursbuch }, dienstbuch: { title: 'Dienstbuch', svg: dienstbuch }, uhrzettel: { title: 'Schild an der Tür', svg: uhrzettel }, reiseliste: { title: 'Belegungsliste', svg: reiseliste }, rufzettel: { title: 'Notiz am Schaltbrett', svg: rufzettel } },
@@ -281,7 +289,7 @@ const schlafwagen = {
     zeituhr: { type: 'clock', title: 'Zeituhr der Salontür', wheels: 2,
       alphabets: [['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']],
       code: ['3', '15'], clues: ['uhrzettel', 'kursbuch', 'dienstbuch'],
-      solve: gateSolve('schaffner_drin', 'Die Zeituhr rastet mit einem satten Klacken ein.', 'Die Tür zum Salonwagen öffnet sich. Dahinter: Plüsch, Kristall und Zigarrenduft.') },
+      solve: gateSolve('schaffner_drin', 'Die Zeituhr rastet mit einem satten Klacken ein – Ankunft Kressbach, mit Verspätung.', 'Die Tür zum Salonwagen öffnet sich. Dahinter: Plüsch, Kristall und Zigarrenduft.') },
   },
   objects: [
     gate({ id: 'salontuer', name: 'Tür zum Salonwagen', prop: 'door', at: { wall: 0, x: 0.8 }, p: { style: 'wood', deco: 'clock', color: '#3a1a0a' }, lock: 'zeituhr', item: 'schaffnerschluessel', flag: 'schaffner_drin',
@@ -303,10 +311,10 @@ const schlafwagen = {
     { prop: 'tubelight', at: { ceiling: true, x: 0, z: 0 } },
   ],
   hints: [
-    hint('seen:rufzettel', 'Am Schaltbrett hängt eine Notiz.', 'Klicke auf das Schaltbrett.', 'Nur belegte Abteile bekommen Licht.'),
-    hint('ok:lichter', 'Wer ist im Wagen? Das Klemmbrett weiß es.', 'Stornierte Abteile sind leer – aber in Abteil 6 ist jemand zugestiegen.', 'Licht in 1, 3, 4, 6 und 8.'),
+    hint('seen:rufzettel', 'Am Schaltbrett hängt eine Notiz.', 'Sie verrät, welche Abteile Licht bekommen.', 'Klicke auf das Schaltbrett.'),
+    hint('ok:lichter', 'Wer ist im Wagen? Das Klemmbrett weiß es.', 'Stornierte Abteile sind leer – aber in Abteil 6 ist jemand zugestiegen.', 'Schalte die Lämpchen in Abteil 1, 3, 4, 6 und 8 ein – die anderen bleiben aus.'),
     hint('seen:dienstbuch', 'Die Zeituhr will die Ankunft am nächsten Halt.', 'Welcher Halt war der letzte? Das Dienstbuch des Schaffners liegt auf dem Tisch.', 'Klicke auf das Dienstbuch.'),
-    hint('ok:zeituhr', 'Nach Lindenau kommt laut Fahrplan Kressbach um 2:55.', 'Aber der Zug ist verspätet: Lindenau 2:30 statt 2:10.', '2:55 + 20 Minuten = 3:15.'),
+    hint('ok:zeituhr', 'Nach Lindenau kommt laut Fahrplan Kressbach um 2:55.', 'Aber der Zug ist verspätet: Lindenau 2:30 statt 2:10.', '2:55 + 20 Minuten = 3:15. Stelle die Zeituhr auf 3:15.'),
     hint('schaffner_drin', 'Der Schaffnerschlüssel gehört in die Salontür.', 'Benutze ihn an der Tür.', 'Wähle den Schaffnerschlüssel und klicke auf die Tür.'),
   ],
   solution: [['click', 'schaltbrett'], ['click', 'klemmbrett'], ['click', 'schaltbrett'], ['code', 'lichter', LICHT_CODE], ['click', 'kursbuch'], ['click', 'dienstbuch'], ['use', 'schaffnerschluessel', 'salontuer'], ['click', 'salontuer'], ['click', 'salontuer'], ['code', 'zeituhr', ['3', '15']]],
@@ -333,6 +341,8 @@ const salon = {
   id: 'c9r5',
   title: 'Der Salonwagen',
   intro: 'Plüschsessel, ein Kristalllüster, ein halb ausgetrunkener Cognac. Auf dem Sekretär: ein Telegramm von der Lok. Etwas stimmt nicht mit diesem Zug.',
+  auftrag: 'Die Tür zum Tender ist verriegelt und abgeschlossen. Das Telegramm auf dem Sekretär verrät, was der Lokführer von dir braucht.',
+  outro: 'Du kletterst über die Kohlen des Tenders nach vorn. Im Führerstand ist der Lokführer zusammengesackt – bewusstlos. Jetzt liegt alles bei dir.',
   env: TRAIN_ENV({ size: [4.6, 5.8, 2.7], wall: { type: 'wallpaper', base: '#3a1a2a', accent: '#a08060' }, floor: { type: 'parquet', base: '#3a1a10' }, ambient: 0.18, lights: [{ pos: [0, 2.4, 0], color: '#ffe0b0', intensity: 3.0, dist: 8, shadow: true }] }),
   items: { geheimzettel: { name: 'Verschlüsselter Zettel', icon: 'geheimzettel', desc: 'Ein Zettel mit seltsamen Buchstaben.', view: 'geheimzettel' }, tenderschluessel: { name: 'Tenderschlüssel', icon: 'tenderschluessel', desc: 'Ein schwerer schwarzer Schlüssel. Anhänger: „Tender“.' } },
   views: { signalbuch: { title: 'Signalbuch', svg: signalbuch }, telegramm: { title: 'Telegramm', svg: telegramm }, geheimzettel: { title: 'Verschlüsselter Zettel', svg: geheimzettel }, detektivnotiz: { title: 'Notizbuch des Inspektors', svg: detektivnotiz } },
@@ -362,10 +372,10 @@ const salon = {
     { prop: 'gramophone', at: { wall: 0, x: -1.2, y: 0, z: 0.3 } },
   ],
   hints: [
-    hint('seen:telegramm', 'Auf dem Sekretär liegt ein Telegramm.', 'Klicke auf das Telegramm.', 'Der Lokführer wartet auf ein Lampensignal.'),
+    hint('seen:telegramm', 'Auf dem Sekretär liegt ein Telegramm.', 'Der Lokführer wartet auf ein Lampensignal.', 'Klicke auf das Telegramm.'),
     hint('ok:signal', 'Wie signalisiert man VERSTANDEN und LANGSAM?', 'Das Signalbuch liegt auf dem Beistelltisch.', 'Grün, Weiß – Gelb, Weiß. Eingeben an der Signallampe.'),
-    hint('has:geheimzettel|ok:kassette', 'Die Kassette will ein Wort. Vielleicht hat jemand es versteckt.', 'Schau ins Bücherregal.', 'Im Kursbuch steckt ein Zettel.'),
-    hint('ok:kassette', 'Der Zettel ist verschlüsselt. Ein Inspektor hat herausgefunden, wie.', 'Sein Notizbuch liegt beim Sessel. Schiebe jeden Buchstaben um drei Stellen zurück.', 'GLDPDQW → DIAMANT.'),
+    hint('has:geheimzettel|ok:kassette', 'Die Kassette will ein Wort. Vielleicht hat jemand es versteckt.', 'Schau ins Bücherregal.', 'Klicke auf das Kursbuch im Regal – darin steckt ein Zettel.'),
+    hint('ok:kassette', 'Der Zettel ist verschlüsselt. Ein Inspektor hat herausgefunden, wie.', 'Sein Notizbuch liegt beim Sessel. Schiebe jeden Buchstaben um drei Stellen zurück.', 'GLDPDQW → DIAMANT. Gib DIAMANT an der Schmuckkassette ein.'),
     hint('tender_drin', 'Der Tenderschlüssel gehört in die Tür.', 'Benutze ihn an der Tür zum Tender.', 'Wähle den Tenderschlüssel und klicke auf die Tür.'),
   ],
   solution: [['click', 'telegramm'], ['click', 'signalbuch'], ['click', 'signallampe'], ['code', 'signal', SIGNAL_CODE], ['click', 'buch'], ['click', 'cognac'], ['inspect', 'detektivnotiz_item'], ['inspect', 'geheimzettel'], ['click', 'kassette'], ['code', 'kassette', GEHEIM], ['use', 'tenderschluessel', 'tendertuer']],
@@ -402,6 +412,8 @@ const lok = {
   id: 'c9r6',
   title: 'Die Lokomotive',
   intro: 'Hitze, Lärm, glühende Kohlen. Der Lokführer ist bewusstlos, der Zug rast viel zu schnell durch die Nacht – und vorn, im Mondlicht, glänzt schon die Brücke vor Venedig. Du musst diesen Zug anhalten!',
+  auftrag: 'Der Zug rast auf die Brücke zu – du musst ihn anhalten! Das Notfallhandbuch erklärt, wie man eine Dampflok bremst.',
+  outro: 'Der Nachtexpress steht. Draußen zirpen die Grillen, und im Mondlicht glänzt die Lagune vor Venedig.',
   env: TRAIN_ENV({ size: [4.4, 4.8, 2.6], wall: { type: 'metal', base: '#2a2a2a' }, floor: { type: 'grating', base: '#3a3a3a' }, ceiling: { type: 'metal', base: '#1a1a1a' }, ambient: 0.12, particles: 'dust', lights: [{ pos: [0, 0.8, 1.6], color: '#ff7a2a', intensity: 3.0, dist: 7, shadow: true }, { pos: [0, 2.2, -1], color: '#ffd8a0', intensity: 1.4, dist: 6 }] }),
   items: { eimer: { name: 'Leerer Eimer', icon: 'eimer', desc: 'Ein Blecheimer.' }, eimer_voll: { name: 'Eimer mit Wasser', icon: 'eimer_voll', desc: 'Randvoll mit Wasser.' }, lappen: { name: 'Putzlappen', icon: 'lappen', desc: 'Ein öliger Lappen.' }, lappen_nass: { name: 'Nasser Lappen', icon: 'lappen_nass', desc: 'Klatschnass und kühl.' }, bremshebel: { name: 'Bremshebel', icon: 'bremshebel', desc: 'Der abnehmbare Hebel der Notbremse.' } },
   views: { tacho: { title: 'Tachometer', svg: tacho }, handbuch: { title: 'Notfallhandbuch', svg: handbuch } },
@@ -458,9 +470,10 @@ export default {
     ${[0, 1, 2].map((k) => [0, 1, 2, 3].map((i) => `<rect x="${46 + k * 74 + i * 16}" y="123" width="11" height="9" fill="#ffd070"/>`).join('')).join('')}
     <path d="M262 144 V112 H300 V102 H312 V112 H330 Q344 112 344 128 V144 Z" fill="#1a1a1a"/><circle cx="340" cy="128" r="5" fill="#fff4b0"/><path d="M304 100 Q300 80 316 70 Q330 60 326 44" stroke="#8a8aa0" stroke-width="8" fill="none" opacity="0.5"/></svg>`,
   prolog: [
-    'Der Nachtexpress D 317, Wien – Venedig. Schlafwagen, erste Klasse.',
+    'Der Nachtexpress von Wien nach Venedig. Schlafwagen, erste Klasse.',
     'Du bist früh eingeschlafen, eingelullt vom Rattern der Räder.',
     'Als du aufwachst, ist es still im Wagen. Viel zu still. Und der Zug fährt schneller, als er sollte.',
+    'Zuerst musst du aus deinem verschlossenen Abteil heraus.',
   ],
   epilog: 'Mit einem letzten Zischen steht der Nachtexpress still – keine zehn Meter vor der Brücke. Der Lokführer kommt zu sich, Inspektor Varga stürmt herein und findet in der Kassette den gestohlenen Diamanten. „Sie haben nicht nur den Zug gerettet“, sagt er und schüttelt dir die Hand. „Sie haben auch meinen Fall gelöst.“',
   rooms: [abteil, speisewagen, gepaeckwagen, schlafwagen, salon, lok],

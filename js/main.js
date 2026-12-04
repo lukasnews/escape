@@ -189,7 +189,11 @@ function run(effects) {
 }
 
 function afterChange(says, exited) {
-  if (says.length) toast(says.join('\n'));
+  if (says.length) {
+    toast(says.join('\n'));
+    S.log.push(...says);
+    if (exited) S.exitText = says.join(' ');
+  }
   renderInventory(S.lastGiven);
   S.lastGiven = null;
   if (scene) scene.refresh();
@@ -354,8 +358,18 @@ function openHints() {
   box.className = 'hint-box';
   // Alle noch offenen Rätsel dieses Raums (in Spielreihenfolge)
   const open = (S.room.hints || []).filter((h) => !h.until || !check(h.until, S.st));
+  const head = () => {
+    if (S.room.auftrag) box.insertAdjacentHTML('afterbegin', `<div class="auftrag"><small>Dein Auftrag</small>${esc(S.room.auftrag)}</div>`);
+    if (S.log.length) {
+      const d = document.createElement('details');
+      d.className = 'journal';
+      d.innerHTML = `<summary>Notizbuch – was bisher geschah (${S.log.length})</summary>${S.log.map((m) => `<p>${esc(m)}</p>`).join('')}`;
+      box.appendChild(d);
+    }
+  };
   if (!open.length) {
-    box.textContent = 'Du bist fast am Ziel – such den Ausgang!';
+    box.innerHTML = '<p>Du bist fast am Ziel – such den Ausgang!</p>';
+    head();
     openModal('Tipp', box);
     return;
   }
@@ -382,6 +396,7 @@ function openHints() {
       d.innerHTML = `<small>${i === last ? 'Lösung' : `Tipp ${i + 1}`}</small>${esc(h.text[i])}`;
       box.appendChild(d);
     }
+    head();
     if (confirm) box.insertAdjacentHTML('beforeend', '<div class="hint-confirm"><b>Bist du sicher?</b><br>Die Lösung verrät dieses Rätsel komplett.</div>');
     const foot = $('#modal-foot');
     foot.innerHTML = '';
@@ -644,14 +659,30 @@ function chapterMenu(ch) {
 }
 
 function epilog(ch) {
+  const next = CHAPTERS[CHAPTERS.indexOf(ch) + 1];
   setTheme(ch.theme);
   $('#hud').hidden = true;
   const total = ch.rooms.reduce((a, r) => a + (progress[r.id] ? progress[r.id].time : 0), 0);
   const s = screen(`<div class="ch-head"><small>${esc(ch.subtitle)} – geschafft!</small><h1>${esc(ch.title)}</h1></div>
     <div class="prolog"><p>Epilog</p><p style="animation-delay:.6s">${esc(ch.epilog)}</p></div>
     <div class="stats"><div><b>${fmtTime(total)}</b><span>Gesamtzeit</span></div><div><b>${ch.rooms.length}</b><span>Räume</span></div></div>
-    <div class="menu-row"><button class="btn primary" id="btn-menu2">Zum Hauptmenü</button></div>`);
+    <div class="menu-row">${next ? '<button class="btn primary" id="btn-nextch">Nächstes Kapitel</button>' : ''}<button class="btn ${next ? 'ghost' : 'primary'}" id="btn-menu2">Zum Hauptmenü</button></div>`);
   s.querySelector('#btn-menu2').onclick = mainMenu;
+  const nb = s.querySelector('#btn-nextch');
+  if (nb) nb.onclick = () => (store.get('prolog.' + next.id, false) ? chapterMenu(next) : prolog(next, () => chapterMenu(next)));
+  if (!next && CHAPTERS.every((c) => chapterDone(c) === c.rooms.length)) s.querySelector('#btn-menu2').onclick = finale;
+}
+
+function finale() {
+  const rooms = CHAPTERS.flatMap((c) => c.rooms);
+  const total = rooms.reduce((a, r) => a + (progress[r.id] ? progress[r.id].time : 0), 0);
+  const hints = rooms.reduce((a, r) => a + (progress[r.id] ? progress[r.id].hints || 0 : 0), 0);
+  const s = screen(`<div class="ch-head"><small>Alle Kapitel gelöst</small><h1>Meisterhaft entkommen!</h1></div>
+    <div class="prolog"><p>Uhrmacher-Villa, Polarstation, Pharaonengrab, Piratenschiff, Turm, Tiefsee, Dschungel, Zirkus, Nachtexpress, Gewächshaus, Raumfrachter, Moorwald, Kloster, Runenhalle, Museum, Goldgräberstadt, Kristallhöhle und Luftschiff – kein Schloss hat dich aufgehalten.</p>
+    <p style="animation-delay:.8s">${rooms.length} Räume. Jedes Rätsel gelöst. Danke fürs Spielen!</p></div>
+    <div class="stats"><div><b>${fmtTime(total)}</b><span>Gesamtzeit</span></div><div><b>${rooms.length}</b><span>Räume</span></div><div><b>${hints}</b><span>Tipps</span></div></div>
+    <div class="menu-row"><button class="btn primary" id="btn-menu3">Zum Hauptmenü</button></div>`);
+  s.querySelector('#btn-menu3').onclick = mainMenu;
 }
 
 function settings() {
@@ -728,7 +759,7 @@ function startRoom(id) {
   fade(() => {
     closeModalHard();
     const { ch, room, index } = f;
-    S = { ch, room, index, st: newState(), sel: null, hints: 0, elapsed: 0, done: false, revealed: {}, lockEl: null };
+    S = { ch, room, index, st: newState(), sel: null, hints: 0, elapsed: 0, done: false, revealed: {}, lockEl: null, log: [], exitText: '' };
     setTheme(ch.theme);
     if (scene) {
       scene.loadRoom(room, S.st);
@@ -743,7 +774,7 @@ function startRoom(id) {
     renderCompass();
     audio.startAmbient(ch.theme);
     const s = screen(`<div class="card"><small>${esc(ch.subtitle)} · Raum ${index + 1} von ${ch.rooms.length}</small><h1>${esc(room.title)}</h1>
-      <p>${esc(room.intro || '')}</p><button class="btn primary" id="btn-start">Los geht's</button></div>`, 'clear');
+      <p>${esc(room.intro || '')}</p>${room.auftrag ? `<div class="auftrag"><small>Dein Auftrag</small>${esc(room.auftrag)}</div>` : ''}<button class="btn primary" id="btn-start">Los geht's</button></div>`, 'clear');
     s.querySelector('#btn-start').onclick = () => {
       audio.ensure();
       clearScreen();
@@ -762,10 +793,12 @@ function finishRoom() {
   store.set('progress', progress);
   setTimeout(() => {
     if (!S || S.room !== room) return;
+    clearTimeout(toastTimer);
+    $('#toast').classList.remove('on');
     audio.play('success');
     const last = index === ch.rooms.length - 1;
     const s = screen(`<div class="card complete"><small>${esc(ch.subtitle)} · Raum ${index + 1}</small><h1>Entkommen!</h1>
-      <p>${esc(room.outro || 'Du hast „' + room.title + '“ gelöst.')}</p>
+      ${S.exitText ? `<p class="exit-text">${esc(S.exitText)}</p>` : ''}${room.outro ? `<p class="outro">${esc(room.outro)}</p>` : S.exitText ? '' : `<p>Du hast „${esc(room.title)}“ gelöst.</p>`}
       <div class="stats"><div><b>${fmtTime(rec.time)}</b><span>Zeit</span></div><div><b>${rec.hints}</b><span>Tipps</span></div></div>
       <div class="menu-row">${last ? '<button class="btn primary" id="c-next">Epilog</button>' : '<button class="btn primary" id="c-next">Nächster Raum</button>'}
       <button class="btn ghost" id="c-chapter">Kapitelübersicht</button></div></div>`, 'clear');

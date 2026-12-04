@@ -74,14 +74,16 @@ const tor = {
   id: 'c13r1',
   title: 'Das Klostertor',
   intro: 'Dichter Nebel. Vor dir ragt ein rotes Tor in den Fels, daneben eine Reihe bunter Gebetsmühlen und ein großer Gong. Nirgends ist ein Mensch zu sehen.',
+  auftrag: 'Du musst durch das verriegelte Klostertor. Sieh dich zuerst an der Felswand um – der Grundstein erzählt mehr als nur Jahreszahlen.',
+  outro: 'Hinter dem Tor führt ein Pfad aus Kerzenlichtern durch einen stillen Hof. Er endet vor einer Halle, aus der der Duft von Räucherwerk dringt.',
   env: HALL_ENV({ wall: { type: 'mountains', base: '#5a6070', sky: '#8a96a8', horizon: '#c8ccd4', stars: false, mist: 0.5, glow: 0.55 }, floor: { type: 'stonefloor', base: '#6a6660' }, ceiling: { type: 'plaster', base: '#9aa0a8' }, fog: '#a8acb4', trim: null, ambient: 0.4, particles: 'snow', lights: [{ pos: [0, 2.8, 0], color: '#e8ecff', intensity: 1.6, dist: 10, shadow: true }, { pos: [0, 1.8, -2.2], color: '#ffb060', intensity: 1.0, dist: 4 }] }),
   items: { kloeppel: { name: 'Gongklöppel', icon: 'kloeppel', desc: 'Ein Klöppel mit Filzkopf.' } },
   views: { wandbild: { title: 'Wandbild: Der Pilgerweg', svg: wandbild }, grundstein: { title: 'Grundstein', svg: grundstein }, kalender: { title: 'Kalenderrad', svg: kalender } },
   locks: {
     kasten: { type: 'dial', title: 'Opferkästchen – drei Tiere', wheels: 3, alphabet: TIERE.map(tsym), code: TIER_CODE, clues: ['grundstein', 'kalender'],
-      solve: [['give', 'kloeppel'], ['sound', 'unlock'], ['say', 'Das Kästchen klickt auf. Darin liegt, in rotes Tuch gewickelt, ein Gongklöppel.']] },
+      solve: [['give', 'kloeppel'], ['sound', 'unlock'], ['say', 'Das Kästchen klickt auf. Darin liegt, in rotes Tuch gewickelt, ein Gongklöppel. Wer hier anklopfen will, tut es offenbar nicht mit der Faust.']] },
     muehlen: { type: 'sequence', mode: 'buttons', title: 'Gebetsmühlen – in welcher Reihenfolge drehen?', length: 5, buttons: MUEHLEN.map((id) => ({ id, label: zsym(id), svg: true })), code: MUEHL_CODE, clues: ['wandbild'],
-      solve: [['sound', 'mech'], ['say', 'Die fünfte Mühle rastet mit einem tiefen Klonk ein. Hinter dem Tor poltert etwas – der Sperrbalken ist gefallen.']] },
+      solve: [['sound', 'mech'], ['say', 'Die fünfte Mühle rastet mit einem tiefen Klonk ein. Hinter dem Tor poltert etwas – der Sperrbalken ist gefallen. Doch wer soll dir öffnen, wenn dich niemand hört?']] },
   },
   objects: [
     { id: 'tor', name: 'Klostertor', prop: 'door', at: { wall: 0, x: 0 }, p: { style: 'wood', color: RED, w: 1.6, h: 2.6, open: 'raus' }, rules: [
@@ -117,10 +119,10 @@ const tor = {
 const GESTEN = ['bowl', 'teach', 'earth', 'protect'];
 const figurSvg = (g) => {
   const arm = {
-    bowl: `<path d="M34 58 Q30 72 46 76" stroke="${GOLD}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M38 72 Q50 84 62 72 Z" fill="#3a2a1a"/>`,
+    bowl: `<path d="M34 58 Q30 72 46 76" stroke="${GOLD}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M36 70 Q50 86 64 70 Z" fill="#6a3a1a" stroke="#f0d890" stroke-width="2"/>`,
     teach: `<path d="M34 58 Q26 64 34 50" stroke="${GOLD}" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="34" cy="46" r="5" fill="${GOLD}"/>`,
     earth: `<path d="M34 58 Q26 76 26 90" stroke="${GOLD}" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="26" cy="92" r="4" fill="${GOLD}"/>`,
-    protect: `<path d="M34 58 Q18 56 20 40" stroke="${GOLD}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="14" y="28" width="12" height="14" rx="3" fill="${GOLD}"/>`,
+    protect: `<path d="M34 58 Q18 56 20 40" stroke="${GOLD}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="13" y="34" width="14" height="10" rx="4" fill="${GOLD}"/>${[15, 18.5, 22, 25.5].map((fx) => `<path d="M${fx} 36 V26" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>`).join('')}`,
   }[g];
   return svg(100, 110, `<rect width="100" height="110" rx="10" fill="#2a0e08"/><ellipse cx="50" cy="96" rx="36" ry="8" fill="#e8a0a0"/><ellipse cx="50" cy="84" rx="32" ry="10" fill="${GOLD}"/><path d="M34 84 Q30 54 50 46 Q70 54 66 84 Z" fill="${GOLD}"/><circle cx="50" cy="34" r="12" fill="${GOLD}"/><circle cx="50" cy="20" r="5" fill="${GOLD}"/><path d="M66 58 Q70 72 56 76" stroke="${GOLD}" stroke-width="7" fill="none" stroke-linecap="round"/>${g === 'bowl' ? '' : `<circle cx="54" cy="76" r="4" fill="${GOLD}"/>`}${arm}`);
 };
@@ -146,6 +148,8 @@ const halle = {
   id: 'c13r2',
   title: 'Die Gebetshalle',
   intro: 'Butterlampen flackern, Räucherwerk hängt in der Luft. Auf einem langen Altar sitzen vier goldene Figuren. Die Tür zum Innenhof hat ein Stundenrad statt einer Klinke.',
+  auftrag: 'Öffne die Tür zum Innenhof. Die goldenen Figuren auf dem Altar scheinen auf etwas zu warten – die Schriftrolle an der Wand weiß, worauf.',
+  outro: 'Im Innenhof liegt Schnee auf den Steinen. Gegenüber flackert Licht hinter Papierfenstern: das Skriptorium der Mönche.',
   env: HALL_ENV({ lights: [{ pos: [0, 2.8, 0], color: '#ffb070', intensity: 2.6, dist: 9, shadow: true }, { pos: [0, 1.4, -2.0], color: '#ffc060', intensity: 1.4, dist: 4 }] }),
   items: { bronzeschluessel: { name: 'Bronzeschlüssel', icon: 'bronzeschluessel', desc: 'Lag in der Altarschublade.' } },
   views: { opferregeln: { title: 'Regeln der Opfergaben', svg: opferregeln }, raeucher: { title: 'Räucherständer', svg: raeucher }, novize: { title: 'Notiz', svg: novize } },
@@ -154,7 +158,7 @@ const halle = {
       right: Object.keys(GABEN).map((id) => ({ id, label: GABEN[id], svg: svg(100, 100, `<rect width="100" height="100" rx="10" fill="#efe4c8"/>${gabeSvg[id]}`) })), code: OPFER_CODE, clues: ['opferregeln'],
       solve: [['give', 'bronzeschluessel'], ['sound', 'unlock'], ['say', 'Als die letzte Gabe an ihrem Platz steht, gleitet unter dem Altar eine Schublade auf. Darin: ein Bronzeschlüssel.']] },
     stunde: { type: 'clock', title: 'Stundenrad der Hoftür', wheels: 2, alphabets: [['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55']], code: STUNDE, clues: ['novize', 'raeucher'],
-      solve: gateSolve('bronze_drin', 'Das Stundenrad rastet ein.', 'Die Tür zum Innenhof schwingt auf. Kalte Bergluft weht herein.') },
+      solve: gateSolve('bronze_drin', 'Das Stundenrad rastet ein. Irgendwo im Kloster schlägt eine Glocke elfmal.', 'Die Tür zum Innenhof schwingt auf. Kalte Bergluft weht herein.') },
   },
   objects: [
     gate({ id: 'hoftuer', name: 'Tür zum Hof', prop: 'door', at: { wall: 0, x: 0.8 }, p: { style: 'wood', color: RED, deco: 'clock' }, lock: 'stunde', item: 'bronzeschluessel', flag: 'bronze_drin',
@@ -208,6 +212,8 @@ const skriptorium = {
   id: 'c13r3',
   title: 'Das Skriptorium',
   intro: 'Niedrige Pulte, Pinsel, Tuschesteine, Regale voller Schriftrollen. Die Tür zum Bergpfad hat ein Buchstabenschloss – und darunter ein altmodisches Schlüsselloch.',
+  auftrag: 'Die Bergtür braucht ein Losungswort und einen Schlüssel. Die Mönche schreiben ihre Zahlen anders als du – die Tafel an der Wand hilft beim Übersetzen.',
+  outro: 'Die steile Holztreppe knarrt unter deinen Schritten. Oben pfeift der Wind durch die Luken – du stehst im Glockenturm.',
   env: HALL_ENV({ wall: { type: 'wood', base: '#5a2a18' }, lights: [{ pos: [0, 2.8, 0], color: '#ffc890', intensity: 2.2, dist: 9, shadow: true }, { pos: [-1.8, 1.2, 1.8], color: '#ffb060', intensity: 1.0, dist: 4 }] }),
   items: {
     archivschluessel: { name: 'Archivschlüssel', icon: 'archivschluessel', desc: 'Lag im Archivschrank.' },
@@ -223,7 +229,7 @@ const skriptorium = {
     archiv: { type: 'keypad', title: 'Archivschrank', length: 3, code: ARCHIV, clues: ['zahltafel', 'verzeichnis'],
       solve: [['give', 'archivschluessel'], ['sound', 'unlock'], ['say', 'Der Schrank öffnet sich. Zwischen Rollen und Siegeln hängt ein Schlüssel an einem roten Band.']] },
     losung: { type: 'text', title: 'Bergtür – Losungswort', length: 6, code: LOSUNG, clues: ['rolle+'],
-      solve: gateSolve('archiv_drin', 'Die Buchstabenringe rasten ein.', 'Die Bergtür öffnet sich. Eine steile Holztreppe führt hinauf zum Glockenturm.') },
+      solve: gateSolve('archiv_drin', 'Die Buchstabenringe rasten ein. Ein passendes Wort für ein Kloster, in dem niemand spricht.', 'Die Bergtür öffnet sich. Eine steile Holztreppe führt hinauf zum Glockenturm.') },
   },
   objects: [
     gate({ id: 'bergtuer', name: 'Bergtür', prop: 'door', at: { wall: 0, x: 0.8 }, p: { style: 'wood', color: '#5a1a10' }, lock: 'losung', item: 'archivschluessel', flag: 'archiv_drin',
@@ -265,7 +271,7 @@ const glockeSvg = (n) => {
 const neumen = reispapier(760, 480, `${titel(760, 'Der Mittagsruf')}
   ${[0, 1, 2, 3, 4].map((i) => `<path d="M60 ${340 - i * 50} H700" stroke="#c8b898" stroke-width="2"/>`).join('')}
   ${MELODIE.map((h, i) => `<rect x="${130 + i * 120}" y="${340 - (h - 1) * 50 - 16}" width="32" height="32" fill="${INK}"/>`).join('')}
-  <path d="M60 340 V140" stroke="${INK}" stroke-width="3"/><text x="44" y="150" font-family="${F.serif}" font-size="20" text-anchor="end" fill="${INK}">hoch</text><text x="44" y="346" font-family="${F.serif}" font-size="20" text-anchor="end" fill="${INK}">tief</text>
+  <path d="M60 340 V140" stroke="${INK}" stroke-width="3"/><text x="54" y="146" font-family="${F.serif}" font-size="18" text-anchor="end" fill="${INK}">hoch</text><text x="54" y="346" font-family="${F.serif}" font-size="18" text-anchor="end" fill="${INK}">tief</text>
   <text x="380" y="420" font-family="${F.hand}" font-size="26" text-anchor="middle" fill="${INK}">Die große Glocke singt am tiefsten, die kleinste am höchsten.</text>`);
 const TONHOEHE = { 1: 'ein tiefes, langes DOOONG', 2: 'ein tiefes DONG', 3: 'ein mittleres DANG', 4: 'ein helles DING', 5: 'ein ganz helles, feines DING' };
 
@@ -273,6 +279,8 @@ const turm = {
   id: 'c13r4',
   title: 'Der Glockenturm',
   intro: 'Wind pfeift durch die Luken. Fünf Bronzeglocken hängen im Gebälk, von groß bis winzig. Durch eine Fensterscharte fällt ein Strahl Morgensonne auf eine Bank voller drehbarer Spiegel.',
+  auftrag: 'Über dir liegt eine verriegelte Falltür. Die Glocken könnten das Kloster wecken – aber dafür brauchst du erst ein Werkzeug. Der Sonnenstrahl auf der Spiegelbank ist ein guter Anfang.',
+  outro: 'Du kletterst durch die Falltür hinaus ins Freie. Über den Wolken wartet der Gipfelschrein – die letzte Hürde vor dem Pass.',
   env: HALL_ENV({ size: [5.6, 5.6, 3.6], wall: { type: 'wood', base: '#5a3a24' }, floor: { type: 'planks', base: '#4a2a18' }, fog: '#1a1410', ambient: 0.24, particles: 'snow', lights: [{ pos: [0, 3.4, 0], color: '#fff0d0', intensity: 2.4, dist: 9, shadow: true }, { pos: [-2.0, 1.6, 0], color: '#ffe0a0', intensity: 1.6, dist: 5 }] }),
   items: { glockenhammer: { name: 'Glockenhammer', icon: 'glockenhammer', desc: 'Ein kleiner Bronzehammer.' } },
   views: { neumen: { title: 'Gesangbuch', svg: neumen } },
@@ -280,7 +288,7 @@ const turm = {
     spiegel: { type: 'beam', title: 'Spiegelbank – lenke das Sonnenlicht auf das Bronzeauge', level: SPIEGEL_LEVEL, clues: [],
       solve: [['give', 'glockenhammer'], ['sound', 'chime'], ['say', 'Der Lichtstrahl trifft das Bronzeauge. Mit einem Klicken öffnet sich darunter eine Klappe – darin liegt ein Glockenhammer.']] },
     glocken: { type: 'sequence', mode: 'buttons', title: 'Glocken – der Mittagsruf', length: 5, buttons: BUTTON_ORDER.map((n) => ({ id: 'g' + n, label: glockeSvg(n), svg: true })), code: GLOCK_CODE, clues: ['neumen'],
-      solve: [['sound', 'chime'], ...EXIT_FX('Der Mittagsruf hallt über die Berge. Über dir springt eine Falltür auf, eine Leiter rutscht herab – hinauf zum Gipfelschrein!', 'mech')] },
+      solve: [['sound', 'chime'], ...EXIT_FX('Der Mittagsruf hallt über die Berge. Über dir springt die Falltür auf – die Leiter führt hinauf zum Gipfelschrein!', 'mech')] },
   },
   objects: [
     { id: 'leiter', name: 'Leiter zur Falltür', prop: 'ladder', at: { wall: 0, x: 1.4, z: 0.2 }, rules: [{ do: [['say', 'Die Leiter endet an einer verriegelten Falltür. Hier oben hört man die Glocken bestimmt bis ins Tal …']] }] },
@@ -337,16 +345,20 @@ const farblehre = reispapier(640, 520, `${titel(640, 'Die fünf Farben')}${FARBE
 const PERLEN = [30, 34, 42, 44, 45];
 const OPFER = [30, 34, 44];
 const abtbrief = reispapier(720, 600, `${titel(720, 'An den Gast auf dem Gipfel')}${text(['Du bist weit gekommen, schweigsamer Gast.', 'Zwei Dinge noch, dann öffnet sich der Pass:', '', '1. Das Mandala am Schrein will die Elemente', '   der drei verlorenen Fahnen – die erste Lücke', '   von links außen, die letzte innen.', '', '2. Leg Butter in die Opferschale: so viele Gramm,', '   wie meine Gebetskette kleine Perlen hat.', '   Zwischen zwei großen sitzen immer 27 kleine.', '', '                                   – Abt Tenzin'].map(esc), { x: 50, y: 120, size: 25, font: F.hand, color: INK, lh: 1.3 })}`);
-const mala = svg(600, 600, `<rect width="600" height="600" fill="#2a120c"/>${Array.from({ length: 112 }, (_, i) => {
-  const a = (i / 112) * Math.PI * 2 - Math.PI / 2;
-  const big = i % 28 === 0;
-  return `<circle cx="${300 + Math.cos(a) * 220}" cy="${300 + Math.sin(a) * 220}" r="${big ? 16 : 6}" fill="${big ? '#c82a1a' : '#a87a4a'}" stroke="#3a1a0a" stroke-width="1"/>`;
+const mala = svg(600, 600, `<rect width="600" height="600" fill="#2a120c"/>${Array.from({ length: 120 }, (_, i) => {
+  // 4 × (große Perle + Lücke + 27 kleine + Lücke) = 120 Plätze, damit nichts überlappt
+  if (i % 30 === 1 || i % 30 === 29) return '';
+  const a = (i / 120) * Math.PI * 2 - Math.PI / 2;
+  const big = i % 30 === 0;
+  return `<circle cx="${300 + Math.cos(a) * 220}" cy="${300 + Math.sin(a) * 220}" r="${big ? 16 : 5}" fill="${big ? '#c82a1a' : '#a87a4a'}" stroke="#3a1a0a" stroke-width="1"/>`;
 }).join('')}<path d="M300 64 L290 30 M300 64 L310 30" stroke="#c82a1a" stroke-width="5"/><path d="M286 30 Q300 10 314 30 Z" fill="#c82a1a"/><text x="300" y="310" font-family="${F.serif}" font-size="24" font-style="italic" text-anchor="middle" fill="#e8d8b0">Gebetskette des Abtes</text>`);
 
 const schrein = {
   id: 'c13r5',
   title: 'Der Gipfelschrein',
   intro: 'Über den Wolken. Ein kleiner Schrein klebt am Fels, Gebetsfahnen flattern im Wind. Ein Mandala aus drei Steinringen ziert die Schreintür. Dahinter: der Pass ins nächste Tal.',
+  auftrag: 'Hinter dem Schrein liegt der Pass ins Tal. Der Abt hat dir einen Brief hinterlassen – lies ihn zuerst.',
+  outro: 'Du trittst durch die Schreintür auf den Pass. Der Nebel bleibt hinter dir zurück, und zum ersten Mal siehst du das Tal in der Sonne.',
   env: HALL_ENV({ size: [6.0, 6.0, 3.4], wall: { type: 'mountains', base: '#4a5060', sky: '#3a6ab0', horizon: '#c8d8f0', stars: false, mist: 0.6, glow: 0.6 }, floor: { type: 'stonefloor', base: '#7a7670' }, ceiling: { type: 'plaster', base: '#6a8ac0' }, fog: '#b8c8e0', trim: null, ambient: 0.5, particles: 'snow', lights: [{ pos: [1.6, 3.0, 1.0], color: '#fff4e0', intensity: 2.4, dist: 12, shadow: true }] }),
   items: { ...Object.fromEntries(PERLEN.map((n) => ['butter' + n, { name: `Butter (${n} g)`, icon: 'butter' + n, desc: `Ein Klumpen Yakbutter, ${n} Gramm.` }])) },
   views: { fahnen: { title: 'Gebetsfahnen', svg: fahnen }, farblehre: { title: 'Die fünf Farben', svg: farblehre }, abtbrief: { title: 'Brief des Abtes', svg: abtbrief }, mala: { title: 'Gebetskette', svg: mala } },
@@ -378,7 +390,7 @@ const schrein = {
   ],
   hints: [
     hint('seen:abtbrief', 'Der Abt hat einen Brief hinterlassen.', 'Er liegt auf dem Tischchen.', 'Lies den Brief des Abtes.'),
-    hint('ok:mandala', 'Die Fahnen wiederholen immer dieselbe Farbfolge. Wo fehlen welche?', 'Die Farbtafel ordnet jeder Farbe ein Element zu.', 'Rot, Gelb, Weiß – also Feuer, Erde, Wind.'),
+    hint('ok:mandala', 'Die Fahnen wiederholen immer dieselbe Farbfolge. Wo fehlen welche?', 'Die Farbtafel ordnet jeder Farbe ein Element zu.', 'Es fehlen Rot, Gelb, Weiß – also außen Feuer, Mitte Erde, innen Wind.'),
     hint('ok:schale', 'Wie viele kleine Perlen hat die Kette? Zähle die großen Perlen.', 'Vier große Perlen, dazwischen je 27 kleine: 108 Gramm.', '30 + 34 + 44 = 108.'),
   ],
   solution: [['click', 'abtbrief'], ['click', 'fahnen'], ['click', 'farblehre'], ['click', 'schreintuer'], ['code', 'mandala', MANDALA_CODE], ['click', 'mala'], ['click', 'butter30'], ['click', 'butter34'], ['click', 'felsspalt'], ['click', 'korb'], ['click', 'butter45'], ['click', 'schale'], ['code', 'schale', OPFER.map((n) => 'butter' + n)]],
@@ -397,7 +409,7 @@ export default {
   prolog: [
     'Dein Bergführer hat im Schneesturm umgedreht. Du bist allein weitergegangen – und hast im Nebel den Weg verloren.',
     'Der einzige Pfad über den Pass führt durch das Kloster vom Nebelberg. Man sagt, die Mönche hüten dort seit hundert Jahren ein Schweigegelübde.',
-    'Niemand wird dir helfen, niemand dir etwas erklären. Aber vielleicht haben sie Zeichen hinterlassen – für alle, die genau hinsehen.',
+    'Niemand wird dir helfen, niemand dir etwas erklären. Aber vielleicht haben sie Zeichen hinterlassen – für alle, die genau hinsehen. Vor dir taucht ein rotes Tor aus dem Nebel auf: Dort beginnt dein Weg.',
   ],
   epilog: 'Hinter der Schreintür reißt der Nebel auf. Unter dir liegt ein grünes Tal, in der Ferne ein Dorf. Als du dich ein letztes Mal umdrehst, steht oben am Schrein ein alter Mönch in roter Robe. Er lächelt, legt die Hände zusammen – und verneigt sich.',
   rooms: [tor, halle, skriptorium, turm, schrein],

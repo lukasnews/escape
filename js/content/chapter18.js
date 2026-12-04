@@ -50,6 +50,8 @@ const fracht = {
   id: 'c18r1',
   title: 'Der Frachtraum',
   intro: 'Du hast dich als blinder Passagier an Bord der „Aurora“ geschlichen. Doch irgendetwas stimmt nicht: Die Motoren stottern, das Schiff schwankt, und niemand antwortet auf dein Klopfen. Zeit, hier herauszukommen.',
+  auftrag: 'Öffne die Ladeluke und klettere hinauf zum Passagierdeck. Das Schild neben der Luke verrät, was du dafür brauchst.',
+  outro: 'Die Leiter führt in den Salon der Aurora – prachtvoll, aber menschenleer. Von hier aus muss es irgendwie zur Brücke gehen.',
   env: SHIP_ENV({ lights: [{ pos: [0, 2.6, 0], color: '#ffd090', intensity: 2.0, dist: 8, shadow: true }] }),
   items: { brecheisen: { name: 'Brecheisen', icon: 'brecheisen', desc: 'Schwer und rostig.' }, kurbel: { name: 'Handkurbel', icon: 'kurbel', desc: 'Passt auf eine Winde.' } },
   views: { flaggentafel: { title: 'Flaggentafel', svg: flaggentafel }, kiste: { title: 'Kistenaufdruck', svg: kistenaufdruck }, winde: { title: 'Schild', svg: winde } },
@@ -82,7 +84,7 @@ const fracht = {
     { prop: 'net', at: { wall: 3, x: 1.4, y: 0.8, z: 0.02 } },
   ],
   hints: [
-    hint('ok:werkzeug', 'Auf der Werkzeugkiste sind Signalflaggen gedruckt.', 'Die Flaggentafel an der Wand übersetzt Flaggen in Buchstaben.', 'H – O – C – H.'),
+    hint('ok:werkzeug', 'Auf der Werkzeugkiste sind Signalflaggen gedruckt.', 'Die Flaggentafel an der Wand übersetzt Flaggen in Buchstaben.', 'H – O – C – H: Stelle das Schloss auf HOCH.'),
     hint('has:kurbel|raus', 'Die Ersatzteilkiste ist zugenagelt.', 'Mit dem Brecheisen bekommst du sie auf.', 'Benutze das Brecheisen an der Ersatzteilkiste.'),
     hint('raus', 'Die Kurbel …', 'gehört an die Winde der Ladeluke.', 'Benutze die Kurbel an der Luke.'),
   ],
@@ -107,6 +109,8 @@ const salon = {
   id: 'c18r2',
   title: 'Der Salon',
   intro: 'Samtsessel, ein Grammofon, Kristallgläser, die bei jedem Schwanken klirren. Durch das große Fenster ziehen Wolken vorbei. Kein Mensch weit und breit – die Treppe zur Brücke ist mit einem Codeschloss gesichert.',
+  auftrag: 'Öffne die Gittertür zur Treppe – ihr Code wird irgendwo außerhalb des Schiffs ausgehängt. Der Zettel des Stewards am Schlüsselbrett ist ein guter Anfang.',
+  outro: 'Die Treppe führt hinab in den Bauch des Schiffs. Es wird heiß und laut: der Maschinenraum. Erst wenn hier alles läuft, kommst du weiter zur Brücke.',
   env: SHIP_ENV({ wall: { type: 'wallpaper', base: '#5a2a2a', accent: '#c8a060' }, floor: { type: 'parquet', base: '#6a4428' }, ceiling: { type: 'plaster', base: '#d8c8b0' }, lights: [{ pos: [0, 2.6, 0], color: '#ffe0b0', intensity: 2.4, dist: 9, shadow: true }] }),
   items: { fernglas: { name: 'Fernglas', icon: 'fernglas', desc: 'Messing, zehnfache Vergrößerung.' } },
   views: { passagierliste: { title: 'Passagierliste', svg: passagierliste }, stewardzettel: { title: 'Zettel', svg: stewardzettel }, fernsicht: { title: 'Blick aus dem Fenster', svg: fernsicht(false), reveal: { item: 'fernglas', mode: 'lens', svg: fernsicht(true), label: 'Durch das Fernglas' } }, fensterzettel: { title: 'Hinweis', svg: fensterzettel } },
@@ -132,7 +136,7 @@ const salon = {
   ],
   hints: [
     hint('ok:brett', 'Der Steward hat einen Zettel zum Schlüsselbrett hinterlassen.', 'Die Passagierliste verrät mit zwei Hinweisen, wer in welcher Kabine wohnt.', 'Kabine 1 Lind, Kabine 2 Moreau, Kabine 3 Ashford.'),
-    hint('ok:treppe', 'Der Code steht am Signalturm unten – viel zu weit weg.', 'Schau mit dem Fernglas aus dem Panoramafenster.', 'Die Tafel zeigt 2 7 1.'),
+    hint('ok:treppe', 'Der Code steht am Signalturm unten – viel zu weit weg.', 'Schau mit dem Fernglas aus dem Panoramafenster.', 'Die Tafel am Signalturm zeigt 2 7 1 – gib 271 an der Gittertür ein.'),
   ],
   solution: [['click', 'stewardzettel'], ['click', 'liste'], ['click', 'schrank'], ['code', 'brett', KABINE_CODE], ['click', 'fensterzettel'], ['click', 'fenster'], ['reveal', 'fernsicht'], ['click', 'treppentuer'], ['code', 'treppe', TREPPE]],
 };
@@ -140,15 +144,16 @@ const salon = {
 // ===========================================================================
 // Raum 3: Der Maschinenraum
 // ===========================================================================
-const DRUCK = [45, 92, 81, 60, 97, 30];
+const DRUCK = [45, 92, 87, 60, 97, 30];
 const VENTIL_CODE = DRUCK.map((d) => (d > 80 ? '1' : '0')).join('');
 const manometer = (v, i) => {
   const a = (-120 + (v / 120) * 240) * (Math.PI / 180);
   const cx = 130 + (i % 3) * 270, cy = 150 + Math.floor(i / 3) * 250;
   let t = '';
+  for (let k = 0; k <= 120; k += 10) { const b = (-120 + (k / 120) * 240) * (Math.PI / 180); const r0 = k % 20 ? 84 : 80; t += `<path d="M${cx + Math.sin(b) * r0} ${cy - Math.cos(b) * r0} L${cx + Math.sin(b) * 90} ${cy - Math.cos(b) * 90}" stroke="#2a2a2a" stroke-width="${k % 20 ? 1.5 : 3}"/>`; }
   for (let k = 0; k <= 120; k += 20) { const b = (-120 + (k / 120) * 240) * (Math.PI / 180); t += `<text x="${cx + Math.sin(b) * 72}" y="${cy - Math.cos(b) * 72 + 6}" font-family="${F.mono}" font-size="15" text-anchor="middle" fill="#2a2a2a">${k}</text>`; }
   return `<circle cx="${cx}" cy="${cy}" r="100" fill="#a8843a"/><circle cx="${cx}" cy="${cy}" r="90" fill="#f4ecd8"/>${t}
-    <path d="M${cx} ${cy} L${cx + Math.sin(a) * 80} ${cy - Math.cos(a) * 80}" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="#1a1a1a"/><text x="${cx}" y="${cy + 56}" font-family="${F.title}" font-size="24" text-anchor="middle" fill="#2a2a2a">Kessel ${i + 1}</text>`;
+    <path d="M${cx} ${cy} L${cx + Math.sin(a) * 58} ${cy - Math.cos(a) * 58}" stroke="#1a1a1a" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="8" fill="#1a1a1a"/><text x="${cx}" y="${cy + 56}" font-family="${F.title}" font-size="24" text-anchor="middle" fill="#2a2a2a">Kessel ${i + 1}</text>`;
 };
 const manometerTafel = svg(800, 520, `<rect width="800" height="520" fill="#3a3a40"/>${DRUCK.map(manometer).join('')}`);
 const ventilschild = papier(600, 340, zeilen(['NOTFALL – ÜBERDRUCK', '', 'Öffne das Ablassventil jedes Kessels,', 'dessen Druck über 80 liegt.', 'Alle anderen bleiben geschlossen!'], 300, 70, 26, { anchor: 'middle' }));
@@ -159,6 +164,8 @@ const maschine = {
   id: 'c18r3',
   title: 'Der Maschinenraum',
   intro: 'Zischender Dampf, Hitze, ein Dröhnen, das dir durch die Knochen geht. Mehrere Kessel stehen unter gefährlichem Druck, und das Getriebe des Hauptpropellers steht still – ein Zahnrad fehlt.',
+  auftrag: 'Bring den Hauptpropeller wieder zum Laufen: Ein Zahnrad fehlt, und die Kessel stehen unter zu hohem Druck. Fang bei den Manometern und dem Warnschild an.',
+  outro: 'Die Aurora liegt wieder ruhig in der Luft. Über eine Leiter kletterst du hinauf in den Kartenraum, gleich neben der Brücke.',
   env: SHIP_ENV({ wall: { type: 'metal', base: '#5a5048' }, floor: { type: 'grating', base: '#3a3a3a' }, ceiling: { type: 'beams', base: '#2a2a2a' }, fog: '#0e0a08', ambient: 0.2, particles: null, lights: [{ pos: [0, 2.6, 0], color: '#ffb070', intensity: 2.2, dist: 8, shadow: true }, { pos: [-2.0, 1.0, 0], color: '#ff6030', intensity: 1.2, dist: 4 }] }),
   items: { zahnrad: { name: 'Zahnrad', icon: 'zahnrad', desc: 'Messing, frisch geölt.' } },
   views: { manometer: { title: 'Kesseldruck', svg: manometerTafel }, ventilschild: { title: 'Warnschild', svg: ventilschild }, maschinenlog: { title: 'Maschinenlog', svg: maschinenlog } },
@@ -207,7 +214,7 @@ const seekarte = svg(760, 720, `<rect width="760" height="720" fill="#e8d8b0"/><
   ${COLS.split('').map((c, i) => `<text x="${145 + i * CS}" y="86" font-family="${F.title}" font-size="28" text-anchor="middle" fill="${INK}">${c}</text>`).join('')}
   ${[1, 2, 3, 4, 5, 6].map((r, i) => `<text x="74" y="${155 + i * CS}" font-family="${F.title}" font-size="28" text-anchor="middle" fill="${INK}">${r}</text>`).join('')}
   ${STAEDTE.map(([n, x, y]) => `<circle cx="${145 + x * CS}" cy="${132 + y * CS}" r="9" fill="#8a1a1a"/><text x="${145 + x * CS}" y="${170 + y * CS}" font-family="${F.serif}" font-size="15" text-anchor="middle" fill="${INK}">${n}</text>`).join('')}
-  <g transform="translate(${145 + START[0] * CS} ${145 + START[1] * CS})"><ellipse rx="34" ry="13" fill="#a8a0a0" stroke="#3a3a3a" stroke-width="2"/><rect x="-10" y="10" width="20" height="8" fill="#5a3a1a"/></g><text x="${145 + START[0] * CS}" y="${200 + START[1] * CS}" font-family="${F.hand}" font-size="18" text-anchor="middle" fill="#1a3a8a">Aurora (jetzt)</text>
+  <g transform="translate(${145 + START[0] * CS} ${135 + START[1] * CS})"><ellipse rx="34" ry="13" fill="#a8a0a0" stroke="#3a3a3a" stroke-width="2"/><rect x="-10" y="10" width="20" height="8" fill="#5a3a1a"/></g><text x="${145 + START[0] * CS}" y="${182 + START[1] * CS}" font-family="${F.hand}" font-size="18" text-anchor="middle" fill="#1a3a8a">Aurora (jetzt)</text>
   <g transform="translate(690 160)"><path d="M0 -40 L12 0 L0 -8 L-12 0 Z" fill="#8a1a1a"/><text x="0" y="-48" font-family="${F.title}" font-size="24" text-anchor="middle" fill="${INK}">N</text></g>
   <text x="380" y="${100 + 6 * CS + 50}" font-family="${F.serif}" font-size="22" text-anchor="middle" fill="${INK}">1 Feld = 20 Flugminuten</text>`);
 const logbuch = papier(680, 460, `${kopf(680, 'Logbuch – letzter Eintrag')}${zeilen(['Sturm voraus! Neuer Kurs zum Notlanden:', '', '1. Zwei Felder nach Osten,', '2. dann drei Felder nach Norden,', '3. zuletzt ein Feld nach Westen.', '', 'Kursrechner mit Zielhafen und Ankunftszeit', 'füttern, dann übernimmt der Autopilot.   – Kpt. Vance'], 40, 120, 24, { font: F.hand })}`);
@@ -222,6 +229,8 @@ const karten = {
   id: 'c18r4',
   title: 'Der Kartenraum',
   intro: 'Karten, Zirkel, ein riesiger Globus. Auf dem Kartentisch liegt das Logbuch des Kapitäns, aufgeschlagen. Draußen türmen sich schwarze Wolken. Die Brücke ist verriegelt, bis der Kursrechner einen neuen Kurs hat.',
+  auftrag: 'Füttere den Kursrechner mit einem neuen Zielhafen und der Ankunftszeit, damit sich die Tür zur Brücke entriegelt. Das aufgeschlagene Logbuch des Kapitäns ist ein guter Anfang.',
+  outro: 'Die Tür zur Brücke springt auf. Durch die großen Scheiben siehst du schon die Küste – und die Gewitterfront, die auf euch zurollt.',
   env: SHIP_ENV({ wall: { type: 'wood', base: '#7a5a3a' }, lights: [{ pos: [0, 2.6, 0], color: '#ffe0b0', intensity: 2.2, dist: 8, shadow: true }] }),
   items: {},
   views: { seekarte: { title: 'Luftkarte', svg: seekarte }, logbuch: { title: 'Logbuch', svg: logbuch }, borduhr: { title: 'Bordzeit', svg: bordUhr } },
@@ -257,9 +266,10 @@ const LANDEMARKEN = [['Leuchtturm', 135], ['Kirchturm', 225], ['Funkmast', 45], 
 const KURS = '135';
 const kompassrose = svg(640, 640, `<rect width="640" height="640" fill="#1a2a3a"/><circle cx="320" cy="320" r="250" fill="#e8dcc0" stroke="#a8843a" stroke-width="10"/>
   ${Array.from({ length: 72 }, (_, i) => { const a = (i * 5 * Math.PI) / 180; const l = i % 9 === 0 ? 24 : i % 3 === 0 ? 14 : 7; return `<path d="M${320 + Math.sin(a) * 250} ${320 - Math.cos(a) * 250} L${320 + Math.sin(a) * (250 - l)} ${320 - Math.cos(a) * (250 - l)}" stroke="${INK}" stroke-width="2"/>`; }).join('')}
-  ${[['N', 0], ['O', 90], ['S', 180], ['W', 270]].map(([t, d]) => { const a = (d * Math.PI) / 180; return `<text x="${320 + Math.sin(a) * 200}" y="${332 - Math.cos(a) * 200}" font-family="${F.title}" font-size="40" text-anchor="middle" fill="#8a1a1a">${t}</text><text x="${320 + Math.sin(a) * 160}" y="${328 - Math.cos(a) * 160}" font-family="${F.mono}" font-size="18" text-anchor="middle" fill="${INK}">${d}°</text>`; }).join('')}
   <path d="M320 140 L340 320 L320 500 L300 320 Z" fill="#c8b080"/><path d="M140 320 L320 300 L500 320 L320 340 Z" fill="#c8b080"/>
-  ${LANDEMARKEN.map(([n, d]) => { const a = (d * Math.PI) / 180; return `<text x="${320 + Math.sin(a) * 110}" y="${326 - Math.cos(a) * 110}" font-family="${F.hand}" font-size="22" text-anchor="middle" fill="#1a3a8a">${n}</text>`; }).join('')}`);
+  ${LANDEMARKEN.map(([, d]) => { const a = (d * Math.PI) / 180; return `<path d="M${320 + Math.sin(a) * 40} ${320 - Math.cos(a) * 40} L${320 + Math.sin(a) * 226} ${320 - Math.cos(a) * 226}" stroke="#1a3a8a" stroke-width="2" stroke-dasharray="8 6"/>`; }).join('')}
+  ${[['N', 0], ['O', 90], ['S', 180], ['W', 270]].map(([t, d]) => { const a = (d * Math.PI) / 180; return `<text x="${320 + Math.sin(a) * 200}" y="${332 - Math.cos(a) * 200}" font-family="${F.title}" font-size="40" text-anchor="middle" fill="#8a1a1a">${t}</text><text x="${320 + Math.sin(a) * 150}" y="${328 - Math.cos(a) * 150}" font-family="${F.mono}" font-size="18" text-anchor="middle" fill="${INK}">${d}°</text>`; }).join('')}
+  ${LANDEMARKEN.map(([n, d]) => { const a = (d * Math.PI) / 180; return `<text x="${320 + Math.sin(a) * 110}" y="${326 - Math.cos(a) * 110}" font-family="${F.hand}" font-size="22" text-anchor="middle" fill="#1a3a8a" stroke="#e8dcc0" stroke-width="6" paint-order="stroke">${n}</text>`; }).join('')}`);
 const funkspruch = papier(620, 360, `${kopf(620, 'FUNKSPRUCH – BERGEN')}${zeilen(['Aurora, Landeplatz frei.', 'Fliegen Sie direkt auf den Leuchtturm zu.', 'Kurs am Steuerrad in Grad einstellen.'], 40, 140, 26, { font: F.mono })}`);
 const LANDUNG = ['motor', 'gas', 'licht', 'seile', 'anker'];
 const SCHRITTE = { motor: 'Motoren drosseln', gas: 'Gas ablassen', licht: 'Landelichter an', seile: 'Halteseile auswerfen', anker: 'Anker werfen' };
@@ -272,6 +282,8 @@ const bruecke = {
   id: 'c18r5',
   title: 'Die Brücke',
   intro: 'Endlich – die Brücke! Doch der Kapitänsstuhl ist leer, das Steuerrad dreht sich frei. Durch die Scheiben siehst du die Küste, dahinter den Sturm. Du musst die Aurora selbst landen.',
+  auftrag: 'Lande die Aurora sicher: Stell den richtigen Kurs ein und bediene die Landehebel in der richtigen Reihenfolge. Auf dem Beistelltisch liegt ein Funkspruch aus Bergen.',
+  outro: 'Die Motoren verstummen, der Sturm zieht vorüber. Du hast die Aurora ganz allein sicher auf den Boden gebracht.',
   env: SHIP_ENV({ wall: { type: 'wood', base: '#5a3a24' }, floor: { type: 'parquet', base: '#5a3a24' }, ambient: 0.3, lights: [{ pos: [0, 2.6, 0], color: '#ffe8c0', intensity: 2.2, dist: 8, shadow: true }, { pos: [0, 1.6, -2.4], color: '#c0d8ff', intensity: 1.4, dist: 5 }] }),
   items: {},
   views: { hoehe: { title: 'Höhenmesser', svg: hoehenmesser }, kompass: { title: 'Kompassrose', svg: kompassrose }, funkspruch: { title: 'Funkspruch', svg: funkspruch }, handbuch: { title: 'Handbuch', svg: landeHandbuch } },

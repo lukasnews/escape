@@ -61,6 +61,8 @@ const vorraum = {
   id: 'c3r1',
   title: 'Der Vorraum',
   intro: 'Hinter dir ist der Gang eingestürzt. Staub rieselt von der Decke. Vor dir: eine schwere Steintür.',
+  auftrag: 'Der Weg zurück ist verschüttet – nur die Steintür führt weiter. Ohne Licht kommst du hier nicht weit: An der Wand steckt eine Fackel.',
+  outro: 'Die Steintür gleitet zur Seite. Dahinter öffnet sich eine hohe Halle, in der vier Götter auf dich warten.',
   env: TOMB_ENV({ lights: [{ pos: [0, 3.0, 0], color: '#ff9a40', intensity: 4, dist: 10, shadow: true }] }),
   items: {
     fackel: { name: 'Fackel', icon: 'fackel', desc: 'Eine brennende Fackel.' },
@@ -80,7 +82,7 @@ const vorraum = {
       code: ['feder', 'auge', 'sonne'],
       clues: ['relief', 'notizbuch'],
       style: 'stone',
-      solve: [['set', 'tuer_offen'], ['sound', 'stone'], ['say', 'Ein tiefes Grollen – die Steintür gleitet zur Seite!'], ['exit']],
+      solve: [['set', 'tuer_offen'], ['sound', 'stone'], ['say', 'Feder, Auge, Sonne – ein tiefes Grollen, und die Steintür gleitet zur Seite!'], ['exit']],
     },
   },
   objects: [
@@ -182,6 +184,8 @@ const halle = {
   id: 'c3r2',
   title: 'Die Halle der Götter',
   intro: 'Vier Götterstatuen blicken auf dich herab. Ihre steinernen Hände sind leer.',
+  auftrag: 'Die versiegelte Tür öffnet sich erst, wenn alle vier Götter ihre Gaben erhalten haben. Die Inschrift an der Wand verrät, was sie sich wünschen.',
+  outro: 'Die Augen der Götter glühen, und die Tür gibt den Weg frei. Im nächsten Raum wartet eine gewaltige Waage.',
   env: TOMB_ENV({
     size: [7.0, 7.0, 4.0],
     lights: [{ pos: [0, 3.4, 0], color: '#ffa050', intensity: 5, dist: 12, shadow: true }],
@@ -203,7 +207,7 @@ const halle = {
     ...Object.fromEntries(gods.map(([id, n]) => ['schild_' + id, { title: 'Sockel', svg: plaque(n) }])),
   },
   locks: {
-    truhe: { type: 'dial', title: 'Truhe – Zahlenschloss', wheels: 4, alphabet: '0123456789'.split(''), code: '2315', clues: ['zahlen', 'notizen'], style: 'stone', solve: [['give', 'feder'], ['give', 'ankh_oben'], ['sound', 'stone'], ['say', 'Der Deckel hebt sich knirschend. Darin liegen eine weiße Feder und ein goldenes Bruchstück.']] },
+    truhe: { type: 'dial', title: 'Truhe – Zahlenschloss', wheels: 4, alphabet: '0123456789'.split(''), code: '2315', clues: ['zahlen', 'notizen'], style: 'stone', solve: [['give', 'feder'], ['give', 'ankh_oben'], ['sound', 'stone'], ['say', 'Der Deckel hebt sich knirschend. Darin liegen eine weiße Feder und ein goldenes Bruchstück – passt es vielleicht zu etwas anderem Goldenem?']] },
   },
   combos: [{ a: 'ankh_oben', b: 'ankh_unten', do: [['take', 'ankh_oben'], ['take', 'ankh_unten'], ['give', 'ankh'], ['say', 'Du schraubst die beiden Teile zusammen: ein vollständiges Ankh!']] }],
   objects: [
@@ -219,7 +223,7 @@ const halle = {
       p: { kind, gift: 'gabe_' + id, giftItem: gift, label: name },
       wrongUse: `${name} rührt sich nicht. Diese Gabe scheint nicht die richtige zu sein.`,
       rules: [
-        { use: gift, do: [['take', gift], ['set', 'gabe_' + id], ['sound', 'stone'], ['say', `Du legst die Gabe in die Hände von ${name}. Ihre Augen beginnen golden zu glühen.`]] },
+        { use: gift, do: [['take', gift], ['set', 'gabe_' + id], ['sound', 'stone'], ['say', `Du legst die Gabe in die Hände von ${name}. ${id === 'thot' || id === 'hapi' ? 'Seine' : 'Ihre'} Augen beginnen golden zu glühen.`]] },
         { if: 'gabe_' + id, do: [['say', `${name} hält die Gabe in den Händen.`]] },
         { do: [['view', 'schild_' + id], ['say', `Auf dem Sockel steht: ${name.toUpperCase()}.`]] },
       ],
@@ -280,7 +284,7 @@ const spuren = (() => {
     }
   }
   // Symbole: auf dem Weg (ankh, schlange, auge, skarabaeus) und daneben (sonne, feder)
-  const syms = [['ankh', 260, 450], ['schlange', 120, 290], ['auge', 430, 330], ['skarabaeus', 720, 300], ['sonne', 320, 600], ['feder', 600, 130]];
+  const syms = [['ankh', 260, 450], ['schlange', 120, 290], ['auge', 430, 330], ['skarabaeus', 720, 300], ['sonne', 340, 640], ['feder', 880, 470]];
   for (const [id, x, y] of syms) {
     g += `<circle cx="${x}" cy="${y}" r="46" fill="#d8bc8a" stroke="${INK}" stroke-width="3"/>` + glyph[id](x - 36, y - 36, 72, '#7a1a10');
   }
@@ -302,6 +306,8 @@ const waage = {
   id: 'c3r3',
   title: 'Die Kammer der Waage',
   intro: 'In der Mitte der Kammer steht eine gewaltige Waage. Auf einer Schale ruht ein Krug mit einem Herz darauf.',
+  auftrag: 'Die Tür dieser Kammer hängt an der großen Waage – bring sie ins Gleichgewicht. Dafür brauchst du die richtigen Gewichte; die Wandmalerei zeigt dir den Weg zur ersten Truhe.',
+  outro: 'Die Waage kommt zur Ruhe, das Seil spannt sich, die Tür hebt sich. Dahinter: die Sargkammer der Sonnenkönigin.',
   env: TOMB_ENV({ lights: [{ pos: [0, 3.2, 0], color: '#ff9a40', intensity: 4.5, dist: 11, shadow: true }] }),
   items: {
     fackel: { name: 'Fackel', icon: 'fackel', desc: 'Eine brennende Fackel.' },
@@ -323,7 +329,7 @@ const waage = {
       code: ['ankh', 'schlange', 'auge', 'skarabaeus'],
       clues: ['spuren'],
       style: 'stone',
-      solve: [['give', 'gewicht3'], ['give', 'gewicht6'], ['sound', 'stone'], ['say', 'Die Truhe öffnet sich: zwei Bronzegewichte!']],
+      solve: [['give', 'gewicht3'], ['give', 'gewicht6'], ['sound', 'stone'], ['say', 'Die Truhe öffnet sich: zwei Bronzegewichte! Ob sie allein die Waage ins Gleichgewicht bringen?']],
     },
     waage: {
       type: 'subset',
@@ -423,6 +429,8 @@ const sargkammer = {
   id: 'c3r4',
   title: 'Die Sargkammer',
   intro: 'Ein goldener Sarkophag, ein Sternenhimmel an der Decke – und durch einen schmalen Schacht fällt ein einzelner Sonnenstrahl.',
+  auftrag: 'Der einzige Ausweg führt über den Sonnenaltar. Dazu musst du das Geheimnis der Königin lüften – die Notizen der Professorin am Boden helfen beim Start.',
+  outro: 'Licht flutet die Kammer, und ein Gang öffnet sich hinaus in die Wüste. Am Ende glaubst du eine vertraute Stimme zu hören.',
   env: TOMB_ENV({
     size: [7.0, 7.0, 4.2],
     wall: { type: 'painted', base: '#c9a878', accent: '#2a6a7a' },
@@ -461,7 +469,7 @@ const sargkammer = {
       code: ['pavian', 'schakal', 'mensch', 'falke'],
       clues: ['notiz', 'nische'],
       style: 'stone',
-      solve: [['give', 'spiegel'], ['sound', 'stone'], ['say', 'Ein Klicken – hinter den Krügen öffnet sich ein Fach. Darin: ein polierter Bronzespiegel.']],
+      solve: [['give', 'spiegel'], ['sound', 'stone'], ['say', 'Ein Klicken – hinter den Krügen öffnet sich ein Fach. Darin: ein polierter Bronzespiegel. Am Spiegelgestell unter dem Lichtschacht ist eine Halterung frei.']],
     },
     spiegel: { type: 'beam', title: 'Spiegel ausrichten', level: BEAM_LEVEL, clues: [], solve: [['set', 'licht'], ['sound', 'chime'], ['say', 'Der Sonnenstrahl springt von Spiegel zu Spiegel und trifft die goldene Scheibe. An der Wand erscheint im Licht eine Kartusche!']] },
     sarg: { type: 'dial', title: 'Sarkophag – Name der Königin', wheels: 4, alphabet: LETTERS, code: 'NFRT', clues: ['kartusche', 'zeichen'], style: 'stone', solve: [['give', 'sonnenherz'], ['sound', 'stone'], ['say', 'Mit einem tiefen Seufzen hebt sich der Deckel. Auf der Brust der Königin liegt ein goldenes Herz – das Sonnenherz!']] },
@@ -516,8 +524,8 @@ export default {
   prolog: [
     'Tal der Könige, Ägypten, im Jahr 1923.',
     'Als Assistenz von Professorin Edith Marlow hast du das verschollene Grab der Königin Neferet gefunden – der „Sonnenkönigin“. Die Professorin ist schon am Morgen vorausgegangen und nicht zurückgekehrt.',
-    'Du folgst ihr mit einer Laterne in die Tiefe. Da bebt der Boden. Hinter dir stürzt der Gang ein.',
-    'Der einzige Weg hinaus führt weiter hinein …',
+    'Du folgst ihr in die Tiefe. Da bebt der Boden. Hinter dir stürzt der Gang ein – und deine Laterne zerbricht.',
+    'Der einzige Weg hinaus führt weiter hinein – durch die Steintür vor dir …',
   ],
   epilog: 'Am Ende des Gangs wartet Professorin Marlow – staubig, aber wohlauf. „Ich wusste, dass du die Rätsel der Königin lösen würdest!“ Gemeinsam tretet ihr hinaus in die Abendsonne. Das Grab der Sonnenkönigin hat sein Geheimnis preisgegeben.',
   rooms: [vorraum, halle, waage, sargkammer],

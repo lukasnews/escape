@@ -3,6 +3,7 @@ import { F, svg, text, esc, I } from './art.js';
 import { beamWeg } from './beam.js';
 import { addIcons, ico, pickup, search, looker, locked, gate, gateSolve, EXIT_FX, hint } from './kit.js';
 
+const gateWeiter = (flag, msg, nudge, exitMsg, sound = 'door') => [['if', flag, [['say', msg], ...EXIT_FX(exitMsg, sound)], [['say', `${msg} ${nudge}`]]]];
 const INK = '#2a2018';
 const CAVE_ENV = (extra = {}) => ({
   size: [6.2, 6.2, 3.4],
@@ -61,6 +62,8 @@ const tropfstein = {
   id: 'c17r1',
   title: 'Der Tropfsteinsaal',
   intro: 'Wasser tropft von unzähligen Stalaktiten, jeder Tropfen hallt. Der Weg zurück ist eingestürzt. Am anderen Ende des Saals klafft eine Felsspalte, stockfinster – irgendwo da unten rauscht Wasser.',
+  auftrag: 'Steig durch die Felsspalte hinab in die Tiefe – dafür brauchst du Seil, Haken und Licht. Ein Blick auf die Höhlenmalerei an der Wand lohnt sich.',
+  outro: 'Am Fuß der Spalte zieht sich ein schmaler Gang weiter, aus dem ein violettes Schimmern dringt. Du folgst ihm in eine Grotte voller Kristalle.',
   env: CAVE_ENV({ lights: [{ pos: [0, 3.0, 0], color: '#a0c0ff', intensity: 1.8, dist: 9, shadow: true }, { pos: [1.8, 1.2, -2.0], color: '#60f0e0', intensity: 1.4, dist: 4 }] }),
   items: {
     grubenlampe: { name: 'Grubenlampe', icon: 'grubenlampe', desc: 'Leer. Kein Öl, kein Docht.' },
@@ -77,9 +80,9 @@ const tropfstein = {
   ],
   locks: {
     tropfen: { type: 'sequence', mode: 'buttons', title: 'Die klingenden Tropfsteine', length: 4, buttons: [['blau', '#3a6ac8'], ['gelb', '#e0b030'], ['rot', '#c83a2a'], ['gruen', '#3a9a4a']].map(([id, c]) => tSym(id, c)), code: TROPF_CODE, clues: ['hoehlenbild'],
-      solve: [['give', 'leuchtkristall'], ['sound', 'chime'], ['say', 'Die vier Töne verschmelzen zu einem Akkord. Ein Kristall löst sich aus der Decke und fällt dir genau in die Hand – er glimmt türkis.']] },
+      solve: [['give', 'leuchtkristall'], ['sound', 'chime'], ['say', 'Die vier Töne verschmelzen zu einem Akkord. Ein Kristall löst sich aus der Decke und fällt dir genau in die Hand. Er glimmt türkis – hell genug, um damit Licht ins Dunkel zu bringen.']] },
     rucksack: { type: 'keypad', title: 'Rucksackschloss', length: 4, code: EXPEDITION, clues: ['tagebuch', 'ritzung'],
-      solve: [['give', 'seil'], ['give', 'haken'], ['sound', 'unlock'], ['say', 'Das Schloss klickt. Im Rucksack: ein Bergseil und ein Kletterhaken.']] },
+      solve: [['give', 'seil'], ['give', 'haken'], ['sound', 'unlock'], ['say', 'Das Schloss klickt. Im Rucksack: ein Bergseil und ein Kletterhaken – Dr. Hartmanns Ausrüstung für den Abstieg.']] },
   },
   objects: [
     { id: 'spalte', name: 'Felsspalte', prop: 'boulders', at: { wall: 0, x: 0, z: 0.4 }, p: { n: 6, r: 0.4, w: 2.2, color: '#3a3440' }, rules: [
@@ -96,7 +99,7 @@ const tropfstein = {
     locked('rucksack', 'Rucksack', 'chest', { wall: 3, x: 0.6, z: 0.3 }, 'rucksack', 'Leer.', { color: '#6a5a3a' }),
     looker('tagebuch', 'Tagebuch', 'book', { wall: 3, x: 1.6, y: 0.62, z: 0.4 }, 'tagebuch', { color: '#5a3a2a' }),
     { prop: 'rock', at: { wall: 3, x: 1.6, z: 0.4 }, p: { r: 0.35, flat: true, color: '#4a4250' } },
-    pickup('lampe', 'Grubenlampe', 'lantern', { wall: 2, x: 2.0, y: 0, z: 0.4 }, 'grubenlampe', 'Eine alte Grubenlampe. Leer – kein Öl, kein Docht.'),
+    pickup('lampe', 'Grubenlampe', 'lantern', { wall: 2, x: 2.0, y: 0, z: 0.4 }, 'grubenlampe', 'Eine alte Grubenlampe. Leer – kein Öl, kein Docht. Vielleicht findet sich etwas anderes, das leuchtet.'),
     { prop: 'glowpool', at: { wall: 2, x: -1.8, z: 1.0 }, p: { r: 0.6, color: '#40c0d0' } },
     { prop: 'mushrooms', at: { wall: 3, x: -2.2, z: 0.3 }, p: { n: 5, glow: true, color: '#80e0ff' } },
   ],
@@ -131,16 +134,18 @@ const grotte = {
   id: 'c17r2',
   title: 'Die Kristallgrotte',
   intro: 'Überall wachsen Kristalle aus dem Fels – violett, grün, honiggelb. Ein Lichtstrahl fällt durch einen Riss in der Decke. Gegenüber: ein Tor aus reinem Quarz, in dessen Mitte ein dunkles Auge sitzt.',
+  auftrag: 'Öffne das Quarztor: Es braucht einen Schlüssel und Licht in seinem dunklen Auge. Das Fundbuch neben den vier Sockeln ist ein guter Anfang.',
+  outro: 'Hinter dem Tor fällt der Gang sanft ab. Das Plätschern wird lauter, bis du am Ufer eines unterirdischen Sees stehst.',
   env: CAVE_ENV({ wall: { type: 'cave', base: '#3a3450' }, ambient: 0.2, lights: [{ pos: [0, 3.0, 0], color: '#c8a0ff', intensity: 2.0, dist: 9, shadow: true }, { pos: [-2.0, 1.2, 1.6], color: '#60ffb0', intensity: 1.2, dist: 4 }, { pos: [2.0, 1.2, 1.6], color: '#ff80c0', intensity: 1.0, dist: 4 }] }),
   items: { uvlampe: { name: 'UV-Lampe', icon: 'uvlampe', desc: 'Eine kleine Lampe mit violettem Licht.' }, kristallschluessel: { name: 'Kristallschlüssel', icon: 'kristallschluessel', desc: 'Geschliffen aus violettem Quarz.' } },
   views: { fundbuch: { title: 'Fundbuch', svg: fundbuch }, grottenwand: { title: 'Glatte Felswand', svg: grottenwand(false), reveal: { item: 'uvlampe', mode: 'uv', svg: grottenwand(true), label: 'UV-Lampe benutzen' } } },
   locks: {
     sockel: { type: 'connect', title: 'Die vier Sockel – welcher Stein gehört wohin?', left: SOCKEL.map((k) => ({ id: 's_' + k, label: MINERALE[k][0], svg: sockelSvg(k) })), right: STEIN_ORDER.map((k) => ({ id: k, label: 'Kristall', svg: kristallSvg(k) })), code: SOCKEL, clues: ['fundbuch'],
-      solve: [['give', 'uvlampe'], ['sound', 'chime'], ['say', 'Als der letzte Stein auf seinem Sockel liegt, öffnet sich zwischen ihnen eine Mulde. Darin liegt die UV-Lampe eines früheren Forschers.']] },
+      solve: [['give', 'uvlampe'], ['sound', 'chime'], ['say', 'Als der letzte Stein auf seinem Sockel liegt, öffnet sich zwischen ihnen eine Mulde. Darin liegt die UV-Lampe eines früheren Forschers. Was sie wohl sichtbar macht?']] },
     schatulle: { type: 'keypad', title: 'Steinschatulle', length: 3, code: UV_CODE, clues: ['grottenwand+'],
-      solve: [['give', 'kristallschluessel'], ['sound', 'unlock'], ['say', 'Der Deckel gleitet zur Seite. Auf Samt liegt ein Schlüssel aus violettem Quarz.']] },
+      solve: [['give', 'kristallschluessel'], ['sound', 'unlock'], ['say', 'Der Deckel gleitet zur Seite. Auf Samt liegt ein Schlüssel aus violettem Quarz – aus demselben Stein wie das Tor.']] },
     strahl: { type: 'beam', title: 'Kristallspiegel – lenke das Licht ins Auge des Tores', level: STRAHL_LEVEL, clues: [],
-      solve: gateSolve('tor_licht', 'Das Licht trifft das Auge des Tores – es beginnt zu glühen.', 'Das Quarztor schwingt auf. Dahinter hörst du Wasser plätschern.') },
+      solve: gateWeiter('tor_licht', 'Das Licht trifft das Auge des Tores – es beginnt zu glühen.', 'Jetzt fehlt nur noch der Schlüssel im Schloss.', 'Das Quarztor schwingt auf. Dahinter hörst du Wasser plätschern.') },
   },
   objects: [
     gate({ id: 'tor', name: 'Quarztor', prop: 'door', at: { wall: 0, x: 0 }, p: { style: 'stone', color: '#b8b0d8', deco: 'keyhole' }, lock: 'strahl', item: 'kristallschluessel', flag: 'tor_licht',
@@ -159,7 +164,7 @@ const grotte = {
   ],
   hints: [
     hint('ok:sockel', 'Vier Sockel mit Namen, vier Kristalle ohne.', 'Im Fundbuch steht, woran man jeden Stein erkennt – Farbe und Anzahl der Ecken.', 'Smaragd: grünes Achteck, Citrin: gelbes Dreieck, Amethyst: violettes Sechseck, Rubin: rotes Viereck.'),
-    hint('ok:schatulle', 'Die glatte Felswand wirkt leer …', 'Mit der UV-Lampe aus der Sockelmulde siehst du mehr.', 'Die Wand zeigt 582.'),
+    hint('ok:schatulle', 'Die glatte Felswand wirkt leer …', 'Mit der UV-Lampe aus der Sockelmulde siehst du mehr.', 'Die Wand zeigt 582 – gib den Code an der Steinschatulle ein.'),
     hint('ok:strahl', 'Das Auge des Quarztores braucht Licht.', 'Klicke auf die Kristallspiegel und drehe sie, bis der Strahl das Auge trifft.', beamWeg(STRAHL_LEVEL)),
     hint('tor_licht', 'Der Kristallschlüssel gehört ins Quarztor.', 'Er öffnet das Schloss in der Mitte des Tores.', 'Benutze den Kristallschlüssel am Quarztor.'),
   ],
@@ -172,12 +177,12 @@ const grotte = {
 const NACHT = '101010101'.split('');
 const PILZ_CODE = NACHT.map((b) => (b === '1' ? '0' : '1')).join('');
 const pilzbild = fels(700, 620, `<text x="350" y="56" font-family="${F.hand}" font-size="28" text-anchor="middle" fill="#e8e0f0">Die Pilze bei Nacht</text>
-  ${NACHT.map((b, i) => { const x = 170 + (i % 3) * 180, y = 170 + Math.floor(i / 3) * 160; return `<g transform="translate(${x} ${y})">${b === '1' ? '<circle r="60" fill="#60f0ff" opacity="0.35"/>' : ''}<path d="M-50 0 Q0 -70 50 0 Z" fill="${b === '1' ? '#80f8ff' : '#5a5260'}"/><rect x="-10" y="0" width="20" height="44" fill="${b === '1' ? '#c0f8ff' : '#6a6270'}"/></g>`; }).join('')}`);
+  ${NACHT.map((b, i) => { const x = 170 + (i % 3) * 180, y = 170 + Math.floor(i / 3) * 160; return `<g transform="translate(${x} ${y})">${b === '1' ? '<circle r="60" fill="#60f0ff" opacity="0.35"/>' : ''}<path d="M-50 0 Q0 -70 50 0 Z" fill="${b === '1' ? '#80f8ff' : '#2e2836'}" stroke="${b === '1' ? 'none' : '#8a8098'}" stroke-width="2"/><rect x="-10" y="0" width="20" height="44" fill="${b === '1' ? '#c0f8ff' : '#3a3442'}" stroke="${b === '1' ? 'none' : '#8a8098'}" stroke-width="2"/></g>`; }).join('')}`);
 const pilzregel = papier(640, 360, zeilen(['Die Leuchtpilze sind seltsam:', 'Was nachts leuchtet, schläft am Tag –', 'und was nachts schläft, leuchtet am Tag.', '', 'Der Steg erscheint nur, wenn die Pilze', 'so leuchten wie am Tag.'], 40, 70, 26));
 const LADUNG = [['Proviant', 7], ['Werkzeugkiste', 12], ['Steinproben', 18], ['Zelt', 9], ['Kocher', 15]];
 const FLOSS_ZIEL = 40;
 const FLOSS_SET = ['Proviant', 'Steinproben', 'Kocher'];
-const flossschild = papier(560, 340, `${zeilen(['Dieses Floß trägt genau', `${FLOSS_ZIEL} kg Ladung – keinen Gramm mehr,`, 'aber auch nicht weniger,', 'sonst kippt es in der Strömung.'], 280, 80, 27, { anchor: 'middle' })}`);
+const flossschild = papier(560, 340, `${zeilen(['Dieses Floß trägt genau', `${FLOSS_ZIEL} kg Ladung – kein Gramm mehr,`, 'aber auch nicht weniger,', 'sonst kippt es in der Strömung.'], 280, 80, 27, { anchor: 'middle' })}`);
 const lastzettel = papier(560, 420, `${zeilen(['Gepäckliste (Gewichte):', ''], 40, 70, 28)}${LADUNG.map(([n, kg], i) => `<text x="60" y="${170 + i * 46}" font-family="${F.hand}" font-size="28" fill="${INK}">${n}</text><text x="500" y="${170 + i * 46}" font-family="${F.hand}" font-size="28" text-anchor="end" fill="${INK}">${kg} kg</text>`).join('')}`);
 const pk = (n) => 'last_' + n.toLowerCase().replace(/[^a-z]/g, '');
 const lastIcon = (col) => I(`<rect x="12" y="20" width="40" height="32" rx="4" fill="${col}" stroke="#2a2a2a" stroke-width="3"/><path d="M24 20 V14 H40 V20" stroke="#2a2a2a" stroke-width="3" fill="none"/>`);
@@ -187,6 +192,8 @@ const pilzsee = {
   id: 'c17r3',
   title: 'Der Pilzsee',
   intro: 'Ein unterirdischer See, still wie Glas. Am Ufer wachsen Pilze, so groß wie Schirme – einige glimmen, andere nicht. Ein Floß liegt vertäut, das Gepäck einer Expedition daneben.',
+  auftrag: 'Überquere den See mit dem Floß – richtig beladen und mit einem Ruder. Das Wandbild der Leuchtpilze verrät, dass am Ufer mehr verborgen ist, als man sieht.',
+  outro: 'Die Strömung trägt dich durch einen langen Tunnel, bis das Floß in einer gewaltigen Kuppel strandet. Ein rotes Pulsieren erfüllt die Luft.',
   env: CAVE_ENV({ size: [6.6, 6.6, 3.6], wall: { type: 'cave', base: '#2e3a48' }, floor: { type: 'stonefloor', base: '#2a3038' }, fog: '#06101a', ambient: 0.18, particles: 'spores', lights: [{ pos: [0, 3.0, 0], color: '#80c0ff', intensity: 1.8, dist: 10, shadow: true }, { pos: [-2.2, 1.0, 0], color: '#60f0ff', intensity: 1.4, dist: 4 }] }),
   items: { ruder: { name: 'Ruder', icon: 'ruder', desc: 'Ein Paddel aus hellem Holz.' }, ...Object.fromEntries(LADUNG.map(([n, kg]) => [pk(n), { name: n, icon: pk(n), desc: `Wiegt ${kg} kg.` }])) },
   views: { pilzbild: { title: 'Wandbild', svg: pilzbild }, pilzregel: { title: 'Notiz', svg: pilzregel }, flossschild: { title: 'Schild am Floß', svg: flossschild }, lastzettel: { title: 'Gepäckliste', svg: lastzettel } },
@@ -194,7 +201,7 @@ const pilzsee = {
     pilze: { type: 'switches', title: 'Die Leuchtpilze', rows: 3, cols: 3, look: 'rune', cells: Array(9).fill('🍄'), code: PILZ_CODE, clues: ['pilzbild', 'pilzregel'], hint: 'Bringe die richtigen Pilze zum Leuchten.',
       solve: [['give', 'ruder'], ['sound', 'chime'], ['say', 'Die Pilze strahlen auf. Aus dem flachen Wasser taucht ein Steg aus Kalkstein auf – an seinem Ende lehnt ein Ruder.']] },
     floss: { type: 'subset', title: 'Das Floß beladen', unit: 'kg', target: FLOSS_ZIEL, weights: LADUNG.map(([n, kg]) => ({ item: pk(n), value: kg })), code: FLOSS_SET.map(pk), needItems: FLOSS_SET.map(pk), clues: ['flossschild', 'lastzettel'],
-      solve: [...FLOSS_SET.map((n) => ['take', pk(n)]), ['sound', 'unlock'], ['say', 'Das Floß liegt gerade im Wasser, kein bisschen schief.'], ['if', 'has:ruder', [['say', 'Das Floß liegt gerade im Wasser. Jetzt fehlt nur … ah, das Ruder hast du ja schon. Steig ein!']]]] },
+      solve: [...FLOSS_SET.map((n) => ['take', pk(n)]), ['sound', 'unlock'], ['if', 'has:ruder', [['say', 'Das Floß liegt gerade im Wasser, kein bisschen schief. Das Ruder hast du ja schon – steig ein!']], [['say', 'Das Floß liegt gerade im Wasser, kein bisschen schief. Jetzt fehlt nur noch etwas zum Rudern.']]]] },
   },
   objects: [
     { id: 'floss', name: 'Floß', prop: 'box', at: { wall: 0, x: 0, y: 0, z: 1.0 }, p: { w: 1.6, h: 0.18, d: 1.0, color: '#7a5a3a' }, rules: [
@@ -252,14 +259,16 @@ const herz = {
   id: 'c17r4',
   title: 'Das Kristallherz',
   intro: 'Das Floß strandet in einer gewaltigen Kuppel. In ihrer Mitte schwebt – so scheint es – ein Kristall von der Größe eines Hauses und pulsiert in langsamem Rot. Dahinter: ein Tunnel aus Licht. Der Ausgang?',
+  auftrag: 'Öffne das Lichttor hinter dem großen Kristall – es verlangt ein Wort und etwas Herzförmiges. Fang beim Steintisch mit den Geoden an.',
+  outro: 'Das Licht verblasst hinter dir, kühle Bergluft weht dir entgegen. Die Höhle hat dich gehen lassen.',
   env: CAVE_ENV({ size: [7.0, 7.0, 4.0], wall: { type: 'cave', base: '#3a2a40' }, ambient: 0.22, particles: 'spores', lights: [{ pos: [0, 3.4, 0], color: '#ff80a0', intensity: 2.2, dist: 10, shadow: true }, { pos: [0, 1.4, -2.2], color: '#ffe0f0', intensity: 1.6, dist: 5 }] }),
   items: { herzkristall: { name: 'Herzkristall', icon: 'herzkristall', desc: 'Warm und pulsierend.' } },
   views: { geodentafel: { title: 'Steintafel', svg: geodenTafel }, regenbogen: { title: 'Wandbild', svg: regenbogenTafel }, ...Object.fromEntries(SPEKTRUM.map((s) => ['k_' + s[0], { title: 'Kristall', svg: kristallLetter(s) }])) },
   locks: {
     geoden: { type: 'connect', title: 'Geoden – welche Hälften gehören zusammen?', left: LINKS_ORDER.map((k) => ({ id: 'l_' + k, label: 'linke Hälfte', svg: geodeHalb(k, false, GEODE_FARBEN[k]) })), right: RECHTS_ORDER.map((k) => ({ id: k, label: 'rechte Hälfte', svg: geodeHalb(k, true, GEODE_FARBEN[k]) })), code: LINKS_ORDER, clues: ['geodentafel'],
-      solve: [['give', 'herzkristall'], ['sound', 'chime'], ['say', 'Klick – klick – klick – klick. Die vier Geoden schließen sich. Aus der Mitte des Tisches steigt ein kleiner, warmer Kristall in Herzform.']] },
+      solve: [['give', 'herzkristall'], ['sound', 'chime'], ['say', 'Klick – klick – klick – klick. Die vier Geoden schließen sich. Aus der Mitte des Tisches steigt ein kleiner, warmer Kristall in Herzform – genau so groß wie die Mulde im Lichttor.']] },
     wort: { type: 'text', title: 'Lichttor – das Wort des Lichts', length: WORT.length, code: WORT, clues: ['regenbogen', ...SPEKTRUM.map((s) => 'k_' + s[0])],
-      solve: gateSolve('herz_wort', 'Die Buchstaben leuchten auf.', 'Der große Kristall pulsiert, dann strahlt er weiß. Der Tunnel aus Licht öffnet sich – und du trittst hinaus in die Morgensonne über den Bergen.') },
+      solve: gateWeiter('herz_wort', 'Die Buchstaben leuchten auf.', 'Doch in der Mitte des Tores fehlt noch etwas Herzförmiges.', 'Der große Kristall pulsiert, dann strahlt er weiß. Der Tunnel aus Licht öffnet sich – und du trittst hinaus in die Morgensonne über den Bergen.') },
   },
   objects: [
     gate({ id: 'lichttor', name: 'Lichttor', prop: 'door', at: { wall: 0, x: 0 }, p: { style: 'stone', color: '#d8c8e8', deco: 'letters' }, lock: 'wort', item: 'herzkristall', flag: 'herz_wort',
@@ -275,8 +284,8 @@ const herz = {
   ],
   hints: [
     hint('ok:geoden', 'Auf dem Steintisch liegen Geodenhälften.', 'Die Muster setzen sich über den Bruch hinweg fort – Wellen zu Wellen, Ringe zu Ringen.', 'Ringe → Ringe, Punkte → Punkte, Wellen → Wellen, Zacken → Zacken.'),
-    hint('ok:wort', 'Fünf leuchtende Kristalle tragen je einen Buchstaben.', 'Das Wandbild zeigt, wie Licht sich im Prisma bricht: rot, orange, gelb, grün, blau.', 'Rot S, Orange O, Gelb N, Grün N, Blau E.'),
-    hint('herz_wort', 'Der Herzkristall …', 'gehört in die Mulde des Lichttors.', 'Benutze ihn am Tor.'),
+    hint('ok:wort', 'Fünf leuchtende Kristalle tragen je einen Buchstaben.', 'Das Wandbild zeigt, wie Licht sich im Prisma bricht: rot, orange, gelb, grün, blau.', 'Rot S, Orange O, Gelb N, Grün N, Blau E – das Wort lautet SONNE.'),
+    hint('herz_wort', 'Der Herzkristall …', 'gehört in die Mulde des Lichttors.', 'Benutze den Herzkristall am Lichttor.'),
   ],
   solution: [['click', 'geodentafel'], ['click', 'geodentisch'], ['code', 'geoden', LINKS_ORDER], ['use', 'herzkristall', 'lichttor'], ['click', 'regenbogen'], ...SPEKTRUM.map((s) => ['click', 'k_' + s[0]]), ['click', 'lichttor'], ['code', 'wort', WORT]],
 };
@@ -293,7 +302,7 @@ export default {
   prolog: [
     'Ein Bergdorf in den Alpen. Der alte Hirte erzählt von einer Höhle, in der „die Steine singen“. Niemand, der hineinging, hat je verraten, was er dort sah.',
     'Du findest den Eingang hinter einem Wasserfall. Kaum bist du drin, rumpelt es hinter dir – Steinschlag. Der Rückweg ist versperrt.',
-    'Bleibt nur ein Weg: tiefer hinein. Dorthin, wo es zu leuchten scheint.',
+    'Bleibt nur ein Weg: tiefer hinein. Dorthin, wo es zu leuchten scheint – in einen Saal voller klingender Tropfsteine.',
   ],
   epilog: 'Du stehst auf einer Alm, die Morgensonne im Gesicht. Hinter dir schließt sich der Fels lautlos. In deiner Tasche glimmt noch ein kleiner Splitter – türkis wie der erste Kristall. Die Steine singen wirklich. Man muss nur zuhören.',
   rooms: [tropfstein, grotte, pilzsee, herz],

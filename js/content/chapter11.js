@@ -17,7 +17,7 @@ const SPACE_ENV = (extra = {}) => ({
 });
 const INK = '#0a1a2a';
 const screen = (w, h, inner, title = '') => svg(w, h, `<rect width="${w}" height="${h}" fill="#06121e"/><rect x="8" y="8" width="${w - 16}" height="${h - 16}" fill="none" stroke="#2a8ad0" stroke-width="3"/>${title ? `<text x="${w / 2}" y="56" font-family="${F.mono}" font-size="30" text-anchor="middle" fill="#6ad0ff">${esc(title)}</text>` : ''}${inner}`);
-const mono = (lines, x, y, opts = {}) => text(lines.map(esc), { x, y, size: opts.size || 26, font: F.mono, color: opts.color || '#a8e8ff', lh: opts.lh || 1.45, anchor: opts.anchor || 'start' });
+const mono = (lines, x, y, opts = {}) => text(lines.map(esc), { x, y, size: opts.size || 26, font: F.mono, color: opts.color || '#a8e8ff', lh: opts.lh || 1.45, anchor: opts.anchor || 'start', style: 'style="white-space:pre"' });
 
 addIcons({
   greifzange: I(`<path d="M10 54 L36 28" stroke="#8a9098" stroke-width="6" stroke-linecap="round"/><path d="M36 28 L52 10 M36 28 L56 24" stroke="#d8a030" stroke-width="5" stroke-linecap="round"/>`),
@@ -43,12 +43,14 @@ const kryodeck = {
   id: 'c11r1',
   title: 'Das Kryodeck',
   intro: 'Zischend öffnet sich deine Kälteschlafkapsel. Rotes Notlicht, Frost an den Wänden. Die anderen Kapseln sind leer. Eine Energiezelle schwebt in der Schwerelosigkeit unter der Decke.',
+  auftrag: 'Raus aus dem Kryodeck: Das Schott braucht Strom und einen Notöffnungscode. Durchsuche zuerst deine eigene Kapsel.',
+  outro: 'Das Schott zischt hinter dir zu. Ein schmaler Gang führt zur Messe – vielleicht findest du dort Spuren der Crew.',
   env: SPACE_ENV({ ambient: 0.16, lights: [{ pos: [0, 2.4, 0], color: '#ff6a6a', intensity: 2.2, dist: 8, shadow: true }, { pos: [0, 2.0, 1.6], color: '#8ac8ff', intensity: 1.0, dist: 5 }] }),
   items: { greifzange: { name: 'Greifzange', icon: 'greifzange', desc: 'Eine Teleskop-Greifzange.' }, energiezelle: { name: 'Energiezelle', icon: 'energiezelle', desc: 'Voll geladen. Sie summt leise.' } },
   views: { kryoprotokoll: { title: 'Kryo-Protokoll', svg: kryoprotokoll } },
   locks: {
     schott: { type: 'keypad', title: 'Notöffnung Schott', length: 4, code: WECK, clues: ['kryoprotokoll'], style: 'station',
-      solve: gateSolve('zelle_drin', 'Das Tastenfeld leuchtet grün.', 'Mit einem Zischen gleitet das Schott auf.', 'hiss') },
+      solve: gateSolve('zelle_drin', 'Das Tastenfeld leuchtet grün – der Code stimmt. Doch das Notstromfach ist leer, das Schott rührt sich nicht.', 'Mit einem Zischen gleitet das Schott auf.', 'hiss') },
   },
   objects: [
     gate({ id: 'schott', name: 'Schott', prop: 'door', at: { wall: 0, x: 1.0 }, p: { style: 'metal', deco: 'keypad', w: 1.2 }, lock: 'schott', item: 'energiezelle', flag: 'zelle_drin',
@@ -82,7 +84,7 @@ const kryodeck = {
 const tablet = screen(700, 460, `${mono(['Persönliches Logbuch – Kpt. Varela', '', 'Neues Passwort für MIRA gesetzt:', 'der Name meiner treuen Begleiterin.', 'Sie wartet zu Hause auf mich', '– und auf ihre Leckerlis.'], 50, 110, { size: 26 })}`, 'TABLET');
 const hundefoto = svg(600, 460, `<rect width="600" height="460" fill="#f4f0e8"/><rect x="24" y="24" width="552" height="340" fill="#8ac0e8"/><path d="M24 300 Q300 250 576 300 V364 H24 Z" fill="#5a9a4a"/>
   <ellipse cx="300" cy="270" rx="110" ry="60" fill="#c89050"/><circle cx="390" cy="210" r="50" fill="#c89050"/><ellipse cx="372" cy="178" rx="16" ry="34" fill="#8a5a2a" transform="rotate(-20 372 178)"/><ellipse cx="414" cy="182" rx="16" ry="34" fill="#8a5a2a" transform="rotate(20 414 182)"/><circle cx="378" cy="206" r="5" fill="#111"/><circle cx="404" cy="206" r="5" fill="#111"/><ellipse cx="392" cy="228" rx="10" ry="7" fill="#111"/>
-  <path d="M352 248 Q392 266 430 248" stroke="#d02a2a" stroke-width="8" fill="none"/><circle cx="392" cy="270" r="15" fill="#e8c040" stroke="#8a6a10" stroke-width="2"/><text x="392" y="276" font-family="${F.sans}" font-size="9" font-weight="700" text-anchor="middle" fill="#3a2a08">KOMET</text>
+  <path d="M352 248 Q392 266 430 248" stroke="#d02a2a" stroke-width="8" fill="none"/><ellipse cx="392" cy="276" rx="34" ry="20" fill="#e8c040" stroke="#8a6a10" stroke-width="2"/><text x="392" y="283" font-family="${F.sans}" font-size="17" font-weight="700" text-anchor="middle" fill="#3a2a08">KOMET</text>
   ${[[210, 320], [390, 320]].map(([x, y]) => `<rect x="${x - 10}" y="${y - 30}" width="20" height="50" fill="#c89050"/>`).join('')}
   <text x="300" y="420" font-family="${F.hand}" font-size="34" text-anchor="middle" fill="#2a2a3a">Meine Beste! ♥</text>`);
 const leckplan = typed(['WARTUNG – MESSE', '', 'Bei Druckverlust:', '1. Flicken aus dem Werkzeugkoffer', '2. mit Raumkleber bestreichen', '3. auf das Leck pressen'], { w: 600, size: 24 });
@@ -91,6 +93,8 @@ const messe = {
   id: 'c11r2',
   title: 'Die Messe',
   intro: 'Die Messe der Crew: halb gegessene Mahlzeiten schweben über den Tischen. Irgendwo zischt ein Leck. Das Schott nach vorn reagiert nicht – die Bordintelligenz MIRA verlangt ein Passwort.',
+  auftrag: 'Das Schott nach vorn öffnet sich nur mit dem Passwort der Kapitänin – und nur, wenn der Druck stabil ist. Auf dem Tisch liegt ihr Tablet.',
+  outro: 'Hinter dem Schott wird es still und kalt. Eine Leiter führt hinab in den Maschinenraum – zum Herz der Kassiopeia.',
   env: SPACE_ENV({ wall: { type: 'panels', base: '#d8d4cc' }, lights: [{ pos: [0, 2.4, 0], color: '#fff4e0', intensity: 2.6, dist: 8, shadow: true }] }),
   items: { flicken: { name: 'Dichtungsflicken', icon: 'flicken', desc: 'Ein Flicken aus Spezialgewebe.' }, kleber: { name: 'Raumkleber', icon: 'kleber', desc: 'Eine Tube Raumkleber.' }, dichtung: { name: 'Flicken mit Kleber', icon: 'dichtung', desc: 'Bereit zum Aufpressen.' } },
   views: { tablet: { title: 'Tablet der Kapitänin', svg: tablet }, hundefoto: { title: 'Foto am Kühlschrank', svg: hundefoto }, leckplan: { title: 'Wartungshinweis', svg: leckplan } },
@@ -109,7 +113,7 @@ const messe = {
     looker('tablet', 'Tablet', 'paper', { wall: 1, x: 0.4, y: 0.82, z: 0.6 }, 'tablet', { flat: true, w: 0.3, h: 0.2, svg: tablet }),
     { prop: 'table', at: { wall: 1, x: 0.4, z: 0.3 }, p: { w: 1.2, d: 0.7, h: 0.78, metal: true, color: '#8a8e96' } },
     { prop: 'mug', at: { wall: 1, x: 0.8, y: 0.78, z: 0.6 } },
-    { id: 'kuehlschrank', name: 'Kühlschrank', prop: 'fridge', at: { wall: 2, x: -1.4, z: 0.05 }, p: { open: 'got_kleberfach' }, rules: [{ do: [['view', 'hundefoto'], ['say', 'Am Kühlschrank klebt ein Foto. Darin: nur Algenpudding.']] }] },
+    { id: 'kuehlschrank', name: 'Kühlschrank', prop: 'fridge', at: { wall: 2, x: -1.4, z: 0.05 }, p: { open: 'kuehl_offen' }, rules: [{ do: [['set', 'kuehl_offen'], ['view', 'hundefoto'], ['say', 'Am Kühlschrank klebt ein Foto. Drinnen: nur Algenpudding.']] }] },
     { id: 'schrank', name: 'Vorratsschrank', prop: 'cabinet', at: { wall: 2, x: 0.6, z: 0.05 }, p: { w: 1.0, h: 1.9, d: 0.45, color: '#8a8e96' }, rules: [
       { if: '!got_kleberfach', do: [['set', 'got_kleberfach'], ['give', 'kleber'], ['say', 'Zwischen Notrationen liegt eine Tube Raumkleber.']] },
       { do: [['say', 'Notrationen. Geschmack: „Huhn (ungefähr)“.']] },
@@ -147,7 +151,7 @@ const manometer = (label, v) => svg(300, 300, (() => {
     g += `<path d="M${150 + Math.cos(a) * 125} ${150 + Math.sin(a) * 125} L${150 + Math.cos(a) * 105} ${150 + Math.sin(a) * 105}" stroke="#222" stroke-width="4"/><text x="${150 + Math.cos(a) * 85}" y="${160 + Math.sin(a) * 85}" font-family="${F.sans}" font-size="20" text-anchor="middle" fill="#222">${i}</text>`;
   }
   const a = (-225 + v * 27) * (Math.PI / 180);
-  return g + `<path d="M150 150 L${150 + Math.cos(a) * 110} ${150 + Math.sin(a) * 110}" stroke="#c01a1a" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="150" r="12" fill="#222"/>`;
+  return g + `<path d="M150 150 L${150 + Math.cos(a) * 66} ${150 + Math.sin(a) * 66}" stroke="#c01a1a" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="150" r="12" fill="#222"/>`;
 })());
 const checkliste = typed(['REAKTOR-START – CHECKLISTE', '', '1. Kühlregler A, B, C so einstellen,', '   dass Regler + Anzeige jeweils 10 ergibt.', '2. Zündlaser auf den Fokuskristall', '   ausrichten (Spiegelbank).', '', 'Erst wenn beides stimmt, öffnet', 'sich die Tür zum Hydrodeck.'], { w: 660, size: 24 });
 const FINAL3 = 'Der Reaktor erwacht mit einem tiefen Brummen. Überall flackern Lichter auf – und die Tür zum Hydrodeck gleitet auf.';
@@ -156,6 +160,8 @@ const maschinenraum = {
   id: 'c11r3',
   title: 'Der Maschinenraum',
   intro: 'Der Reaktor der Kassiopeia ist kalt. Ohne ihn keine Energie für den Rest des Schiffs. Neben dem Reaktorkern: eine Spiegelbank für den Zündlaser und drei Kühlregler.',
+  auftrag: 'Ohne Reaktor keine Energie – und die Tür zum Hydrodeck bleibt zu. Am Reaktorkern klebt eine Checkliste.',
+  outro: 'Überall flackern Lichter auf, das Schiff erwacht. Aus der offenen Tür riecht es nach feuchter Erde – das Hydrodeck.',
   env: SPACE_ENV({ size: [6.0, 6.0, 3.2], wall: { type: 'metal', base: '#4a4e56' }, ambient: 0.14, lights: [{ pos: [0, 2.8, 0], color: '#a8c8ff', intensity: 2.0, dist: 9, shadow: true }, { pos: [0, 1.6, -1.6], color: '#40c0ff', intensity: 2.6, dist: 6, when: 'ok:laser&ok:kuehlung' }] }),
   items: {},
   views: { checkliste: { title: 'Checkliste', svg: checkliste }, anzeigeA: { title: 'Anzeige A', svg: manometer('A', ANZEIGEN[0]) }, anzeigeB: { title: 'Anzeige B', svg: manometer('B', ANZEIGEN[1]) }, anzeigeC: { title: 'Anzeige C', svg: manometer('C', ANZEIGEN[2]) } },
@@ -197,7 +203,7 @@ const gaertnerlied = svg(760, 400, (() => {
   let g = `<rect width="760" height="400" fill="#f4f0e4"/><text x="380" y="60" font-family="${F.title}" font-size="32" text-anchor="middle" fill="#1a4a2a">Weckmelodie GÄRTNER-7</text>`;
   for (let i = 0; i < 5; i++) g += `<path d="M60 ${140 + i * 24} H700" stroke="#333" stroke-width="2"/>`;
   const notes = [['D', 0], ['A', 1], ['F', 2], ['D', 3], ['G', 4]];
-  const ypos = { C: 248, D: 236, E: 224, F: 212, G: 200, A: 188, H: 176 };
+  const ypos = { C: 260, D: 248, E: 236, F: 224, G: 212, A: 200, H: 188 };
   notes.forEach(([n, i]) => {
     const x = 170 + i * 110;
     const y = ypos[n];
@@ -213,6 +219,8 @@ const hydrodeck = {
   id: 'c11r4',
   title: 'Das Hydrodeck',
   intro: 'Grünes Licht, Nährstoffröhren, Tomatenranken. Doch eine Pflanze ist völlig außer Kontrolle geraten: Sie hat die Luke zum Frachtraum überwuchert. Daneben steht ein abgeschalteter Gärtnerroboter.',
+  auftrag: 'Eine wuchernde Pflanze blockiert die Luke zum Frachtraum. Schau dir zuerst an, was da eigentlich wächst – und weck den schlafenden Gärtnerroboter.',
+  outro: 'Die Luke fährt hoch. Dahinter liegt eine riesige Halle voller Container – und es riecht nach Rauch.',
   env: SPACE_ENV({ wall: { type: 'panels', base: '#c8d8cc' }, lights: [{ pos: [0, 2.4, 0], color: '#c0ffd0', intensity: 2.6, dist: 8, shadow: true }, { pos: [-1.8, 1.4, 0], color: '#ff40c0', intensity: 0.8, dist: 4 }] }),
   items: { hydrokarte: { name: 'Hydro-Karte', icon: 'hydrokarte', desc: 'Zugangskarte für die Luke.' }, ...Object.fromEntries(FLASCHEN.map((n) => ['fl' + n, { name: `Flasche (${n} ml)`, icon: 'fl' + n, desc: `Entlaubungsmittel, ${n} ml.` }])) },
   views: { laborbuch: { title: 'Laborbuch', svg: laborbuch }, gaertnerlied: { title: 'Notenblatt am Roboter', svg: gaertnerlied }, kudzu: { title: 'Pflanzenschild', svg: kudzuSchild } },
@@ -278,6 +286,8 @@ const frachtraum = {
   id: 'c11r5',
   title: 'Der Frachtraum',
   intro: 'Container türmen sich in der Halle, mit Magnetklammern gesichert. Ein Kabelbrand schwelt direkt vor der Bodenluke zum Funkdeck. Über allem hängt der Ladekran.',
+  auftrag: 'Die Bodenluke zum Funkdeck ist von Containern zugestellt, davor schwelt ein Kabelbrand. Das Frachtmanifest am Terminal ist ein guter Anfang.',
+  outro: 'Du kletterst die Leiter hinab. Unten blinken Funkgeräte – vielleicht erreichst du von hier aus die Erde.',
   env: SPACE_ENV({ size: [6.4, 6.4, 3.4], wall: { type: 'metal', base: '#5a5e66' }, ambient: 0.14, lights: [{ pos: [0, 3.0, 0], color: '#ffe8c0', intensity: 2.2, dist: 10, shadow: true }, { pos: [1.2, 0.6, -1.8], color: '#ff6a1a', intensity: 2.0, dist: 4, when: '!geloescht' }] }),
   items: { nothammer: { name: 'Nothammer', icon: 'nothammer', desc: 'Ein roter Nothammer.' }, loescher: { name: 'Feuerlöscher', icon: 'loescher', desc: 'Ein kleiner Pulverlöscher.' } },
   views: { manifest: { title: 'Frachtmanifest', svg: manifest }, notfallschild: { title: 'Schild am Löscherkasten', svg: notfallschild } },
@@ -324,14 +334,14 @@ const funklog = (uv) => svg(760, 560, `<rect width="760" height="560" fill="${uv
   <text x="380" y="64" font-family="${F.title}" font-size="34" text-anchor="middle" fill="${uv ? '#3a2a6a' : INK}">Funklog – Kassiopeia</text>
   ${uv ? `<text x="380" y="300" font-family="${F.hand}" font-size="64" text-anchor="middle" fill="#c8ff60">Heimatfrequenz: ${FREQ} MHz</text><text x="380" y="380" font-family="${F.hand}" font-size="34" text-anchor="middle" fill="#c8ff60">(nur für Notfälle!)</text>` : text(['Tag 401: Routinemeldung an Erde.', 'Tag 402: keine Antwort.', 'Tag 403: keine Antwort.', 'Tag 404: Kpt. V. hat die Heimatfrequenz', '   „unsichtbar“ notiert. Typisch.'].map(esc), { x: 60, y: 140, size: 30, font: F.hand, color: INK, lh: 1.2 })}`);
 const funkspruch = screen(820, 480, `${mono(['>>> ERDE AN KASSIOPEIA <<<', '', 'ANDOCKCODE FÜR DIE BRÜCKE =', 'ANZAHL DER STERNE VON', 'KASSIOPEIA, ORION UND LEIER', '(IN DIESER REIHENFOLGE)', '', 'VIEL GLÜCK.'], 60, 110, { size: 28, color: '#80ff9a' })}`, 'EINGEHENDE NACHRICHT');
-const STERNBILDER = [['Kassiopeia', [[40, 60], [90, 120], [140, 70], [190, 130], [240, 50]]], ['Orion', [[60, 40], [170, 50], [95, 130], [115, 135], [135, 140], [70, 230], [175, 220]]], ['Leier', [[110, 40], [80, 110], [140, 110], [70, 200], [130, 200]]], ['Großer Bär', [[30, 80], [80, 70], [120, 90], [160, 100], [170, 160], [230, 170], [240, 110]]]];
+const STERNBILDER = [['Kassiopeia', [[40, 60], [90, 120], [140, 70], [190, 130], [240, 50]]], ['Orion', [[60, 40], [170, 50], [88, 128], [115, 135], [142, 142], [70, 230], [175, 220]]], ['Leier', [[110, 40], [80, 110], [140, 110], [70, 200], [130, 200]]], ['Großer Bär', [[30, 80], [80, 70], [120, 90], [160, 100], [170, 160], [230, 170], [240, 110]]]];
 const sternkarte = svg(900, 640, `<rect width="900" height="640" fill="#060a1a"/>${Array.from({ length: 80 }, (_, i) => `<circle cx="${(i * 113) % 900}" cy="${(i * 71) % 640}" r="${(i % 3) * 0.6 + 0.6}" fill="#8a9ab8"/>`).join('')}
   <text x="450" y="50" font-family="${F.title}" font-size="34" text-anchor="middle" fill="#c8d8ff">Sternkarte</text>
   ${STERNBILDER.map(([n, st], i) => {
     const ox = [40, 480, 60, 470][i];
     const oy = [80, 70, 360, 380][i];
     const line = st.map(([x, y]) => `${ox + x},${oy + y}`).join(' ');
-    return `<polyline points="${line}" fill="none" stroke="#4a6aa0" stroke-width="2" stroke-dasharray="6 4"/>${st.map(([x, y]) => `<circle cx="${ox + x}" cy="${oy + y}" r="8" fill="#fff8d0"/>`).join('')}<text x="${ox + 130}" y="${oy + 270}" font-family="${F.serif}" font-size="28" text-anchor="middle" fill="#c8d8ff">${n}</text>`;
+    return `<polyline points="${line}" fill="none" stroke="#4a6aa0" stroke-width="2" stroke-dasharray="6 4"/>${st.map(([x, y]) => `<circle cx="${ox + x}" cy="${oy + y}" r="8" fill="#fff8d0"/>`).join('')}<text x="${ox + 130}" y="${oy + Math.max(...st.map(([, y]) => y)) + 45}" font-family="${F.serif}" font-size="28" text-anchor="middle" fill="#c8d8ff">${n}</text>`;
   }).join('')}`);
 const ANDOCK = STERNBILDER.slice(0, 3).map(([, s]) => s.length).join('');
 
@@ -339,6 +349,8 @@ const funkdeck = {
   id: 'c11r6',
   title: 'Das Funkdeck',
   intro: 'Antennenkonsolen, Kopfhörer, ein Sternenprojektor an der Decke. Wenn du die Erde erreichst, kann man dir vielleicht helfen. Aber welche Frequenz?',
+  auftrag: 'Nimm Kontakt zur Erde auf – nur die Bodenstation kennt den Code für die Brücke. Die Frequenz steht im Funklog, wenn auch nicht auf den ersten Blick.',
+  outro: 'Das Brückenschott gleitet auf. Vor dir liegt das Cockpit – jetzt liegt es an dir, das Schiff nach Hause zu bringen.',
   env: SPACE_ENV({ ceiling: { type: 'stars', base: '#060a14' }, wall: { type: 'panels', base: '#5a6270' }, ambient: 0.14, lights: [{ pos: [0, 2.4, 0], color: '#a8c8ff', intensity: 2.2, dist: 8, shadow: true }] }),
   items: { uvlampe: { name: 'UV-Lampe', icon: 'uvlampe', desc: 'Eine Taschenlampe mit UV-Licht.' } },
   views: { funklog: { title: 'Funklog', svg: funklog(false), reveal: { item: 'uvlampe', mode: 'uv', svg: funklog(true), label: 'UV-Lampe benutzen' } }, funkspruch: { title: 'Funkspruch', svg: funkspruch }, sternkarte: { title: 'Sternkarte', svg: sternkarte } },
@@ -396,6 +408,8 @@ const bruecke = {
   id: 'c11r7',
   title: 'Die Brücke',
   intro: 'Die Kommandobrücke. Durch die große Scheibe: Sterne, Sterne, Sterne. Die Kassiopeia treibt ohne Kurs durchs All. Du musst den Kurs setzen und das Schiff wenden.',
+  auftrag: 'Setze den Kurs nach Hause und wende das Schiff. Das Flugbuch auf dem Tisch zeigt, woher die Kassiopeia gekommen ist.',
+  outro: 'Die Kassiopeia nimmt Kurs auf den blauen Punkt. Du lässt dich in den Sessel der Kapitänin sinken und atmest zum ersten Mal durch.',
   env: SPACE_ENV({ size: [6.4, 6.0, 3.0], wall: { type: 'panels', base: '#3a4050' }, ceiling: { type: 'panels', base: '#2a2e38' }, ambient: 0.14, lights: [{ pos: [0, 2.6, 0], color: '#a8c8ff', intensity: 2.4, dist: 9, shadow: true }, { pos: [0, 1.4, -2.4], color: '#6aa0ff', intensity: 1.6, dist: 5 }] }),
   items: {},
   views: { flugbuch: { title: 'Flugbuch', svg: flugbuch }, handbuch: { title: 'Manöverhandbuch', svg: handbuch }, schadensbericht: { title: 'Schadensbericht', svg: schadensbericht } },
@@ -437,7 +451,7 @@ export default {
   prolog: [
     'Frachter Kassiopeia, 412 Tage nach dem Start von der Erde. Du bist als einzige Passagierin oder einziger Passagier an Bord – im Kälteschlaf.',
     'Eigentlich hätte die Crew dich wecken sollen. Stattdessen weckt dich ein Alarm.',
-    'Niemand antwortet. Die Bordintelligenz MIRA ist halb abgestürzt. Du bist auf dich allein gestellt.',
+    'Niemand antwortet. Die Bordintelligenz MIRA ist halb abgestürzt. Du bist auf dich allein gestellt – und als Erstes musst du raus aus dem Kryodeck.',
   ],
   epilog: 'Einundvierzig Tage später dockt die Kassiopeia am Orbitalhafen an. Die Crew? Sie war mit der Rettungskapsel zur Mars-Station gestartet, um Hilfe zu holen – und wartet dort schon auf ihren Frachter. Kapitänin Varela schickt dir eine Nachricht: „Danke, dass du mein Schiff nach Hause gebracht hast. Komet lässt grüßen.“',
   rooms: [kryodeck, messe, maschinenraum, hydrodeck, frachtraum, funkdeck, bruecke],

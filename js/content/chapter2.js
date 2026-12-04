@@ -36,7 +36,7 @@ const spindView = svg(
   560,
   `<rect width="700" height="560" fill="#2a3238"/>` +
     `<g transform="translate(60 0)">${spindFront('418', true).replace(/<\/?svg[^>]*>/g, '').replace(/<defs><\/defs>/, '')}</g>` +
-    `<g transform="translate(330 90) rotate(4)"><rect width="300" height="300" fill="#fff59a"/>${text(['Mein Code =', 'meine Spindnummer', 'rückwärts.', '– Jonas'], { x: 24, y: 70, size: 40, font: F.hand, color: '#1a1a6a', lh: 1.2 })}</g>`
+    `<g transform="translate(330 90) rotate(4)"><rect width="300" height="300" fill="#fff59a"/>${text(['Mein Code =', 'meine Spindnummer', 'rückwärts.', '– Jonas'], { x: 22, y: 70, size: 31, font: F.hand, color: '#1a1a6a', lh: 1.3 })}</g>`
 );
 
 const aussen = (() => {
@@ -59,6 +59,8 @@ const roomA = {
   id: 'c2r1',
   title: 'Die Schleuse',
   intro: 'Das Schott schließt sich hinter dir. Nur ein rotes Notlicht glimmt. Der Strom ist ausgefallen.',
+  auftrag: 'Die Innentür der Schleuse führt in die Station – doch ohne Strom bleibt ihr Tastenfeld dunkel. Bei den Spinden findest du vielleicht Ersatzteile.',
+  outro: 'Warme Luft schlägt dir entgegen. Hinter der Schleuse liegen die Quartiere der Crew – verlassen, als wären alle überstürzt aufgebrochen.',
   env: STATION_ENV({
     lights: [
       { pos: [0, 2.7, 0], color: '#ff3020', intensity: 6, dist: 10, shadow: true, when: '!strom' },
@@ -74,7 +76,7 @@ const roomA = {
     aussen: { title: 'Blick durch das Bullauge', svg: aussen },
   },
   locks: {
-    spind: { type: 'dial', title: 'Zahlenschloss an Spind 418', wheels: 3, alphabet: DIGITS, code: '814', clues: ['spind'], style: 'steel', solve: [['give', 'sicherung'], ['say', 'Das Schloss springt auf. Zwischen Handschuhen liegt eine Ersatzsicherung.']] },
+    spind: { type: 'dial', title: 'Zahlenschloss an Spind 418', wheels: 3, alphabet: DIGITS, code: '814', clues: ['spind'], style: 'steel', solve: [['give', 'sicherung'], ['say', 'Das Schloss springt auf. Zwischen Handschuhen liegt eine Ersatzsicherung – Jonas war offenbar auf Stromausfälle vorbereitet.']] },
     tuer: { type: 'keypad', title: 'Tastenfeld der Innentür', length: 4, code: '7305', clues: ['postit_tuer', 'aussen'], style: 'station', solve: [['set', 'tuer_offen'], ['sound', 'hiss'], ['say', 'Zischend gleitet die Innentür zur Seite.'], ['exit']] },
   },
   objects: [
@@ -127,8 +129,8 @@ function bunkSvg(nums, labels, uv, uvTexts, title) {
     g += `<rect x="90" y="${y + 120}" width="620" height="70" rx="12" fill="#6f87a0"/><rect x="100" y="${y + 100}" width="150" height="40" rx="14" fill="#e8e8e8"/>`;
     g += `<rect x="90" y="${y + 20}" width="620" height="78" fill="#d9d3c4" opacity="0.92"/>`;
     g += `<rect x="640" y="${y + 30}" width="70" height="40" rx="4" fill="#111"/><text x="675" y="${y + 59}" font-family="${F.mono}" font-size="26" text-anchor="middle" fill="#ffd34a">${num}</text>`;
-    if (labels[row]) g += `<rect x="300" y="${y + 34}" width="180" height="46" rx="4" fill="#fff"/><text x="390" y="${y + 66}" font-family="${F.hand}" font-size="34" text-anchor="middle" fill="#123">${labels[row]}</text>`;
-    if (uv) g += `<text x="${row ? 540 : 200}" y="${y + 74}" font-family="${F.hand}" font-size="46" text-anchor="middle" fill="#d9a8ff" style="filter:url(#glow)">${uvTexts[row]}</text>`;
+    if (labels[row]) g += `<rect x="430" y="${y + 34}" width="180" height="46" rx="4" fill="#fff"/><text x="520" y="${y + 66}" font-family="${F.hand}" font-size="34" text-anchor="middle" fill="#123">${labels[row]}</text>`;
+    if (uv) g += `<text x="115" y="${y + 74}" font-family="${F.hand}" font-size="42" text-anchor="start" fill="#d9a8ff" style="filter:url(#glow)">${uvTexts[row]}</text>`;
   });
   return svg(800, 600, g, `<filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`);
 }
@@ -166,6 +168,8 @@ const roomB = {
   id: 'c2r2',
   title: 'Die Quartiere',
   intro: 'Sechs Kojen, ungemachte Betten, ein halbvoller Kaffeebecher. Wo ist die Besatzung?',
+  auftrag: 'Die Tür zum Labor öffnet nur eine Schlüsselkarte des Kommandos. Auf dem Schreibtisch liegt ein Brief – und jemand hat hier eine Lampe vergessen.',
+  outro: 'Die Karte der Kommandantin öffnet die Tür ins Labor. Kühles Neonlicht empfängt dich.',
   env: STATION_ENV({
     wall: { type: 'panels', base: '#8c8f86', accent: '#6a6d64' },
     floor: { type: 'rubber', base: '#3a4048' },
@@ -180,7 +184,7 @@ const roomB = {
   },
   views: { ...kojeViews, brief: { title: 'Brief auf dem Schreibtisch', svg: brief } },
   locks: {
-    tresor: { type: 'keypad', title: 'Tresor der Kommandantin', length: 4, code: '2917', clues: ['brief', 'kojeB+'], style: 'station', solve: [['give', 'karte'], ['sound', 'mech'], ['say', 'Der Tresor piept und öffnet sich. Darin: die Schlüsselkarte der Kommandantin.']] },
+    tresor: { type: 'keypad', title: 'Tresor der Kommandantin', length: 4, code: '2917', clues: ['brief', 'kojeB+'], style: 'station', solve: [['give', 'karte'], ['sound', 'mech'], ['say', 'Der Tresor piept und öffnet sich. Darin: die Schlüsselkarte der Kommandantin – sie öffnet bestimmt mehr als nur einen Tresor.']] },
   },
   combos: [{ a: 'uvleer', b: 'batterien', do: [['take', 'uvleer'], ['take', 'batterien'], ['give', 'uv'], ['say', 'Batterien rein – die UV-Lampe leuchtet violett.']] }],
   objects: [
@@ -263,7 +267,7 @@ const faerbetabelle = (() => {
     g += `<rect x="40" y="${y}" width="820" height="76" rx="8" fill="${i % 2 ? '#eef2f4' : '#fff'}"/>`;
     g += shape[s](110, y + 24, FARBEN[f]);
     g += `<text x="230" y="${y + 48}" font-family="${F.sans}" font-size="28" fill="#123">${n}</text>`;
-    g += `<rect x="640" y="${y + 18}" width="40" height="40" rx="6" fill="${FARBEN[f]}"/><text x="700" y="${y + 48}" font-family="${F.sans}" font-size="28" fill="#123">färbt ${f === 'gruen' ? 'grün' : f}</text>`;
+    g += `<rect x="600" y="${y + 18}" width="40" height="40" rx="6" fill="${FARBEN[f]}"/><text x="656" y="${y + 48}" font-family="${F.sans}" font-size="28" fill="#123">färbt ${f === 'gruen' ? 'grün' : f}</text>`;
   });
   return svg(900, 620, g);
 })();
@@ -275,7 +279,7 @@ const mikroskop = (() => {
     g += shape[s](x, y, '#cfcfc0');
     g += `<text x="${x - 70}" y="${y - 50}" font-family="${F.sans}" font-size="40" font-weight="800" fill="#333">${n}</text>`;
   }
-  g += `<text x="350" y="640" font-family="${F.mono}" font-size="20" text-anchor="middle" fill="#333">Probe 7 – ungefärbt – Reihenfolge 1 → 4</text>`;
+  g += `<rect x="140" y="572" width="420" height="30" rx="4" fill="#e8ead8"/><text x="350" y="594" font-family="${F.mono}" font-size="17" text-anchor="middle" fill="#333">Probe 7 – ungefärbt – Reihenfolge 1 → 4</text>`;
   g += `<circle cx="350" cy="350" r="330" fill="none" stroke="#000" stroke-width="30" opacity="0.5"/>`;
   return svg(700, 700, g);
 })();
@@ -283,6 +287,8 @@ const roomC = {
   id: 'c2r3',
   title: 'Das Labor',
   intro: 'Kühles Neonlicht, Reagenzgläser, ein Mikroskop. Auf dem Boden eine zerbrochene Petrischale.',
+  auftrag: 'Die Sicherheitstür des Labors verlangt eine Farbfolge. Am Kühlschrank klebt eine Notiz – fang dort an.',
+  outro: 'Die Sicherheitstür gleitet beiseite. Dahinter rauscht und knistert es: der Funkraum.',
   env: STATION_ENV({
     wall: { type: 'tiles', base: '#dfe6e4', accent: '#b8c4c2' },
     floor: { type: 'tiles', base: '#9aa6a8' },
@@ -300,7 +306,7 @@ const roomC = {
     tuernotiz: { title: 'Schild an der Tür', svg: paper(560, 300, 'white', text(['SICHERHEITSTÜR', 'Freigabe: Färbereihe von Probe 7', '(Farben in der Reihenfolge 1 → 4)'], { x: 280, y: 90, size: 30, font: F.sans, anchor: 'middle', lh: 1.6 })) },
   },
   locks: {
-    kuehlschrank: { type: 'keypad', title: 'Kühlschrank-Schloss', length: 3, code: '687', clues: ['kuehlzettel', 'pse'], style: 'station', solve: [['give', 'objekttraeger'], ['say', 'Der Kühlschrank öffnet sich mit einem Zischen. Zwischen Proben liegt ein Objektträger mit der Aufschrift „Probe 7“.']] },
+    kuehlschrank: { type: 'keypad', title: 'Kühlschrank-Schloss', length: 3, code: '687', clues: ['kuehlzettel', 'pse'], style: 'station', solve: [['give', 'objekttraeger'], ['say', 'Der Kühlschrank öffnet sich mit einem Zischen. Zwischen Proben liegt ein Objektträger mit der Aufschrift „Probe 7“ – Zeit für einen genaueren Blick.']] },
     tuer: {
       type: 'sequence',
       mode: 'buttons',
@@ -399,7 +405,7 @@ const logbuch = paper(
       '',
       '04.12. 03:12  Notsignal automatisch gesendet …',
     ],
-    { x: 40, y: 64, size: 27, font: F.mono, lh: 1.45, color: '#223' }
+    { x: 36, y: 64, size: 22, font: F.mono, lh: 1.6, color: '#223' }
   )
 );
 const tasse = svg(
@@ -409,12 +415,14 @@ const tasse = svg(
    <text x="230" y="170" font-family="${F.sans}" font-size="30" font-weight="700" text-anchor="middle" fill="#c22">PAVEL</text>
    <text x="230" y="250" font-family="${F.mono}" font-size="44" text-anchor="middle" fill="#222">144,8</text>
    <text x="230" y="300" font-family="${F.sans}" font-size="26" text-anchor="middle" fill="#222">MHz</text>
-   <text x="230" y="350" font-family="${F.hand}" font-size="28" text-anchor="middle" fill="#555">„Immer auf Sendung“</text>`
+   <text x="230" y="350" font-family="${F.hand}" font-size="23" text-anchor="middle" fill="#555">„Immer auf Sendung“</text>`
 );
 const roomD = {
   id: 'c2r4',
   title: 'Der Funkraum',
   intro: 'Funkgeräte, Kabelsalat und ein Stapel Kaffeetassen. Hier wurde das letzte Notsignal gesendet.',
+  auftrag: 'Die Tür des Funkraums hat ein Buchstabenschloss – vielleicht verrät der Funk, wie es aufgeht. Doch das Funkgerät ist tot; im Werkzeugkasten findest du Hilfe.',
+  outro: 'Das Morsewort öffnet die Tür. Ein tiefes Brummen fehlt – im Maschinenraum steht der Generator still.',
   env: STATION_ENV({
     wall: { type: 'panels', base: '#6f7a72', accent: '#4f5a52' },
     lights: [{ pos: [0, 2.7, 0], color: '#fff2d8', intensity: 9, dist: 11, shadow: true }],
@@ -437,7 +445,7 @@ const roomD = {
       style: 'station',
       solve: [['set', 'frequenz_ok'], ['sound', 'morse'], ['say', 'Rauschen – dann ein regelmäßiges Piepen! Der Morseschreiber beginnt, einen Papierstreifen zu bedrucken.'], ['view', 'morse']],
     },
-    tuer: { type: 'dial', title: 'Codeschloss der Tür', wheels: 5, alphabet: LETTERS, code: MORSE_WORD, clues: ['morse', 'morsetabelle'], style: 'station', solve: [['set', 'tuer_offen'], ['sound', 'hiss'], ['say', 'Die Tür entriegelt sich.'], ['exit']] },
+    tuer: { type: 'dial', title: 'Codeschloss der Tür', wheels: 5, alphabet: LETTERS, code: MORSE_WORD, clues: ['morse', 'morsetabelle'], style: 'station', solve: [['set', 'tuer_offen'], ['sound', 'hiss'], ['say', 'POLAR – das Codewort der Station. Die Tür entriegelt sich.'], ['exit']] },
   },
   objects: [
     { id: 'tuer', name: 'Tür mit Buchstabenschloss', prop: 'door', at: { wall: 0, x: -1.4 }, p: { style: 'metal', deco: 'letters', open: 'tuer_offen', w: 1.2 }, rules: [{ do: [['lock', 'tuer']] }] },
@@ -515,16 +523,20 @@ const wartung = paper(
       '09.10.  Ventile kontrolliert – P.',
       '22.04.  Keilriemen erneuert – T.',
       '',
-      'Spindcode = Tag + Monat der letzten Wartung',
+      'Spindcode = Tag + Monat der letzten',
+      'Wartung des Jahres (Einträge nicht',
+      'nach Datum sortiert!)',
       '(sonst vergesse ich ihn. – Pavel)',
     ],
-    { x: 40, y: 64, size: 27, font: F.mono, lh: 1.45, color: '#223' }
+    { x: 36, y: 64, size: 23, font: F.mono, lh: 1.5, color: '#223' }
   )
 );
 const roomE = {
   id: 'c2r5',
   title: 'Der Maschinenraum',
   intro: 'Rohre, Ventile und ein schweigender Generator. Ohne ihn bleibt die Station tot.',
+  auftrag: 'Ohne Generator bleibt das Schott zur Kommandozentrale verriegelt. Er braucht Kühlung, Treibstoff und einen Startschlüssel – das Wartungsbuch auf dem Tisch ist ein guter Anfang.',
+  outro: 'Mit dem Generator erwacht die ganze Station. Das Schott gibt den Weg in die Kommandozentrale frei.',
   env: STATION_ENV({
     size: [7.0, 7.0, 3.4],
     wall: { type: 'metal', base: '#5a5f63', accent: '#3a3f43' },
@@ -541,7 +553,7 @@ const roomE = {
   },
   views: { ...gaugeViews, ventilschild: { title: 'Schild am Ventilpanel', svg: ventilschild }, wartung: { title: 'Wartungsbuch', svg: wartung } },
   locks: {
-    spind: { type: 'dial', title: 'Spind des Chefingenieurs', wheels: 4, alphabet: DIGITS, code: '1711', clues: ['wartung'], style: 'steel', solve: [['give', 'startschluessel'], ['say', 'Der Spind öffnet sich. An einem Haken hängt der rote Startschlüssel.']] },
+    spind: { type: 'dial', title: 'Spind des Chefingenieurs', wheels: 4, alphabet: DIGITS, code: '1711', clues: ['wartung'], style: 'steel', solve: [['give', 'startschluessel'], ['say', 'Der Spind öffnet sich. An einem Haken hängt der rote Startschlüssel – aber springt der Generator auch ohne Kühlung und Treibstoff an?']] },
     ventile: {
       type: 'dial',
       title: 'Ventilpanel',
@@ -679,6 +691,8 @@ const roomF = {
   id: 'c2r6',
   title: 'Die Kommandozentrale',
   intro: 'Durch das große Panoramafenster tanzt grünes Nordlicht. Auf allen Bildschirmen blinkt: QUARANTÄNE.',
+  auftrag: 'Heb die Quarantäne auf und befreie die Station. Das Terminal will ein Passwort – am Monitor klebt eine Notiz.',
+  outro: 'Überall öffnen sich die Türen, und erleichterte Stimmen hallen durch die Gänge. Station Nordlicht lebt wieder.',
   env: STATION_ENV({
     size: [7.0, 7.0, 3.2],
     wall: { type: 'panels', base: '#4a5560', accent: '#2f3a44' },
@@ -741,10 +755,10 @@ export default {
   subtitle: 'Kapitel II',
   theme: 'station',
   prolog: [
-    'Spitzbergen, 4. Dezember 2088. Polarnacht.',
+    'Spitzbergen, 7. Dezember 2088. Polarnacht.',
     'Seit drei Tagen schweigt die Forschungsstation „Nordlicht“. Das letzte Lebenszeichen: ein automatisches Notsignal, mitten in der Nacht.',
     'Man schickt dich per Schneemobil hin, um die Technik zu überprüfen. Der Sturm ist so heftig, dass das Schneemobil sofort wieder umkehren muss.',
-    'Die Außenschleuse öffnet sich für dich – und verriegelt hinter dir. Die Stationssoftware HUGIN meldet nur ein Wort: QUARANTÄNE.',
+    'Die Außenschleuse öffnet sich für dich – und verriegelt hinter dir. Die Stationssoftware HUGIN meldet nur ein Wort: QUARANTÄNE. Du musst ins Innere der Station – zuerst durch die Schleuse.',
   ],
   epilog: 'Die sechsköpfige Crew taucht aus dem Notbunker auf – ein defekter Sensor hatte Fehlalarm ausgelöst und HUGIN alle Türen verriegelt. Kommandantin Ines Halvorsen drückt dir einen Becher heißen Kakao in die Hand: „Willkommen auf Nordlicht. Du bleibst doch zum Abendessen?“',
   rooms: [roomA, roomB, roomC, roomD, roomE, roomF],

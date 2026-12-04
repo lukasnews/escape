@@ -336,7 +336,7 @@ const kanonendeck = {
 // Raum 4: Die Kombüse
 // ===========================================================================
 const ZUTATEN = [['kartoffel', 'Kartoffeln', '#c8a060'], ['fisch', 'Fisch', '#8ab0c0'], ['zwiebel', 'Zwiebeln', '#c070a0'], ['salz', 'Salz', '#f0f0f0'], ['zucker', 'Zucker', '#f0e0b0'], ['pfeffer', 'Pfeffer', '#3a3030']];
-const rezept = note(['Kapitänssuppe', '', 'Fisch, Zwiebeln, Kartoffeln, Salz.', '', 'Der Kapitän merkt JEDEN Fehler:', 'Immer die schwerste Zutat zuerst', 'in den Kessel – die leichteste', 'zuletzt. Sonst gibt es Ärger!', '', 'Vorher natürlich Feuer machen.'], { w: 560, size: 30 });
+const rezept = note(['Kapitänssuppe', '', 'Fisch, Zwiebeln, Kartoffeln, Salz.', '', 'Die Kapitänin merkt JEDEN Fehler:', 'Immer die schwerste Zutat zuerst', 'in den Kessel – die leichteste', 'zuletzt. Sonst gibt es Ärger!', '', 'Vorher natürlich Feuer machen.'], { w: 560, size: 30 });
 const vorrat = (() => {
   const sacks = [['ZUCKER', '1 Pfd', 70], ['FISCH', '3 Pfd', 230], ['SALZ', '½ Pfd', 390], ['KARTOFFELN', '5 Pfd', 550], ['ZWIEBELN', '2 Pfd', 730]];
   let g = '<rect width="900" height="460" fill="#3a2414"/><rect y="350" width="900" height="24" fill="#5a3a1e"/><rect y="150" width="900" height="16" fill="#5a3a1e"/>';
@@ -372,7 +372,7 @@ const kombuese = {
   objects: [
     { id: 'aufzug', name: 'Speiseaufzug', prop: 'box', at: { wall: 0, x: 1.4, y: 0.8 }, p: { w: 0.8, h: 0.9, d: 0.4, color: '#4a2c14', frontOpen: 'raus', front: woodBg(300, 340, `<rect x='20' y='20' width='260' height='300' fill='none' stroke='#2a1608' stroke-width='8'/><rect x='60' y='40' width='180' height='50' fill='#e8d8b0'/><text x='150' y='74' font-family='Georgia' font-size='22' text-anchor='middle' fill='#3a2010'>SPEISEAUFZUG</text><circle cx='240' cy='190' r='12' fill='#c9a23a'/>`, '#5a3418') }, rules: [
       { use: 'suppe', do: [['take', 'suppe'], ...EXIT_FX('Du stellst die Terrine in den Speiseaufzug, quetschst dich daneben und ziehst am Seil. Langsam geht es aufwärts.', 'mech')] },
-      { do: [['say', 'Ein enger Speiseaufzug zur Offiziersmesse. Ein Schild: „NUR MIT ESSEN FÜR DEN KAPITÄN!“ Ohne Terrine fällt hier jeder auf.']] },
+      { do: [['say', 'Ein enger Speiseaufzug zur Offiziersmesse. Ein Schild: „NUR MIT ESSEN FÜR DIE KAPITÄNIN!“ Ohne Terrine fällt hier jeder auf.']] },
     ] },
     { id: 'kessel', name: 'Kessel über dem Herd', prop: 'cauldron', at: { wall: 0, x: -1.4, z: 0.6 }, p: { fire: 'herd_an', color: '#7a5a2a' }, rules: [
       { use: 'zunder', do: [['take', 'zunder'], ['set', 'herd_an'], ['sound', 'fire'], ['say', 'Funken springen auf den Zunder – das Feuer unter dem Kessel prasselt!']] },
@@ -401,7 +401,7 @@ const kombuese = {
     hint('seen:rezept', 'An der Wand hängt ein Rezept.', 'Lies das Rezept neben dem Herd.', 'Klicke auf das Rezept.'),
     hint('herd_an', 'Ohne Feuer keine Suppe. Wer hat hier wohl Feuerzeug?', 'Der Smutje hat etwas in der Schürze. Mit Rum lässt er sich bestimmt ablenken – den gibt es im Fass, einen Krug auf dem Tisch.', 'Krug am Rumfass füllen, dem Smutje geben, dann die Zunderbüchse am Kessel benutzen.'),
     hint('ok:kessel', 'Welche Zutaten sind wie schwer? Das Vorratsregal verrät es.', 'Kartoffeln 5 Pfd, Fisch 3 Pfd, Zwiebeln 2 Pfd, Salz ½ Pfd. Zucker gehört nicht hinein.', 'Kartoffeln – Fisch – Zwiebeln – Salz.'),
-    hint('raus', 'Die Suppe muss nach oben.', 'Der Speiseaufzug fährt nur mit Essen für den Kapitän.', 'Wähle die Suppenterrine und klicke auf den Speiseaufzug.'),
+    hint('raus', 'Die Suppe muss nach oben.', 'Der Speiseaufzug fährt nur mit Essen für die Kapitänin.', 'Wähle die Suppenterrine und klicke auf den Speiseaufzug.'),
   ],
   solution: [['click', 'rezept'], ['click', 'vorrat'], ['click', 'krug'], ['use', 'bierkrug', 'rumfass'], ['use', 'krug_rum', 'smutje'], ['use', 'zunder', 'kessel'], ['click', 'kessel'], ['code', 'kessel', ['kartoffel', 'fisch', 'zwiebel', 'salz']], ['use', 'suppe', 'aufzug']],
 };
@@ -432,6 +432,7 @@ const seekarte = (names) => {
   const hx = X0 + 1 * C + C / 2, hy = Y0 + 6 * C + C / 2;
   g += `<g transform="translate(${hx - 22} ${hy - 26})">${S.anker(0, 0, 44, '#7a1a10')}</g><text x="${hx}" y="${hy + 38}" font-family="${F.serif}" font-size="${names ? 11 : 0}" text-anchor="middle" fill="#7a1a10" font-weight="700">Hafen Port Rosa</text>`;
   g += S.kompass(780, 790, 90, INK);
+  g += `<text x="825" y="794" font-family="${F.title}" font-size="22" font-weight="700" text-anchor="middle" fill="${INK}">N</text>`;
   g += text(['Seekarte der Smaragdsee'], { x: 450, y: 50, size: 34, font: F.title, anchor: 'middle', color: INK });
   return svg(900, 900, g);
 };
@@ -443,8 +444,8 @@ const logbuch = paper(760, 760, 'old', text([
   'Tag 2: 4 Felder nach Osten. Vor Anker.',
   'Tag 3: 2 Felder nach Süden. Vor Anker.',
   'Tag 4: 3 Felder nach Westen. Vor Anker.',
-  'Der Kapitän will die Buchstaben dieser Ankerplätze',
-  'als Losung für ihre Tür. Sehr witzig.',
+  'Die Kapitänin will die Anfangsbuchstaben dieser',
+  'Ankerplätze als Losung für ihre Tür. Sehr witzig.',
   '',
   'Mittagsbeobachtung heute: Sonne im Zenit',
   'bei 45° westlicher Länge.',
@@ -527,7 +528,7 @@ const starGrid = (code, x, y, s, col = '#f0e0a0') => {
 const sternbuch = paper(900, 640, 'old', text(['Sternbilder für Seeleute'], { x: 450, y: 62, size: 36, font: F.title, anchor: 'middle', color: INK }) + Object.entries(STAR_GRIDS).map(([n, code], i) => starGrid(code, 60 + i * 210, 140, 170) + text([n], { x: 145 + i * 210, y: 360, size: 30, font: F.serif, anchor: 'middle', color: INK })).join('') + text(['Jedes Bild auf das Raster der Seekarte gezeichnet.'], { x: 450, y: 450, size: 24, font: F.serif, anchor: 'middle', color: INK, style: 'font-style="italic"' }));
 const kistendeckel = svg(700, 360, `<rect width="700" height="360" fill="#3a2010"/><rect x="20" y="20" width="660" height="320" fill="none" stroke="#c9a23a" stroke-width="5"/>
   <g transform="translate(250 60)" fill="#c9a23a"><path d="M20 120 Q40 40 110 50 Q150 20 190 40 L230 30 L200 60 Q210 110 160 140 L180 190 L150 160 L120 190 L120 150 Q60 160 20 120 Z"/><circle cx="175" cy="52" r="6" fill="#3a2010"/></g>
-  ${text(['„Mein Sternbild weist mir den Weg.“'], { x: 350, y: 300, size: 32, font: F.hand, anchor: 'middle', color: '#e8d8b0' })}`);
+  ${text(['„Mein Sternbild trägt meinen Namen.“'], { x: 350, y: 300, size: 32, font: F.hand, anchor: 'middle', color: '#e8d8b0' })}`);
 const tagebuch = paper(760, 620, 'old', text([
   '<tspan font-weight="700">Tagebuch – M. Rabenfeder</tspan>',
   '',
@@ -592,7 +593,7 @@ const kajuete = {
     hint('found_schreibtisch', 'Eine Kapitänin schreibt Tagebuch. Wo bewahrt sie es auf?', 'In der Schreibtischschublade.', 'Klicke auf den Schreibtisch.'),
     hint('bild_weg', 'Das Tagebuch erwähnt einen Safe hinter dem Bildnis.', 'Das Bildnis hängt an der Wand neben dem Papagei.', 'Klicke auf das Bildnis der Kapitänin.'),
     hint('ok:safe', '„Den Code kennt nur Kapitän Kraah“ – wer heißt hier wohl so?', 'Der Papagei! Er verrät die Reihenfolge, das Tagebuch die Zahlen.', '19 Jahre auf See, 24 Kanonen → 1924.'),
-    hint('ok:kiste', 'Der Deckel der Seekiste zeigt einen Vogel. Welches Sternbild ist gemeint?', 'Im Bücherregal steht ein Buch über Sternbilder – der Rabe (Rabenfeder!).', 'Drücke die Felder wie im Rabe-Raster: Reihe 1 Feld 2, Reihe 2 Feld 4, Reihe 3 Feld 1, Reihe 4 Felder 2 und 3.'),
+    hint('ok:kiste', 'Auf dem Deckel der Seekiste steht: „Mein Sternbild trägt meinen Namen.“ Wessen Kiste ist das?', 'Im Bücherregal steht ein Buch über Sternbilder – der Rabe (Rabenfeder!).', 'Drücke die Felder wie im Rabe-Raster: Reihe 1 Feld 2, Reihe 2 Feld 4, Reihe 3 Feld 1, Reihe 4 Felder 2 und 3.'),
     hint('raus', 'Schlüssel und Karte hast du. Jetzt raus hier!', 'Das Heckfenster ist abgeschlossen.', 'Wähle den Fensterschlüssel und klicke auf das Heckfenster.'),
   ],
   solution: [['click', 'schreibtisch'], ['inspect', 'tagebuch'], ['click', 'papagei'], ['click', 'bildnis'], ['click', 'safe'], ['code', 'safe', '1924'], ['click', 'regal'], ['click', 'kiste'], ['code', 'kiste', STAR_GRIDS.Rabe], ['use', 'fensterschluessel', 'fenster']],
@@ -619,7 +620,7 @@ const leinenView = svg(900, 460, `<rect width="900" height="460" fill="#0c1428"/
   ${text(['Bug'], { x: 150, y: 80, size: 30, font: F.serif, anchor: 'middle', color: '#d8d0c0' })}${text(['Mitte'], { x: 450, y: 80, size: 30, font: F.serif, anchor: 'middle', color: '#d8d0c0' })}${text(['Heck'], { x: 750, y: 80, size: 30, font: F.serif, anchor: 'middle', color: '#d8d0c0' })}
   ${knotPic('webelein', 90, 100, 1)}${knotPic('palstek', 390, 100, 1)}${knotPic('acht', 690, 100, 1)}`);
 const kistenzettel = note(['Bootsmannskiste:', '', 'Farben wie die Wimpel', 'an der Flaggenleine –', 'von oben nach unten.'], { w: 460, size: 32 });
-const takelzettel = note(['Takelkiste:', '', 'Die Zahlen der Knoten an den', 'Bootsleinen – vom Bug zum Heck.'], { w: 520, size: 30 });
+const takelzettel = note(['Takelkiste:', '', 'Die Zahlen der Knoten an den', 'Halteleinen – vom Bug zum Heck.'], { w: 520, size: 30 });
 const FARBEN = [['rot', '#c62a22'], ['gelb', '#e8c020'], ['blau', '#2450b0'], ['gruen', '#2a9a3a'], ['weiss', '#f4f2ea'], ['schwarz', '#1a1a1a']];
 const WIMPEL = ['gelb', 'blau', 'rot', 'weiss'];
 const wimpelView = svg(700, 460, `<rect width="700" height="460" fill="#0c1428"/><path d="M80 40 L640 420" stroke="#ddd" stroke-width="3"/><rect x="60" y="20" width="14" height="440" fill="#5a3a1a"/>${WIMPEL.map((c, i) => {
@@ -648,6 +649,8 @@ const oberdeck = {
       { use: 'kurbel', do: [['take', 'kurbel'], ['set', 'kurbel_drin'], ['if', 'taue_los', EXIT_FX('Du kurbelst das Beiboot hinab, schwingst dich hinein und ruderst lautlos in die Nacht. Die Schwarze Möwe wird kleiner und kleiner …', 'mech'), [['sound', 'mech'], ['say', 'Die Kurbel sitzt auf der Winde. Aber das Boot ist noch festgezurrt.']]]] },
       { use: 'marlspieker', do: [['take', 'marlspieker'], ['set', 'taue_los'], ['if', 'kurbel_drin', EXIT_FX('Der letzte Knoten löst sich. Du kurbelst das Beiboot hinab und ruderst lautlos in die Nacht. Die Schwarze Möwe wird kleiner und kleiner …', 'mech'), [['sound', 'click'], ['say', 'Mit dem Marlspieker lockerst du die festgezogenen Knoten. Die Leinen sind los!']]]] },
       { if: 'taue_los&kurbel_drin', do: EXIT_FX('Du kurbelst das Beiboot hinab und ruderst in die Nacht.', 'mech') },
+      { if: 'kurbel_drin', do: [['say', 'Die Kurbel sitzt auf der Winde. Aber das Boot ist noch mit festgezurrten Leinen gesichert.']] },
+      { if: 'taue_los', do: [['say', 'Die Leinen sind los – aber an der Winde fehlt noch die Kurbel.']] },
       { do: [['say', 'Das Beiboot hängt an zwei Davits. Es ist mit festgezurrten Leinen gesichert, und an der Winde fehlt die Kurbel.']] },
     ] },
     { id: 'leinen', name: 'Halteleinen', prop: 'rope', at: { wall: 1, x: 2.4, z: 0.4 }, p: { turns: 4 }, rules: [{ do: [['view', 'leinen']] }] },
@@ -666,9 +669,9 @@ const oberdeck = {
     { prop: 'net', at: { wall: 0, x: -2.4, y: 2.6 }, p: { w: 1.4, h: 1.4 } },
   ],
   hints: [
-    hint('seen:kistenzettel', 'Auf der Bootsmannskiste klebt ein Zettel.', 'Klicke auf die Bootsmannskiste und lies ihn.', 'Die Farben stehen an der Flaggenleine am Mast.'),
+    hint('seen:kistenzettel', 'Auf der Bootsmannskiste klebt ein Zettel.', 'Er verrät, woher die Farben des Schlosses kommen.', 'Klicke auf die Bootsmannskiste und lies den Zettel.'),
     hint('ok:bootskiste', 'Schau dir die Flaggenleine genau an.', 'Die Wimpel hängen schräg vom Mast herunter – beginne oben.', 'Gelb – Blau – Rot – Weiß.'),
-    hint('seen:takelzettel', 'Die Takelkiste hat auch ein Schloss.', 'Klicke auf die Takelkiste.', 'Du brauchst die Knoten an den Bootsleinen und die Knotentafel.'),
+    hint('seen:takelzettel', 'Die Takelkiste hat auch ein Schloss – und einen Zettel.', 'Du brauchst die Knoten an den Halteleinen und die Knotentafel.', 'Klicke auf die Takelkiste und lies den Zettel.'),
     hint('ok:takelkiste', 'Vergleiche die Knoten an den Halteleinen mit der Knotentafel.', 'Bug: Webeleinstek, Mitte: Palstek, Heck: Achtknoten.', 'Die Zahlen: 5 – 3 – 8.'),
     hint('raus', 'Kurbel und Marlspieker gehören ans Beiboot.', 'Mit dem Marlspieker lösen sich die Knoten, mit der Kurbel geht das Boot hinab.', 'Benutze beide Gegenstände am Beiboot.'),
   ],
